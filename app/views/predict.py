@@ -12,7 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from common import (CANCEL, STAY, convert_euro_text, diverging_legend, euros, friendly, get_countries, get_model,
-                    get_ranges, icon, load, money, page_header, pct, section, show_chart, step, svg_img, waterfall_chart)
+                    get_ranges, icon, load, money, PAL, page_header, pct, section, show_chart, step, svg_img, waterfall_chart)
 from hotelsight import history, insights
 from hotelsight.waterfall import waterfall_steps
 from hotelsight.contract import (CATEGORY_LABELS, DATE_DERIVED, MODEL_FIELDS, derive_from_dates, display_value,
@@ -27,7 +27,7 @@ BLANK = "Blank reservation"
 DATE_FORMAT = "DD/MM/YYYY"
 
 page_header("Predict", "Check a reservation",
-            "Enter a reservation as it is currently recorded to see how likely it is to cancel, and why.")
+            "Score one reservation and see the main reasons behind the result.")
 
 # ------------------------------------------------------------------ form state
 DEFAULTS = {
@@ -100,13 +100,13 @@ def dial(prob, threshold):
     x, y = at(min(max(prob, 0.004), 1.0), 80)
     (t1x, t1y), (t2x, t2y), (lx, ly) = at(threshold, 67), at(threshold, 93), at(threshold, 98)
     svg = (f'<svg viewBox="0 0 200 134" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">'
-           f'<path d="M20 112 A80 80 0 0 1 180 112" fill="none" stroke="#EDF1F7" stroke-width="15"/>'
+           f'<path d="M20 112 A80 80 0 0 1 180 112" fill="none" stroke="{PAL["track"]}" stroke-width="15"/>'
            f'<path d="M20 112 A80 80 0 0 1 {x:.2f} {y:.2f}" fill="none" stroke="{colour}" stroke-width="15"/>'
-           f'<line x1="{t1x:.2f}" y1="{t1y:.2f}" x2="{t2x:.2f}" y2="{t2y:.2f}" stroke="#0F1B2D" stroke-width="2"/>'
-           f'<text x="{lx:.1f}" y="{ly - 3:.1f}" text-anchor="middle" font-size="11" fill="#55637A">{threshold:.0%}</text>'
-           f'<text x="100" y="104" text-anchor="middle" font-size="11" fill="#55637A">threshold</text>'
-           f'<text x="20" y="129" text-anchor="middle" font-size="11" fill="#55637A">0%</text>'
-           f'<text x="180" y="129" text-anchor="middle" font-size="11" fill="#55637A">100%</text></svg>')
+           f'<line x1="{t1x:.2f}" y1="{t1y:.2f}" x2="{t2x:.2f}" y2="{t2y:.2f}" stroke="{PAL["ink"]}" stroke-width="2"/>'
+           f'<text x="{lx:.1f}" y="{ly - 3:.1f}" text-anchor="middle" font-size="11" fill="{PAL["muted"]}">{threshold:.0%}</text>'
+           f'<text x="100" y="104" text-anchor="middle" font-size="11" fill="{PAL["muted"]}">threshold</text>'
+           f'<text x="20" y="129" text-anchor="middle" font-size="11" fill="{PAL["muted"]}">0%</text>'
+           f'<text x="180" y="129" text-anchor="middle" font-size="11" fill="{PAL["muted"]}">100%</text></svg>')
     verdict = "Likely to cancel" if prob >= threshold else "Likely to stay"
     return f'<div class="hs-dial">{svg_img(svg, 190, 127, f"Risk dial: {prob:.1%}, {verdict}")}</div>'
 
@@ -275,8 +275,8 @@ with result_col, st.container(key="result_panel"):
                     f'<ul class="hs-drivers">{items(down)}</ul>')
             if prob >= model.threshold and up:
                 action = insights.suggested_action(f"{friendly(up[0])}: {saved_value(rec, up[0])}")
-                st.html(f'<div class="hs-alert risk">{icon("lightbulb")}<span><b>Suggested action.</b> '
-                        f'{escape(action)}</span></div>')
+                st.html(f'<div class="hs-alert risk">{icon("lightbulb")}<span><span class="hs-it">Suggested action</span>'
+                        f'<span class="hs-id">{escape(action)}</span></span></div>')
 
         with st.container(key="card_stay"):
             st.html('<div class="hs-card-title">Stay details</div>' + stay_summary(res))

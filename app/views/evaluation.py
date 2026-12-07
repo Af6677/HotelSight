@@ -12,8 +12,7 @@ sel = load("selected")
 page_header("Model", "Model evaluation",
             f"How {sel['model']} was chosen and how well it predicted cancellations on bookings it had never seen.")
 
-tab_test, tab_sel, tab_sens = st.tabs([":material/fact_check: Test results", ":material/leaderboard: Model selection",
-                                       ":material/tune: Sensitivity checks"])
+tab_test, tab_sel, tab_sens = st.tabs(["Test results", "Model selection", "Sensitivity checks"])
 with tab_test:
     render_test()
 with tab_sel:

@@ -19,8 +19,8 @@ ss = st.session_state
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 page_header("Predict", "Upload reservations",
-            f"Score up to {batch.MAX_ROWS:,} reservations from an Excel or CSV file. Each row is checked with the same "
-            "rules as the single reservation form.")
+            f"Score up to {batch.MAX_ROWS:,} reservations from an Excel or CSV file, checked with the same rules as "
+            "a single reservation.")
 
 
 @st.cache_data
@@ -137,7 +137,8 @@ if parsed is not None:
                 [{"reference": x["Reference"], "hotel": x["Hotel"], "arrival": x["Arrival"],
                   "probability": x["Cancellation probability"], "top_raising": x["Main factor raising risk"],
                   "top_lowering": x["Main factor lowering risk"], "actual": records[x["Row"]].actual,
-                  "record": records[x["Row"]].record} for _, x in scored.iterrows()],
+                  "record": records[x["Row"]].record, "contact": records[x["Row"]].contact}
+                 for _, x in scored.iterrows()],
                 source="batch", batch_name=name.strip() or src["name"], threshold=model.threshold,
                 model_sha256=model.record["model_sha256"])
         ss.batch_result = {"key": src["key"], "results": results, "name": name, "saved": batch_id is not None,

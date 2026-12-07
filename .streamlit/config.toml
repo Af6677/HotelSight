@@ -1,30 +1,57 @@
 [theme]
-base = "light"
-primaryColor = "#1D4ED8"
-backgroundColor = "#F5F7FA"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#0F1B2D"
-linkColor = "#1D4ED8"
-borderColor = "#8492A6"
-dataframeBorderColor = "#E2E8F0"
-dataframeHeaderBackgroundColor = "#F5F7FA"
-redColor = "#C2353A"
-orangeColor = "#B7791F"
-greenColor = "#1D4ED8"
-blueColor = "#1D4ED8"
-baseRadius = "0.5rem"
-buttonRadius = "0.5rem"
-baseFontSize = 15
-font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, 'Segoe UI', sans-serif"
-headingFont = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap, Inter, 'Segoe UI', sans-serif"
+baseRadius = "0.375rem"
+buttonRadius = "0.375rem"
+baseFontSize = 14
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, 'Segoe UI', system-ui, sans-serif"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, 'Segoe UI', system-ui, sans-serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
 showWidgetBorder = true
 
-[theme.sidebar]
-backgroundColor = "#131F36"
-secondaryBackgroundColor = "#1C2B47"
-textColor = "#DFE6F1"
-borderColor = "#27354F"
-primaryColor = "#60A5FA"
+# Light mode (the default). The "Dark mode" switch in the sidebar picks the theme below.
+[theme.light]
+base = "light"
+primaryColor = "#1F4E8C"
+backgroundColor = "#F5F6F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#101828"
+linkColor = "#1F4E8C"
+borderColor = "#D0D5DD"
+dataframeBorderColor = "#E4E7EC"
+dataframeHeaderBackgroundColor = "#F9FAFB"
+redColor = "#B42318"
+orangeColor = "#B54708"
+greenColor = "#067647"
+blueColor = "#1F4E8C"
+
+[theme.light.sidebar]
+backgroundColor = "#0F1E33"
+secondaryBackgroundColor = "#172A45"
+textColor = "#D6DEEA"
+borderColor = "#22354F"
+primaryColor = "#7FAAF0"
+
+# Dark mode: deep navy surfaces, light text, the same accent with more light for contrast.
+[theme.dark]
+base = "dark"
+primaryColor = "#2F64B5"
+backgroundColor = "#0B1220"
+secondaryBackgroundColor = "#111A2B"
+textColor = "#E7ECF3"
+linkColor = "#7FAAF0"
+borderColor = "#33445E"
+dataframeBorderColor = "#243247"
+dataframeHeaderBackgroundColor = "#0E1626"
+redColor = "#F97066"
+orangeColor = "#F0B44C"
+greenColor = "#47CD89"
+blueColor = "#7FAAF0"
+
+[theme.dark.sidebar]
+backgroundColor = "#080F1B"
+secondaryBackgroundColor = "#122038"
+textColor = "#D6DEEA"
+borderColor = "#1C2B43"
+primaryColor = "#7FAAF0"
 
 [server]
 headless = true

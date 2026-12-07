@@ -25,7 +25,9 @@ from .pipeline import experiment_features
 
 MAX_ROWS = 10_000
 DATE_COLUMNS = ["booking_date", "arrival_date", "departure_date"]
-TEMPLATE_COLUMNS = ["booking_reference", *DATE_COLUMNS] + [f for f in MODEL_FIELDS if f not in DATE_DERIVED]
+CONTACT_COLUMNS = ["guest_name", "guest_phone", "guest_email"]          # optional, never used by the model
+TEMPLATE_COLUMNS = (["booking_reference", *CONTACT_COLUMNS, *DATE_COLUMNS]
+                    + [f for f in MODEL_FIELDS if f not in DATE_DERIVED])
 CATEGORICAL_FIELDS = ["hotel", "meal", "customer_type", "market_segment", "country", "deposit_type"]
 NUMERIC_FIELDS = [f for f in MODEL_FIELDS if f not in CATEGORICAL_FIELDS + YES_NO_FIELDS + ["arrival_date_month"]]
 
@@ -44,6 +46,9 @@ ALIASES = {
     "reservation_date": "booking_date", "date_booked": "booking_date",
     "is_canceled": "actual_cancelled", "is_cancelled": "actual_cancelled", "actual_cancelled": "actual_cancelled",
     "cancelled": "actual_cancelled", "canceled": "actual_cancelled",
+    **{a: "guest_name" for a in ["guest_name", "guest", "name", "customer_name", "customer", "full_name"]},
+    **{a: "guest_phone" for a in ["guest_phone", "phone", "phone_number", "telephone", "mobile", "contact_number"]},
+    **{a: "guest_email" for a in ["guest_email", "email", "email_address", "e_mail"]},
 }
 
 
@@ -56,6 +61,7 @@ class Row:
     warnings: list = field(default_factory=list)
     actual: int | None = None
     arrival: str = ""
+    contact: dict = field(default_factory=dict)           # optional guest name / phone / email
 
 
 @dataclass
@@ -245,6 +251,8 @@ def prepare(raw: pd.DataFrame, categories: dict, ranges: dict, countries: dict) 
                 rec[f] = _category(r[f], lookups[f])
             else:
                 rec[f] = _number(r[f], FRIENDLY_NAME[f], errs)
+        out.contact = {c.removeprefix("guest_"): str(r[c]).strip() for c in CONTACT_COLUMNS
+                       if c in cols and not _blank(r[c])}
         if "actual_cancelled" in cols and not _blank(r["actual_cancelled"]):
             out.actual = 1 if str(r["actual_cancelled"]).strip().lower() in ("1", "1.0", "yes", "y", "true") else 0
         if not errs:
@@ -323,7 +331,7 @@ def template(examples: list, categories: dict) -> bytes:
         inp = ex["inputs"]
         row = {"booking_reference": f"EXAMPLE-{ex['source_csv_row']}", "booking_date": ex["booking_date"],
                "arrival_date": ex["arrival_date"], "departure_date": ex["departure_date"]}
-        for f in TEMPLATE_COLUMNS[4:]:
+        for f in TEMPLATE_COLUMNS[1 + len(CONTACT_COLUMNS) + len(DATE_COLUMNS):]:
             v = inp[f]
             row[f] = ("Yes" if v == 1 else "No") if f in YES_NO_FIELDS else (int(v) if isinstance(v, float) and
                                                                               f != "adr" and v.is_integer() else v)
@@ -332,6 +340,9 @@ def template(examples: list, categories: dict) -> bytes:
     for c in TEMPLATE_COLUMNS:
         if c == "booking_reference":
             desc, allowed = "Your own booking ID (optional)", "Any text"
+        elif c in CONTACT_COLUMNS:
+            desc = {"guest_name": "Guest name", "guest_phone": "Guest phone", "guest_email": "Guest email"}[c]
+            desc, allowed = desc + " (optional, for the action list only, not used by the model)", "Any text"
         elif c in DATE_COLUMNS:
             desc, allowed = c.replace("_", " ").capitalize(), "Date: YYYY-MM-DD, DD/MM/YYYY or an Excel date"
         elif c in YES_NO_FIELDS:

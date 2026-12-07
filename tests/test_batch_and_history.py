@@ -112,3 +112,34 @@ def test_demo_upcoming_arrivals_only_move_the_dates(model):
     assert len(parsed.valid) == 200 and not any(r.errors for r in parsed.rows)
     arrivals = pd.to_datetime(res["Arrival"])
     assert arrivals.min() > pd.Timestamp(today) and arrivals.max() <= pd.Timestamp(today) + pd.Timedelta(weeks=8)
+
+
+def test_guest_contact_columns_are_read_but_not_used_by_the_model(model):
+    raw = batch.sample_test_bookings(3)
+    plain = run(model, raw)[1]["Cancellation probability"]
+    raw.insert(1, "Guest name", ["Ms Tan", "", "Mr Lee"])
+    raw.insert(2, "Phone", ["+60 1", "", ""])
+    parsed, res = run(model, raw)
+    assert [r.contact for r in parsed.rows] == [{"name": "Ms Tan", "phone": "+60 1"}, {}, {"name": "Mr Lee"}]
+    assert res["Cancellation probability"].tolist() == plain.tolist()
+    assert not any(c in parsed.ignored_columns for c in ("Guest name", "Phone"))
+
+
+def test_older_history_files_gain_the_contact_column(tmp_path, monkeypatch):
+    import sqlite3
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as con:
+        con.execute("""CREATE TABLE predictions (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL,
+            source TEXT NOT NULL, batch_id TEXT NOT NULL, batch_name TEXT, reference TEXT, hotel TEXT, arrival TEXT,
+            probability REAL NOT NULL, predicted_cancel INTEGER NOT NULL, threshold REAL NOT NULL, top_raising TEXT,
+            top_lowering TEXT, actual_cancelled INTEGER, inputs_json TEXT, model_sha256 TEXT)""")
+    monkeypatch.setenv("HOTELSIGHT_HISTORY_DB", str(path))
+    history.save([{"reference": "X", "probability": .7, "record": {}, "contact": {"name": "A"}}], "batch", "b", .5, "s")
+    assert history.load()["contact_json"].iloc[0] == '{"name": "A"}'
+    history.set_follow_up("X", "2017-01-01", "No answer, try again")
+    history.set_follow_up("X", "2017-01-01", "Guest will cancel", "called twice")
+    assert history.follow_ups()[["status", "note"]].values.tolist() == [["Guest will cancel", "called twice"]]
+    with pytest.raises(ValueError):
+        history.set_follow_up("X", "2017-01-01", "Lost")
+    history.clear()
+    assert history.follow_ups().empty

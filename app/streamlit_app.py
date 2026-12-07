@@ -9,7 +9,7 @@ import streamlit as st
 st.set_page_config(page_title="HotelSight – Hotel Performance and Cancellation Risk",
                    page_icon=str(Path(__file__).resolve().parents[1] / "assets" / "logo_icon.svg"), layout="wide")
 
-from common import apply_style, currency_control, footer, sidebar_model_card   # noqa: E402  (after set_page_config)
+from common import apply_style, currency_control, footer, sidebar_model_card, theme_control   # noqa: E402  (after set_page_config)
 
 pages = {
     "": [
@@ -36,7 +36,9 @@ pages = {
     ],
 }
 nav = st.navigation(pages)
-apply_style()
+with st.sidebar:
+    dark = theme_control()
+apply_style(dark)
 currency_control()
 sidebar_model_card()
 nav.run()

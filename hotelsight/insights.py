@@ -90,6 +90,11 @@ def prepare(h: pd.DataFrame, countries: dict | None = None) -> pd.DataFrame:
     out["risk_band"] = risk_band(out["probability"]).to_numpy()
     out["reason"] = h["top_raising"].fillna("").astype(str).str.strip()
     out["reason_factor"] = out["reason"].str.split(":").str[0].str.strip()
+    out["lowering"] = h["top_lowering"].fillna("").astype(str).str.strip() if "top_lowering" in h else ""
+    contacts = [json.loads(x) if isinstance(x, str) and x else {}
+                for x in (h["contact_json"] if "contact_json" in h else [None] * len(h))]
+    for key in ("name", "phone", "email"):
+        out[f"guest_{key}"] = [c.get(key, "") for c in contacts]
     return out
 
 
@@ -150,13 +155,19 @@ def bands(df: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index().rename(columns={"risk_band": "band", "index": "band"})
 
 
+def reason_key(df: pd.DataFrame) -> pd.Series:
+    """The reason group each reservation falls in on the reasons table: the full text when the action depends on the
+    value (for example 'Deposit type: No deposit'), otherwise just the factor (for example 'Guest country')."""
+    return df["reason"].where(df["reason"].map(lambda r: any(r.startswith(t) for t in ACTIONS_BY_TEXT)),
+                              df["reason_factor"]).rename("reason")
+
+
 def reasons(df: pd.DataFrame, top: int = 8) -> pd.DataFrame:
     """Most common main reasons among flagged reservations, with the share, revenue and a suggested action."""
     f = df[(df["flagged"] == 1) & (df["reason"] != "")]
     if f.empty:
         return pd.DataFrame(columns=["reason", "bookings", "share_of_flagged", "revenue_flagged", "action"])
-    key = f["reason"].where(f["reason"].map(lambda r: any(r.startswith(t) for t in ACTIONS_BY_TEXT)),
-                            f["reason_factor"]).rename("reason")
+    key = reason_key(f)
     g = f.groupby(key)
     out = pd.DataFrame({"bookings": g.size(), "revenue_flagged": g["stay_value"].sum()}).reset_index()
     out["share_of_flagged"] = out["bookings"] / len(f)
@@ -167,7 +178,7 @@ def reasons(df: pd.DataFrame, top: int = 8) -> pd.DataFrame:
 def attention_window(df: pd.DataFrame, today=None, weeks: int = 4) -> tuple[pd.DataFrame, str]:
     """The saved predictions that need attention now: arrivals from today, or else the latest weeks with arrivals."""
     today = pd.Timestamp(today if today is not None else pd.Timestamp.today()).normalize()
-    d = df.dropna(subset=["arrival"])
+    d = unique_reservations(df.dropna(subset=["arrival"]))
     upcoming = d[d["arrival"] >= today]
     if len(upcoming):
         return upcoming, "Arrivals from today"
@@ -179,13 +190,146 @@ def attention_window(df: pd.DataFrame, today=None, weeks: int = 4) -> tuple[pd.D
     return d[d["week"] >= start], f"No upcoming arrivals. Latest {weeks} weeks saved: {start:%d %b %Y} – {end:%d %b %Y}"
 
 
+def unique_reservations(df: pd.DataFrame) -> pd.DataFrame:
+    """Each reservation once: a booking saved more than once (same reference and arrival) keeps its latest save.
+    Saved predictions come newest first, so the first copy is the latest. Rows without a reference are all kept.
+    Every page that counts reservations uses this, so the totals agree."""
+    named = df["reference"].notna() & (df["reference"].astype(str).str.strip() != "")
+    return df[~(named & df.duplicated(["reference", "arrival"]))]
+
+
+def with_follow_ups(todo: pd.DataFrame, follow_ups: pd.DataFrame | None) -> pd.DataFrame:
+    """Add each flagged booking's recorded status, note, try-again date, staff name and number of calls."""
+    todo = todo.assign(key=follow_up_key(todo)) if len(todo) else todo.assign(key=pd.Series(dtype=str))
+    if follow_ups is None or not len(follow_ups):
+        return todo.assign(status="To contact", note="", retry_on=pd.NaT, handled_by="", attempts=0)
+    fu = follow_ups.assign(key=follow_ups["reference"].astype(str) + "|" + follow_ups["arrival"].astype(str))
+    fu = fu.set_index("key")
+    m = todo["key"].map
+    get = lambda c, default: m(fu[c]) if c in fu else pd.Series(default, index=todo.index)   # noqa: E731
+    return todo.assign(status=get("status", None).fillna("To contact"), note=get("note", "").fillna(""),
+                       retry_on=pd.to_datetime(get("retry_on", pd.NaT)), handled_by=get("handled_by", "").fillna(""),
+                       attempts=get("attempts", 0).fillna(0).astype(int))
+
+
 def contact_list(df: pd.DataFrame) -> pd.DataFrame:
     """Flagged reservations, soonest arrival first and then highest risk, each listed once, with a suggested action."""
-    f = df[df["flagged"] == 1]
-    named = f["reference"].notna() & (f["reference"].astype(str).str.strip() != "")
-    f = pd.concat([f[named].drop_duplicates(["reference", "arrival"]), f[~named]])
+    f = unique_reservations(df[df["flagged"] == 1])
     f = f.sort_values(["arrival", "probability"], ascending=[True, False], na_position="last")
     return f.assign(action=f["reason"].map(suggested_action))
+
+
+def plural(n, word: str) -> str:
+    n = int(n)
+    return f"{n} {word}" + ("" if n == 1 else ("ren" if word == "child" else "s"))
+
+
+CONTACT_DAYS_BEFORE = 7                    # reconfirm about a week before arrival, sooner if already inside that week
+
+
+def follow_up_key(df: pd.DataFrame) -> pd.Series:
+    """How a flagged booking is identified in the follow-up log: its reference (or saved row id) and arrival date."""
+    ref = df["reference"].where(df["reference"].notna() & (df["reference"].astype(str).str.strip() != ""))
+    ref = ref.fillna("#" + df["id"].astype(str)) if "id" in df else ref.fillna("")
+    return ref.astype(str) + "|" + df["arrival"].dt.strftime("%Y-%m-%d").fillna("")
+
+
+def schedule(df: pd.DataFrame, today=None) -> pd.DataFrame:
+    """Add the date to contact each guest by and a plain priority label."""
+    today = pd.Timestamp(today or pd.Timestamp.today()).normalize()
+    by = (df["arrival"] - pd.Timedelta(days=CONTACT_DAYS_BEFORE)).clip(lower=today)
+    days = (df["arrival"] - today).dt.days
+    priority = np.select([days < 0, days <= CONTACT_DAYS_BEFORE, days <= CONTACT_DAYS_BEFORE + 7],
+                         ["Arrival passed", "Contact today", "This week"], "Later")
+    return df.assign(contact_by=by.where(days >= 0), priority=np.where(df["arrival"].isna(), "No date", priority))
+
+
+QUEUES = ["Overdue", "Today", "This week", "Later", "Past arrivals", "Done"]
+OPEN = ("To contact", "No answer, try again")
+
+
+def queue(df: pd.DataFrame, today=None) -> pd.DataFrame:
+    """Put each flagged booking in a work queue, from its status and the day it is due.
+
+    Due is the try-again date after an unanswered call, otherwise the contact date (7 days before arrival). A booking
+    whose due day has passed while the guest has not yet arrived is overdue. Bookings with a recorded result are done.
+    Open bookings whose arrival has passed go to Past arrivals."""
+    today = pd.Timestamp(today or pd.Timestamp.today()).normalize()
+    retry = df["retry_on"] if "retry_on" in df else pd.Series(pd.NaT, index=df.index)
+    status = df["status"] if "status" in df else pd.Series("To contact", index=df.index)
+    planned = df["arrival"] - pd.Timedelta(days=CONTACT_DAYS_BEFORE)
+    due = pd.to_datetime(retry.where((status == "No answer, try again") & retry.notna(), planned))
+    q = np.select([~status.isin(OPEN), df["arrival"].isna() | (df["arrival"] < today), due < today, due == today,
+                   due <= today + pd.Timedelta(days=7)],
+                  ["Done", "Past arrivals", "Overdue", "Today", "This week"], "Later")
+    return df.assign(due=due, queue=q)
+
+
+def results(df: pd.DataFrame) -> dict:
+    """What the follow-up achieved: guests reached and the stay value confirmed, changed or released for resale."""
+    s, v = df["status"], df["stay_value"].fillna(0)
+    out = {"flagged": len(df), "contacted": int((s != "To contact").sum()),
+           "reached": int(s.isin(["Confirmed, will arrive", "Changed the booking", "Guest will cancel"]).sum()),
+           "no_answer": int((s == "No answer, try again").sum())}
+    for name, status in [("confirmed", "Confirmed, will arrive"), ("changed", "Changed the booking"),
+                         ("cancel", "Guest will cancel")]:
+        out[name], out[f"{name}_value"] = int((s == status).sum()), float(v[s == status].sum())
+    return out
+
+
+def short_reason(reason: str) -> str:
+    """'Lead time (days before arrival): 178' → 'Lead time: 178', for a narrow table column."""
+    if not isinstance(reason, str) or ":" not in reason:
+        return reason or "—"
+    factor, value = reason.split(":", 1)
+    return f"{factor.split(' (')[0]}:{value}"
+
+
+def messages(rec: dict, reference: str, name: str, arrival, nights) -> dict:
+    """A short email and a text message for guests who do not answer the phone."""
+    hotel = rec.get("hotel", "the hotel")
+    when = f"{arrival:%A %d %B %Y}" if pd.notna(arrival) else "your arrival date"
+    who = f"Dear {name}" if name else "Dear guest"
+    stay = plural(nights or 0, "night")
+    email = (f"Subject: Your stay at the {hotel}, booking {reference}\n\n{who},\n\nWe are looking forward to welcoming "
+             f"you on {when} for {stay}. Could you please reply to confirm that your plans are unchanged? If you need "
+             "to change your dates, we will gladly help.\n\nIf there is anything we can prepare for you, such as a room "
+             f"or bed preference or your arrival time, just let us know.\n\nKind regards,\nReservations team, {hotel}")
+    text = (f"Hello{' ' + name if name else ''}, this is the {hotel}. We look forward to your stay from {when} "
+            f"({stay}, booking {reference}). Please reply YES to confirm, or let us know if your plans have changed.")
+    return {"email": email, "text": text}
+
+
+def call_plan(rec: dict, reason: str, nights, arrival, reference: str, name: str = "") -> dict:
+    """What the reservations team should do about one flagged booking: a short list of steps and a call script.
+
+    Built from the booking itself and its main reason. The steps are rules from patterns in past bookings, not
+    something the model learned, so they are suggestions for the team to judge."""
+    steps = [suggested_action(reason)]
+    def add(text):
+        if text not in steps:
+            steps.append(text)
+    lead = rec.get("lead_time") or 0
+    if rec.get("deposit_type") == "No Deposit":
+        add("Offer to secure the room with a card guarantee or a prepaid rate.")
+    if (rec.get("previous_cancellations") or 0) > 0:
+        add(f"The guest has cancelled {plural(rec['previous_cancellations'], 'booking')} before: ask for a guarantee.")
+    if lead > 90:
+        add(f"Booked {int(lead)} days ahead, so plans may have changed: ask directly whether the dates still suit.")
+    if (rec.get("total_of_special_requests") or 0) == 0:
+        add("Ask about room, bed or arrival-time preferences. Guests who make a request cancel less often.")
+    if rec.get("market_segment") == "Online TA":
+        add("If the guest does not answer, check the booking with the online travel agent.")
+    if rec.get("market_segment") == "Groups":
+        add("Check the rooming list and release date with the group organiser.")
+    add("If the guest cancels, release the room for resale and record it here.")
+    guests = int((rec.get("adults") or 0) + (rec.get("children") or 0) + (rec.get("babies") or 0))
+    when = f"{arrival:%A %d %B %Y}" if pd.notna(arrival) else "your arrival date"
+    who = f"Hello {name}" if name else "Hello"
+    script = (f"{who}, this is the reservations team at the {rec.get('hotel', 'hotel')}. I am calling about your "
+              f"booking {reference}, arriving {when} for {plural(nights or 0, 'night')}, {plural(guests, 'guest')}. We would like "
+              "to confirm your stay and ask if there is anything we can prepare for you before you arrive.")
+    return {"steps": steps[:5], "script": script}
 
 
 def outcome_check(df: pd.DataFrame) -> dict | None:

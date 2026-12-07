@@ -18,7 +18,11 @@ from .paths import ROOT
 
 COLUMNS = ["id", "created_at", "source", "batch_id", "batch_name", "reference", "hotel", "arrival",
            "probability", "predicted_cancel", "threshold", "top_raising", "top_lowering", "actual_cancelled",
-           "inputs_json", "model_sha256"]
+           "inputs_json", "model_sha256", "contact_json"]
+FOLLOW_UP_STATUSES = ["To contact", "No answer, try again", "Confirmed, will arrive", "Changed the booking",
+                      "Guest will cancel"]
+OPEN_STATUSES = FOLLOW_UP_STATUSES[:2]                 # still needs someone to act
+FOLLOW_UP_EXTRA = ["retry_on", "handled_by", "details_json"]
 
 
 def db_path() -> Path:
@@ -33,7 +37,20 @@ def _connect() -> sqlite3.Connection:
         id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, source TEXT NOT NULL,
         batch_id TEXT NOT NULL, batch_name TEXT, reference TEXT, hotel TEXT, arrival TEXT,
         probability REAL NOT NULL, predicted_cancel INTEGER NOT NULL, threshold REAL NOT NULL,
-        top_raising TEXT, top_lowering TEXT, actual_cancelled INTEGER, inputs_json TEXT, model_sha256 TEXT)""")
+        top_raising TEXT, top_lowering TEXT, actual_cancelled INTEGER, inputs_json TEXT, model_sha256 TEXT,
+        contact_json TEXT)""")
+    if "contact_json" not in {r[1] for r in con.execute("PRAGMA table_info(predictions)")}:   # older files
+        con.execute("ALTER TABLE predictions ADD COLUMN contact_json TEXT")
+    con.execute("""CREATE TABLE IF NOT EXISTS follow_ups (
+        reference TEXT NOT NULL, arrival TEXT NOT NULL, status TEXT NOT NULL, note TEXT, updated_at TEXT NOT NULL,
+        retry_on TEXT, handled_by TEXT, details_json TEXT, PRIMARY KEY (reference, arrival))""")
+    have = {r[1] for r in con.execute("PRAGMA table_info(follow_ups)")}
+    for col in FOLLOW_UP_EXTRA:                                  # older files: add the newer columns
+        if col not in have:
+            con.execute(f"ALTER TABLE follow_ups ADD COLUMN {col} TEXT")
+    con.execute("""CREATE TABLE IF NOT EXISTS follow_up_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, reference TEXT NOT NULL, arrival TEXT NOT NULL, status TEXT NOT NULL,
+        note TEXT, retry_on TEXT, handled_by TEXT, details_json TEXT, created_at TEXT NOT NULL)""")
     return con
 
 
@@ -43,12 +60,14 @@ def new_batch_id() -> str:
 
 def save(entries: list, source: str, batch_name: str, threshold: float, model_sha256: str,
          batch_id: str | None = None) -> str:
-    """entries: dicts with reference, hotel, arrival, probability, top_raising, top_lowering, record, actual."""
+    """entries: dicts with reference, hotel, arrival, probability, top_raising, top_lowering, record, actual and
+    an optional contact dict (guest name, phone, email)."""
     batch_id = batch_id or new_batch_id()
     now = datetime.now().isoformat(timespec="seconds")
     rows = [(now, source, batch_id, batch_name, e.get("reference"), e.get("hotel"), e.get("arrival"),
              float(e["probability"]), int(e["probability"] >= threshold), threshold, e.get("top_raising"),
-             e.get("top_lowering"), e.get("actual"), json.dumps(e.get("record"), default=float), model_sha256)
+             e.get("top_lowering"), e.get("actual"), json.dumps(e.get("record"), default=float), model_sha256,
+             json.dumps(e["contact"]) if e.get("contact") else None)
             for e in entries]
     with _connect() as con:
         con.executemany(f"INSERT INTO predictions ({', '.join(COLUMNS[1:])}) VALUES ({', '.join('?' * (len(COLUMNS) - 1))})",
@@ -87,4 +106,51 @@ def delete_ids(ids) -> int:
 
 def clear() -> int:
     with _connect() as con:
+        con.execute("DELETE FROM follow_ups")
+        con.execute("DELETE FROM follow_up_log")
         return con.execute("DELETE FROM predictions").rowcount
+
+
+def set_follow_up(reference: str, arrival: str, status: str, note: str = "", retry_on=None, handled_by: str = "",
+                  details: dict | None = None) -> None:
+    """Record what the reservations team did about one flagged booking. The current state keeps one row per booking
+    (last update wins) and every update is also added to the contact log, so earlier attempts are not lost.
+
+    retry_on: the date to try again (for "No answer, try again"). details: what the result needs, for example
+    whether a deposit was taken or the new dates of a changed booking."""
+    if status not in FOLLOW_UP_STATUSES:
+        raise ValueError(f"Unknown status: {status}")
+    retry = pd.Timestamp(retry_on).strftime("%Y-%m-%d") if retry_on is not None and status == FOLLOW_UP_STATUSES[1]         else None
+    row = (str(reference), str(arrival), status, (note or "").strip(), datetime.now().isoformat(timespec="seconds"),
+           retry, (handled_by or "").strip(), json.dumps(details or {}, default=str))
+    with _connect() as con:
+        con.execute("INSERT OR REPLACE INTO follow_ups (reference, arrival, status, note, updated_at, retry_on, "
+                    "handled_by, details_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", row)
+        con.execute("INSERT INTO follow_up_log (reference, arrival, status, note, created_at, retry_on, handled_by, "
+                    "details_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", row)
+
+
+def follow_ups() -> pd.DataFrame:
+    """The latest result of each followed-up booking, with the number of contact attempts recorded for it."""
+    with _connect() as con:
+        df = pd.read_sql_query(
+            "SELECT f.*, (SELECT COUNT(*) FROM follow_up_log l WHERE l.reference = f.reference AND l.arrival = f.arrival "
+            "AND l.status != 'To contact') AS attempts FROM follow_ups f", con)
+    df["updated_at"] = pd.to_datetime(df["updated_at"])
+    df["retry_on"] = pd.to_datetime(df["retry_on"])
+    df["handled_by"] = df["handled_by"].fillna("")
+    # results recorded before the contact log existed count as one attempt
+    df["attempts"] = df["attempts"].where((df["attempts"] > 0) | (df["status"] == "To contact"), 1)
+    df["details"] = [json.loads(x) if x else {} for x in df["details_json"]]
+    return df.drop(columns="details_json")
+
+
+def contact_log(reference: str, arrival: str) -> pd.DataFrame:
+    """Every recorded attempt for one booking, newest first."""
+    with _connect() as con:
+        df = pd.read_sql_query("SELECT * FROM follow_up_log WHERE reference = ? AND arrival = ? ORDER BY id DESC", con,
+                               params=(str(reference), str(arrival)))
+    df["created_at"] = pd.to_datetime(df["created_at"])
+    df["retry_on"] = pd.to_datetime(df["retry_on"])
+    df["details"] = [json.loads(x) if x else {} for x in df["details_json"]]
+    return df.drop(columns="details_json")

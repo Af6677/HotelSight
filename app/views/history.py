@@ -10,7 +10,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import (data_stamp, CANCEL, INK, base_chart, chart_card, convert_euro_text, dash, friendly, get_countries, kpis, money_view,
+from common import (data_stamp, BAR, CANCEL, INK, base_chart, chart_card, convert_euro_text, dash, friendly, get_countries, kpis, money_view,
                     page_header, pct, saved_predictions, section, show_chart, takeaway, verdict_colours)
 from hotelsight import batch, history, insights
 from hotelsight.contract import MODEL_FIELDS, display_value
@@ -40,8 +40,7 @@ def clear_all():
 
 
 page_header("Records", "Prediction history",
-            "Every saved check and upload, newest first, and how accurate the predictions were once the real outcome "
-            "was known.")
+            "Every saved prediction, newest first, and its accuracy once the real outcome is known.")
 data_stamp()
 if ss.get("hist_notice"):
     st.success(ss.pop("hist_notice"), icon=":material/check_circle:")
@@ -61,8 +60,7 @@ batch_label = {b: f"{r['name']} · {r['when']:%d %b %Y %H:%M} · {r['n']:,} rese
                for b, r in batches.iterrows()}
 ALL, ALL_SOURCES = "All checks and uploads", "All sources"
 
-tab_records, tab_accuracy = st.tabs([":material/history: Saved predictions",
-                                     ":material/fact_check: Prediction accuracy"])
+tab_records, tab_accuracy = st.tabs(["Saved predictions", "Prediction accuracy"])
 
 # ------------------------------------------------------------------ records
 with tab_records:
@@ -181,7 +179,7 @@ with tab_accuracy:
         km = (k2.assign(month=k2["arrival"].dt.to_period("M").dt.to_timestamp()).groupby("month")
               .agg(n=("actual", "size"), predicted=("flagged", "mean"), actual=("actual", "mean")).reset_index())
         gap = float((km["predicted"] - km["actual"]).abs().mean()) if len(km) else 0.0
-        with left, chart_card("card_acc_month", "Is the model still on track?",
+        with left, chart_card("card_acc_month", "Predicted vs actual cancellation rate by month",
                               f"Predicted and real cancellations are on average <b>{gap * 100:.0f} points</b> apart "
                               "per month. " + ("That is close, so no retraining is needed yet." if gap < .15 else
                                                "That is a wide gap, so the model should be retrained."),
@@ -210,8 +208,8 @@ with tab_accuracy:
                            f"<b>{kb.iloc[-1]['rate']:.0%}</b> really cancelled, against <b>{kb.iloc[0]['rate']:.0%}</b> "
                            f"of the <b>{kb.iloc[0]['band'].split(' (')[0].lower()}</b> ones. Higher risk really means "
                            "more cancellations.")
-        with right, chart_card("card_acc_band", "Do the risk bands mean what they say?", band_answer, "good"):
-            bars = alt.Chart(kb).mark_bar(color=CANCEL, cornerRadiusEnd=3, height={"band": .6}).encode(
+        with right, chart_card("card_acc_band", "Actual cancellation rate by risk band", band_answer, "good"):
+            bars = alt.Chart(kb).mark_bar(color=BAR, cornerRadiusEnd=3, height={"band": .6}).encode(
                 y=alt.Y("band:N", sort=insights.BAND_LABELS, title=None),
                 x=alt.X("rate:Q", title="Actually cancelled", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1])),
                 tooltip=[alt.Tooltip("band:N", title="Risk band"), alt.Tooltip("n:Q", title="Reservations"),

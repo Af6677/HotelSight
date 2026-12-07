@@ -41,8 +41,7 @@ k[2].metric("Train / validation / test", "70 / 15 / 15",
 k[3].metric("Model candidates", "48 fits", "12 per arm", help="4 models × 3 configurations × 4 experiment arms",
             delta_color="off", delta_arrow="off", border=True)
 
-tab_method, tab_limits, tab_model, tab_terms = st.tabs([":material/science: Method", ":material/warning: Limitations",
-                                                        ":material/memory: Deployed model", ":material/menu_book: Glossary"])
+tab_method, tab_limits, tab_model, tab_terms = st.tabs(["Method", "Limitations", "Deployed model", "Glossary"])
 
 TERMS = [
     ("Cancellation probability", "The model's score for one reservation, from 0% to 100%. Use it to rank reservations "

@@ -224,6 +224,7 @@ def from_predictions(h: pd.DataFrame) -> pd.DataFrame:
     d["country"] = text("country").replace({"": "Unknown", "nan": "Unknown"})
     d["guest"] = np.where(num("is_repeated_guest") == 1, "Returning guest", "First-time guest")
     d["agent"] = ""
+    d["reference"] = h["reference"]
     d["requests"] = num("total_of_special_requests")
     d["room_changed"] = 0
     return d.reset_index(drop=True)

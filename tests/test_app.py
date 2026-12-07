@@ -112,3 +112,19 @@ def test_demo_upcoming_arrivals_fill_the_overview(tmp_path, monkeypatch):
     assert any(c.value.startswith("Arrivals from today") for c in home.caption)
     assert next(m for m in home.metric if m.label == "Revenue flagged").delta.endswith("upcoming arrivals")
     assert any("200 saved predictions" in h.value for h in home.get("html") if hasattr(h, "value"))
+
+
+def test_dark_mode_switch_runs_every_page_in_the_dark_palette():
+    import sys
+    at = AppTest.from_file(str(APP / "streamlit_app.py"), default_timeout=180)
+    at.session_state["dark_mode"] = True
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    common = sys.modules["common"]
+    try:
+        assert common.PAL == common.DARK and common.INK == common.DARK["ink"]
+        assert at.toggle(key="dark_mode").value is True
+        at.toggle(key="dark_mode").set_value(False).run()
+        assert not at.exception and common.PAL == common.LIGHT
+    finally:
+        common.set_palette(False)                                 # leave the light palette for the other tests

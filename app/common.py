@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import functools
+import json
 import os
 import random
 import re
@@ -35,6 +36,7 @@ TOTAL = "#8492A6"     # a score drawn from zero (waterfall start and end), not a
 INK = "#0F1B2D"
 MUTED = "#55637A"
 SEQ = ["#CDE2FB", "#9EC5F4", "#6DA7EC", "#3987E5", "#256ABF", "#184F95", "#0D366B"]   # one hue, light to dark
+BAR = "#2F6FB5"       # every single-series chart uses this one colour; red and blue only where they carry meaning
 OUTCOME = alt.Scale(domain=["Likely to cancel", "Likely to stay"], range=[CANCEL, STAY])
 # Charts use installed fonts only: Vega measures label widths at render time, before a web font such as
 # the page's Inter has loaded, which clips long axis labels and overlaps legend entries.
@@ -42,110 +44,142 @@ FONT = "Segoe UI, Helvetica Neue, Arial, sans-serif"
 
 CSS = """
 <style>
-:root { --ink:#0F1B2D; --ink-2:#3B4A60; --muted:#55637A; --line:#E2E8F0; --field:#8492A6;
-        --bg:#F5F7FA; --surface:#FFFFFF; --subtle:#F8FAFC; --side:#131F36;
-        --accent:#1D4ED8; --accent-dark:#1E40AF; --accent-soft:#E8EFFC; --coral:#C2353A; --coral-soft:#FDECEC;
-        --heading:"Plus Jakarta Sans", Inter, "Segoe UI", sans-serif;
-        --shadow:0 1px 2px rgba(15,27,45,.06); }
-[data-testid="stMainBlockContainer"] { padding: 1.6rem 2rem 1.5rem; max-width: 1280px; margin: 0 auto; }
+/* HotelSight design system: one typeface, neutral greys, one navy accent, red only for risk and green only for good.
+   Flat panels with hairline borders; status is shown with thin rules and dots, not icons or tinted boxes. */
+:root { --ink:#101828; --ink-2:#344054; --muted:#667085; --line:#E4E7EC; --line-strong:#D0D5DD; --field:#98A2B3;
+        --bg:#F5F6F8; --surface:#FFFFFF; --subtle:#F9FAFB; --side:#0F1E33;
+        --accent:#1F4E8C; --accent-dark:#173B6B; --accent-soft:#EEF3FA; --coral:#C4320A; --coral-soft:#FEF3F2;
+        --coral-ink:#B42318; --slate-soft:#F2F4F7; --good:#067647; --good-ink:#067647; --good-soft:#ECFDF3;
+        --track:#EAECF0; --on-accent:#FFFFFF; --radius:6px;
+        --font:Inter, "Segoe UI", system-ui, sans-serif; --heading:Inter, "Segoe UI", system-ui, sans-serif; }
+[data-testid="stMainBlockContainer"] { padding: 1.5rem 2rem 1.5rem; max-width: 1320px; margin: 0 auto; }
 [data-testid="stHeader"] { background: transparent; }
-.hs-ico { font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal; font-size: 20px;
+.hs-ico { font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal; font-size: 18px;
           line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap;
           direction: ltr; font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; vertical-align: middle; }
+[data-testid="stMain"] { font-variant-numeric: tabular-nums; }
 
-/* page and section headings */
-.hs-page { margin: 0 0 4px; }
-.hs-kicker { font-size: 12.5px; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
-.hs-page h1 { font-family: var(--heading); font-size: 26px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em;
+/* page header: area, title, one line of context */
+.hs-page { margin: 0 0 2px; }
+.hs-kicker { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 4px; letter-spacing: .01em; }
+.hs-page h1 { font-family: var(--heading); font-size: 22px; line-height: 1.3; font-weight: 600; letter-spacing: -.015em;
               color: var(--ink); margin: 0; padding: 0; }
-.hs-page p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); max-width: 800px; }
-.hs-stamp { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
-.hs-stamp .hs-ico { font-size: 15px; }
-.hs-section { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin: 18px 0 0; }
-.hs-section h2 { font-family: var(--heading); font-size: 17px; line-height: 1.4; font-weight: 700; letter-spacing: -.01em;
-                 color: var(--ink); margin: 0; padding: 0; }
-.hs-section span { font-size: 13px; color: var(--muted); }
-.hs-card-title { font-family: var(--heading); font-size: 14.5px; font-weight: 700; letter-spacing: -.005em; color: var(--ink);
-                 margin-bottom: 10px; }
-.hs-card-title small { font-family: Inter, "Segoe UI", sans-serif; font-weight: 400; font-size: 12.5px; color: var(--muted);
-                       letter-spacing: 0; margin-left: 6px; }
-.hs-step { display: flex; align-items: center; gap: 8px; font-family: var(--heading); font-weight: 700; font-size: 14px;
-           color: var(--ink); margin: 2px 0 -6px; }
-.hs-step .hs-ico { color: var(--accent); font-size: 19px; }
+.hs-page p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 760px; }
+.hs-stamp { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.hs-stamp .hs-ico { font-size: 14px; }
 
-/* cards */
-[data-testid="stMetric"] { background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-                           padding: 13px 15px; box-shadow: var(--shadow); position: relative; min-height: 98px;
-                           box-sizing: border-box; }
+/* section headings: small capitals on a hairline, like a printed report */
+.hs-section { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin: 26px 0 2px !important;
+              padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+.hs-section h2 { font-family: var(--heading); font-size: 12px; line-height: 1.4; font-weight: 600; letter-spacing: .07em;
+                 text-transform: uppercase; color: var(--ink-2); margin: 0; padding: 0; }
+.hs-section span { font-size: 12.5px; color: var(--muted); }
+
+/* panels */
+[data-testid="stForm"], [class*="st-key-card"] { background: var(--surface); border: 1px solid var(--line) !important;
+                                                 border-radius: var(--radius); box-shadow: none; }
+[data-testid="stForm"] { padding: 18px 20px 20px; }
+[class*="st-key-card"] { padding: 14px 16px 16px; }
+.hs-card-title { font-family: var(--heading); font-size: 14px; font-weight: 600; letter-spacing: -.005em; color: var(--ink);
+                 margin-bottom: 8px; line-height: 1.4; }
+.hs-card-title .hs-ico { display: none; }
+.hs-card-q { font-size: 12.5px; line-height: 1.4; color: var(--muted); margin: -5px 0 10px; }
+.hs-card-title small { font-weight: 400; font-size: 12.5px; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+.hs-sub { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+          margin: 16px 0 6px; }
+.hs-step { display: flex; align-items: center; gap: 8px; font-family: var(--heading); font-weight: 600; font-size: 14px;
+           color: var(--ink); margin: 2px 0 -6px; }
+.hs-step .hs-ico { color: var(--accent); font-size: 18px; }
+
+/* the one-line reading of a chart: plain text on a thin rule, no tinted box */
+.hs-take { display: block; font-size: 13px; line-height: 1.55; color: var(--ink-2); background: var(--subtle);
+           border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; margin: 2px 0 14px; }
+.hs-take .hs-ico { display: none; }
+.hs-take b { font-weight: 600; color: var(--ink); }
+
+/* number cards */
+[data-testid="stMetric"] { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+                           padding: 12px 14px 11px; box-shadow: none; min-height: 92px; box-sizing: border-box; }
 [data-testid="stMetric"] > div { padding: 0; }
-[data-testid="stMetricLabel"] p { font-size: 13px; font-weight: 500; color: var(--muted); }
-/* KPI rows (see kpis): every card the same height, with an icon tile that says what the number is */
-[class*="st-key-kpi"] [data-testid="stMetric"]::after { font-family: "Material Symbols Rounded"; font-size: 20px; line-height: 1;
-  font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; position: absolute; top: 12px; right: 12px;
-  width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
-  color: var(--accent); background: var(--accent-soft); font-size: 18px; }
-[class*="st-key-kpi"] [data-testid="stMetricLabel"] { padding-right: 40px; }
-[data-testid="stMetricValue"] { font-family: var(--heading); font-size: 24px; line-height: 1.25; font-weight: 700;
+[data-testid="stMetricLabel"] p { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+[data-testid="stMetricValue"] { font-family: var(--heading); font-size: 24px; line-height: 1.3; font-weight: 600;
                                 letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
 [data-testid="stMetricDelta"] { background: transparent !important; padding: 0 !important; color: var(--muted) !important;
-                                font-size: 12.5px; }
+                                font-size: 12px; }
 [data-testid="stMetricDelta"] svg { display: none; }
 @media (max-width: 1180px) { [data-testid="stMetricValue"] { font-size: 21px; } }
-[data-testid="stForm"], [class*="st-key-card"] { background: var(--surface); border: 1px solid var(--line) !important;
-                                                 border-radius: 10px; box-shadow: var(--shadow); }
-[data-testid="stForm"] { padding: 18px 20px 20px; }
-[class*="st-key-card"] { padding: 14px 16px; }
-[class*="st-key-card"] [data-testid="stMetric"] { border: none; box-shadow: none; padding: 0; background: transparent; }
-.st-key-card_risk [data-testid="stMetricValue"] { font-size: 40px; line-height: 1.1; }
+[data-testid="stMetric"] { position: relative; }
+[class*="st-key-kpi"] [data-testid="stMetric"]::after { font-family: "Material Symbols Rounded"; font-size: 18px; line-height: 1;
+  font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; position: absolute; top: 11px; right: 12px;
+  color: var(--field); }
+[class*="st-key-kpi"] [data-testid="stMetricLabel"] { padding-right: 26px; }
+[class*="st-key-kpi"] [data-testid="stColumn"].hs-risk [data-testid="stMetric"] { border-top: 2px solid var(--coral); }
+[class*="st-key-card"] [data-testid="stMetric"] { border: none; box-shadow: none; padding: 0; background: transparent; min-height: 0; }
+.st-key-card_risk [data-testid="stMetricValue"] { font-size: 38px; line-height: 1.1; }
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * { color: var(--muted) !important; opacity: 1 !important; }
-[data-testid="stCaptionContainer"] p { font-size: 12.5px; line-height: 1.5; }
-.hs-section { margin-top: 22px !important; }
+[data-testid="stCaptionContainer"] p { font-size: 12px; line-height: 1.5; }
 
-/* overview header: a compact title bar with actions, as in BI tools (no marketing banner) */
-.st-key-ov_actions [data-testid="stPageLink"] a { justify-content: center; padding: 6px 14px; border-radius: 8px;
-  border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+/* lists of findings and recommendations: rows with a status dot */
+.hs-alerts { display: flex; flex-direction: column; }
+.hs-alert { display: flex; gap: 10px; align-items: baseline; font-size: 13px; color: var(--ink-2); line-height: 1.5;
+            padding: 9px 0; border-bottom: 1px solid var(--line); background: none; border-radius: 0; }
+.hs-alert:last-child { border-bottom: none; }
+.hs-alert .hs-ico { display: none; }
+.hs-alert::before { content: ""; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--field);
+                    transform: translateY(-2px); }
+.hs-alert b { color: var(--ink); font-weight: 600; }
+/* a list row with a heading line and a plain description under it */
+.hs-alert .hs-it { display: block; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.hs-alert .hs-id { display: block; color: var(--ink-2); }
+.hs-alert .hs-it small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 4px; }
+/* finding cards: title, then what was found, then the action in its own labelled block */
+.hs-find .hs-card-title { font-size: 15px; margin-bottom: 8px; }
+.hs-find .hs-card-title .hs-ico { display: none; }
+.hs-find p { margin: 0 0 12px; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+.hs-find p b { font-weight: 600; color: var(--ink); }
+.hs-find .hs-act { border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; line-height: 1.55;
+                   color: var(--ink); }
+.hs-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+            color: var(--accent); margin-bottom: 3px; }
+.hs-note { display: flex; gap: 8px; align-items: flex-start; background: var(--subtle); border: 1px solid var(--line);
+           border-radius: var(--radius); padding: 9px 12px; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+.hs-note .hs-ico { color: var(--muted); font-size: 16px; }
+
+/* overview title bar actions */
+.st-key-ov_actions [data-testid="stPageLink"] a { justify-content: center; padding: 6px 14px; border-radius: var(--radius);
+  border: 1px solid var(--line-strong); background: var(--surface); }
 .st-key-ov_actions [data-testid="stPageLink"] a:hover { border-color: var(--accent); text-decoration: none; }
 .st-key-ov_primary [data-testid="stPageLink"] a { background: var(--accent); border-color: var(--accent); }
-.st-key-ov_primary [data-testid="stPageLink"] p, .st-key-ov_primary [data-testid="stIconMaterial"] { color: #fff !important; }
+.st-key-ov_primary [data-testid="stPageLink"] p, .st-key-ov_primary [data-testid="stIconMaterial"] { color: var(--on-accent) !important; }
 .st-key-ov_primary [data-testid="stPageLink"] a:hover { background: var(--accent-dark); }
-[data-testid="stExpander"] details { background: var(--surface); border-color: var(--line); border-radius: 10px; }
-[data-testid="stTabs"] button p { font-weight: 600; }
-[data-testid="stDataFrame"] { border-radius: 8px; }
 
-/* the theme gives fields a white fill and a border that clears 3:1; everything else keeps the lighter line */
-[data-testid="stFileUploaderDropzone"] { background: var(--subtle); border: 1px dashed var(--field); }
+/* streamlit elements */
+[data-testid="stExpander"] details { background: var(--surface); border-color: var(--line); border-radius: var(--radius); }
+[data-testid="stExpander"] summary p { font-weight: 500; font-size: 13.5px; }
+[data-testid="stTabs"] button p { font-weight: 500; font-size: 13.5px; }
+[data-testid="stTabs"] [role="tablist"] { border-bottom-color: var(--line); gap: 28px; }
+[data-testid="stTabs"] [role="tab"] { padding-left: 2px; padding-right: 2px; }
+[data-testid="stMultiSelectTagsContainer"] [data-tag] { background: var(--slate-soft) !important;
+  border: 1px solid var(--line-strong) !important; }
+[data-testid="stMultiSelectTagsContainer"] [data-tag] > span,
+[data-testid="stMultiSelectTagsContainer"] [data-tag] button { color: var(--ink-2) !important; }
+[data-testid="stMultiSelectTagsContainer"] [data-tag] svg { fill: var(--ink-2) !important; color: var(--ink-2) !important; }
+[data-testid="stTabs"] [role="tab"] .hs-ico, [data-testid="stTabs"] [role="tab"] [data-testid="stIconMaterial"] { display: none; }
+[data-testid="stDataFrame"] { border-radius: var(--radius); border-color: var(--line); }
+[data-testid="stFileUploaderDropzone"] { background: var(--subtle); border: 1px dashed var(--field); border-radius: var(--radius); }
 hr { border-color: var(--line) !important; }
-[data-testid="stTabs"] [role="tablist"] { border-bottom-color: var(--line); }
-[data-testid="stDataFrame"] { border-color: var(--line); }
-
-/* the submit row stays in view while the long form scrolls */
 [data-testid="stLayoutWrapper"]:has(> .st-key-form_actions) { position: sticky; bottom: 0; z-index: 5; background: var(--surface);
   width: calc(100% + 40px); max-width: none; margin: 2px -20px -20px; padding: 12px 20px; box-sizing: border-box;
-  border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; }
-
-/* buttons and links */
+  border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); }
 [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] { font-weight: 600;
   transition: background-color .15s ease; }
 [data-testid="stBaseButton-primary"]:hover, [data-testid="stBaseButton-primaryFormSubmit"]:hover {
   background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
-[data-testid="stPageLink"] p { font-weight: 600; color: var(--accent); }
+[data-testid="stBaseButton-secondary"] { font-weight: 500; }
+[data-testid="stPageLink"] p { font-weight: 500; color: var(--accent); font-size: 13.5px; }
 [data-testid="stPageLink"] a { padding-left: 0; }
 [data-testid="stPageLink"] a:hover { background: transparent; text-decoration: underline; text-decoration-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-
-/* home band */
-.st-key-hero { background: var(--side) __HERO_ART__ no-repeat right bottom / auto 100%; border-radius: 14px; padding: 24px 28px; }
-.hs-hero h1 { font-family: var(--heading); font-size: 26px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em;
-              color: #fff; margin: 0; padding: 0; }
-.hs-hero p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: #C2CEE0; max-width: 600px; }
-.st-key-hero [data-testid="stPageLink"] a { justify-content: center; padding: 7px 14px; border-radius: 8px; border: 1px solid #5F7296; }
-.st-key-hero [data-testid="stPageLink"] p { color: #fff; }
-.st-key-hero [data-testid="stPageLink"] [data-testid="stIconMaterial"] { color: #fff; }
-.st-key-hero [data-testid="stPageLink"] a:hover { background: rgba(255,255,255,.08); text-decoration: none; }
-.st-key-hero_primary [data-testid="stPageLink"] a { background: #fff; border-color: #fff; }
-.st-key-hero_primary [data-testid="stPageLink"] p, .st-key-hero_primary [data-testid="stPageLink"] [data-testid="stIconMaterial"] { color: var(--accent-dark); }
-.st-key-hero_primary [data-testid="stPageLink"] a:hover { background: var(--accent-soft); }
-@media (max-width: 1100px) { .st-key-hero { background-image: none; } }
 
 /* reservation result */
 [data-testid="stLayoutWrapper"]:has(> .st-key-result_panel) { position: sticky; top: 1rem; align-self: flex-start; width: 100%; }
@@ -155,27 +189,28 @@ hr { border-color: var(--line) !important; }
   [data-testid="stHorizontalBlock"]:has(.st-key-result_panel) > [data-testid="stColumn"] { width: 100%; flex: 1 1 auto; }
 }
 .hs-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 44px 24px; }
-.hs-empty .hs-ico { font-size: 28px; color: var(--accent); background: var(--accent-soft); width: 56px; height: 56px; border-radius: 50%;
+.hs-empty .hs-ico { font-size: 26px; color: var(--muted); background: var(--slate-soft); width: 52px; height: 52px; border-radius: 50%;
                     display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
-.hs-empty b { font-family: var(--heading); font-size: 15.5px; color: var(--ink); }
-.hs-empty span { font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 330px; }
+.hs-empty b { font-family: var(--heading); font-size: 15px; font-weight: 600; color: var(--ink); }
+.hs-empty span { font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 330px; }
 .hs-res-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 2px; }
-.hs-res-title { font-family: var(--heading); font-size: 15.5px; color: var(--ink); font-weight: 700; line-height: 1.3; }
-.hs-res-sub { font-size: 13px; color: var(--muted); }
-.hs-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--accent);
-            background: var(--accent-soft); border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
-.hs-badge .hs-ico { font-size: 15px; }
-.hs-verdict { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 13.5px; white-space: nowrap;
-              padding: 4px 10px 4px 7px; border-radius: 6px; margin-top: 6px; }
-.hs-verdict .hs-ico { font-size: 18px; }
-.hs-verdict.hi { background: var(--coral-soft); color: #B42D33; }
+.hs-res-title { font-family: var(--heading); font-size: 15px; color: var(--ink); font-weight: 600; line-height: 1.3; }
+.hs-res-sub { font-size: 12.5px; color: var(--muted); }
+.hs-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--ink-2);
+            background: transparent; border: 1px solid var(--line-strong); border-radius: 4px; padding: 2px 7px; white-space: nowrap; }
+.hs-badge .hs-ico { display: none; }
+.hs-verdict { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; white-space: nowrap;
+              padding: 3px 10px; border-radius: 4px; margin-top: 6px; }
+.hs-verdict .hs-ico { display: none; }
+.hs-verdict::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.hs-verdict.hi { background: var(--coral-soft); color: var(--coral-ink); }
 .hs-verdict.lo { background: var(--accent-soft); color: var(--accent); }
 .hs-dial img { margin-left: auto; }
 .hs-timeline { display: grid; grid-template-columns: auto minmax(24px, 1fr) auto minmax(24px, 1fr) auto; align-items: center;
                gap: 8px; margin: 2px 0 14px; }
-.hs-tl-node .lbl { font-size: 12px; color: var(--muted); }
+.hs-tl-node .lbl { font-size: 11.5px; color: var(--muted); }
 .hs-tl-node .date { font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; }
-.hs-tl-node .day { font-size: 12px; color: var(--muted); }
+.hs-tl-node .day { font-size: 11.5px; color: var(--muted); }
 .hs-tl-line { height: 1px; background: var(--line); }
 .st-key-card_stay { container-type: inline-size; }
 @container (max-width: 400px) {
@@ -185,111 +220,173 @@ hr { border-color: var(--line) !important; }
   .st-key-card_stay .hs-facts { grid-template-columns: minmax(0, 1fr); }
 }
 .hs-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
-.hs-fact { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.hs-fact { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .hs-fact span { color: var(--muted); white-space: nowrap; }
 .hs-fact b { color: var(--ink); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
-
-/* driver lists and bars */
-.hs-list-title { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 0 0 2px; }
-.hs-list-title .hs-ico { font-size: 17px; }
-.hs-list-title.up .hs-ico { color: #C2353A; } .hs-list-title.down .hs-ico { color: var(--accent); }
+.hs-list-title { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em;
+                 text-transform: uppercase; color: var(--muted); margin: 4px 0 2px; }
+.hs-list-title .hs-ico { font-size: 15px; }
+.hs-list-title.up .hs-ico { color: var(--coral); } .hs-list-title.down .hs-ico { color: var(--accent); }
 .hs-drivers { list-style: none; padding: 0 !important; margin: 0 0 10px !important; }
 .hs-drivers:last-child { margin-bottom: 0 !important; }
-.hs-drivers li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; margin: 0 !important; font-size: 13.5px;
+.hs-drivers li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; margin: 0 !important; font-size: 13px;
                  color: var(--ink-2); border-bottom: 1px solid var(--line); }
 .hs-drivers li:last-child { border-bottom: none; }
 .hs-drivers li b { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
-.hs-bars { display: flex; flex-direction: column; gap: 10px; }
-.hs-bar { display: grid; grid-template-columns: minmax(142px, 1fr) minmax(60px, 1.6fr) 46px; align-items: center; gap: 12px;
-          font-size: 13.5px; color: var(--ink-2); }
-.hs-bar .track { height: 8px; border-radius: 4px; background: #EDF1F7; overflow: hidden; }
-.hs-bar .fill { height: 100%; border-radius: 4px; background: #2A78D6; }
-.hs-bar b { font-variant-numeric: tabular-nums; color: var(--ink); font-size: 13.5px; font-weight: 600; text-align: right; }
-.hs-steps { counter-reset: s; display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; }
-.hs-steps div { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
-.hs-steps div::before { counter-increment: s; content: counter(s); width: 24px; height: 24px; border-radius: 50%; font-size: 12.5px;
-                        background: var(--accent-soft); color: var(--accent); font-weight: 700; display: flex; align-items: center; justify-content: center; }
-.hs-steps b { display: block; color: var(--ink); font-weight: 600; }
-.hs-note { display: flex; gap: 8px; align-items: flex-start; background: var(--subtle); border: 1px solid var(--line); border-radius: 8px;
-           padding: 10px 12px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
-.hs-note .hs-ico { color: var(--muted); font-size: 18px; }
 
-/* the plain-language answer shown above a chart */
-.hs-take { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.5; color: var(--ink);
-           background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; margin: -2px 0 10px; }
-.hs-take .hs-ico { font-size: 18px; color: var(--accent); margin-top: 1px; }
-.hs-take.risk { background: var(--coral-soft); } .hs-take.risk .hs-ico { color: var(--coral); }
-.hs-take.good { background: #E7F6EC; } .hs-take.good .hs-ico { color: #15803D; }
-.hs-take b { font-weight: 700; }
-
-/* overview: today's summary strip and the explore tiles */
-.hs-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 6px 0 2px; }
-@media (max-width: 1000px) { .hs-summary { grid-template-columns: minmax(0, 1fr); } }
-.hs-sum { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line);
-          border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; padding: 12px 14px; box-shadow: var(--shadow); }
-.hs-sum.risk { border-left-color: var(--coral); } .hs-sum.good { border-left-color: #15803D; }
-.hs-sum .hs-ico { font-size: 22px; color: var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 6px; }
-.hs-sum.risk .hs-ico { color: var(--coral); background: var(--coral-soft); }
-.hs-sum.good .hs-ico { color: #15803D; background: #E7F6EC; }
-.hs-sum small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase;
-                letter-spacing: .04em; margin-bottom: 2px; }
-.hs-sum span { font-size: 14px; line-height: 1.45; color: var(--ink); }
-.hs-tile small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 600; }
-.hs-tile b { display: block; font-family: var(--heading); font-size: 22px; color: var(--ink); line-height: 1.3;
-             font-variant-numeric: tabular-nums; }
-.hs-tile span { display: block; font-size: 13px; color: var(--ink-2); line-height: 1.45; margin: 2px 0 4px; }
-
-/* findings, alerts and recommendations */
-.hs-find p { margin: 4px 0 6px; font-size: 13.5px; color: var(--ink-2); line-height: 1.55; }
-.hs-find .hs-card-title .hs-ico { color: var(--accent); font-size: 19px; margin-right: 2px; }
-.hs-find.risk .hs-card-title .hs-ico { color: var(--coral); }
-.hs-find.good .hs-card-title .hs-ico { color: #15803D; }
-.hs-alerts { display: flex; flex-direction: column; gap: 8px; }
-.hs-alert { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--ink-2); line-height: 1.5;
-            padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--subtle); }
-.hs-alert .hs-ico { font-size: 19px; color: var(--accent); }
-.hs-alert.risk .hs-ico { color: var(--coral); }
-.hs-alert.good .hs-ico { color: #15803D; }
-.hs-alert b { color: var(--ink); }
-
-/* pipeline flow (method page) */
+/* method page */
+div.hs-steps { counter-reset: s; display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; }
+div.hs-steps div { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font-size: 13px; line-height: 1.45; color: var(--muted); }
+div.hs-steps div::before { counter-increment: s; content: counter(s); width: 22px; height: 22px; border-radius: 50%; font-size: 11.5px;
+                           border: 1px solid var(--line-strong); color: var(--ink-2); font-weight: 600; display: flex;
+                           align-items: center; justify-content: center; }
+div.hs-steps b { display: block; color: var(--ink); font-weight: 600; }
 .hs-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 6px 0 4px; }
-.hs-flow .node { flex: 1 1 96px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-                 padding: 10px 12px; box-shadow: var(--shadow); }
-.hs-flow .node b { display: block; color: var(--ink); font-size: 13.5px; font-weight: 600; }
-.hs-flow .node small { color: var(--muted); font-size: 12px; }
+.hs-flow .node { flex: 1 1 96px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+                 padding: 10px 12px; }
+.hs-flow .node b { display: block; color: var(--ink); font-size: 13px; font-weight: 600; }
+.hs-flow .node small { color: var(--muted); font-size: 11.5px; }
 .hs-flow .arrow { align-self: center; color: var(--field); font-size: 16px; }
-.hs-kv { display: grid; grid-template-columns: auto 1fr; font-size: 13.5px; margin: 0 !important; padding: 0 !important; }
-.hs-kv dt, .hs-kv dd { margin: 0 !important; padding: 6px 0 !important; border-top: 1px solid var(--line); }
-.hs-kv dt { color: var(--muted); font-weight: 400; }
-.hs-kv dd { color: var(--ink); font-weight: 600; text-align: right; overflow-wrap: anywhere; padding-left: 24px !important; }
-.hs-kv code { font-size: 12.5px; color: var(--ink-2); background: transparent; padding: 0; }
+dl.hs-kv { display: grid; grid-template-columns: auto 1fr; font-size: 13px; margin: 0 !important; padding: 0 !important; }
+dl.hs-kv dt, dl.hs-kv dd { margin: 0 !important; padding: 6px 0 !important; border-top: 1px solid var(--line); }
+dl.hs-kv dt { color: var(--muted); font-weight: 400; }
+dl.hs-kv dd { color: var(--ink); font-weight: 600; text-align: right; overflow-wrap: anywhere; padding-left: 24px !important; }
+dl.hs-kv code { font-size: 12px; color: var(--ink-2); background: transparent; padding: 0; }
+
+/* action list: guest file */
+.hs-guest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.hs-guest h3 { font-family: var(--heading); font-size: 17px; line-height: 1.3; font-weight: 600; color: var(--ink); margin: 0; padding: 0; }
+.hs-guest .who { font-size: 13.5px; color: var(--muted); }
+.hs-chip { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+           background: transparent; border: 1px solid var(--line-strong); color: var(--ink-2); }
+.hs-chip.risk { color: var(--coral-ink); }
+.hs-contact { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--ink); }
+.hs-contact span { display: inline-flex; align-items: center; gap: 5px; }
+.hs-contact .hs-ico { font-size: 16px; color: var(--muted); }
+.hs-contact.none { color: var(--muted); font-size: 13px; line-height: 1.5; }
+div.hs-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 16px; }
+div.hs-kv > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+div.hs-kv .k { font-size: 11.5px; color: var(--muted); }
+div.hs-kv .v { font-size: 13.5px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+table.hs-detail { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.hs-detail th, table.hs-detail td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left;
+                                         vertical-align: top; }
+table.hs-detail tr:last-child th, table.hs-detail tr:last-child td { border-bottom: none; }
+table.hs-detail th { width: 18%; font-weight: 500; color: var(--muted); background: var(--subtle); white-space: nowrap; }
+table.hs-detail td { width: 32%; font-weight: 600; color: var(--ink); }
+.hs-detail-wrap { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.hs-why { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.hs-why li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.hs-why .hs-ico { font-size: 16px; } .hs-why .up .hs-ico { color: var(--coral); } .hs-why .down .hs-ico { color: var(--good); }
+ol.hs-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px;
+              line-height: 1.5; color: var(--ink); }
+.hs-script { background: var(--subtle); border: 1px solid var(--line); border-left: 2px solid var(--accent); border-radius: 4px;
+             padding: 10px 12px; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+/* action list: contact history as a small timeline, messages in normal text with a copy button */
+ul.hs-log { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line);
+            display: flex; flex-direction: column; gap: 10px; }
+ul.hs-log li { position: relative; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+ul.hs-log li::before { content: ""; position: absolute; left: -19px; top: 5px; width: 8px; height: 8px; border-radius: 50%;
+                       background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+ul.hs-log .when { display: block; font-size: 11.5px; color: var(--muted); }
+ul.hs-log .what b { color: var(--ink); font-weight: 600; }
+ul.hs-log .note { color: var(--muted); }
+.st-key-act_msgs [data-testid="stCode"] pre, .st-key-act_msgs [data-testid="stCode"] code {
+  font-family: var(--font) !important; font-size: 13px !important; line-height: 1.6 !important;
+  white-space: pre-wrap !important; background: var(--subtle) !important; color: var(--ink) !important; }
+.st-key-act_msgs [data-testid="stCode"] pre { border: 1px solid var(--line); border-radius: 4px; }
+.st-key-act_msgs [data-baseweb="tab-panel"] { padding-top: 10px; }
+.st-key-act_record { background: var(--subtle); border: 1px solid var(--line); border-radius: var(--radius);
+                     padding: 12px 14px 14px; }
 
 /* sidebar */
 [data-testid="stApp"]:not(:has([data-testid="stExpandSidebarButton"])) [data-testid="stSidebar"] {
-  width: 256px !important; min-width: 256px !important; max-width: 256px !important; }
+  width: 248px !important; min-width: 248px !important; max-width: 248px !important; }
 [data-testid="stSidebar"] > div, [data-testid="stSidebarContent"] { width: 100% !important; transform: none !important;
   left: 0 !important; }
 [data-testid="stApp"]:has([data-testid="stExpandSidebarButton"]) [data-testid="stMainBlockContainer"] { padding-top: 3.75rem; }
 [data-testid="stSidebarContent"] { display: flex; flex-direction: column; }
 [data-testid="stSidebarUserContent"] { margin-top: auto; padding-bottom: 1rem; }
-[data-testid="stNavSectionHeader"], [data-testid="stNavSectionHeader"] p { color: #93A4BD !important; font-size: 12px !important;
-                                                                          font-weight: 600 !important; letter-spacing: .02em; }
-[data-testid="stSidebarNavLink"] { border-radius: 8px; transition: background-color .15s ease; }
-[data-testid="stSidebarNavLink"]:hover { background: rgba(255,255,255,.06); }
-[data-testid="stSidebarNavLink"][aria-current="page"] { background: rgba(96,165,250,.16) !important; box-shadow: inset 2px 0 0 #60A5FA; }
+[data-testid="stNavSectionHeader"], [data-testid="stNavSectionHeader"] p { color: #7F8EA6 !important; font-size: 11px !important;
+  font-weight: 600 !important; letter-spacing: .08em; text-transform: uppercase; }
+[data-testid="stSidebarNavLink"] { border-radius: 4px; transition: background-color .15s ease; }
+[data-testid="stSidebarNavLink"] p { font-size: 13.5px; }
+[data-testid="stSidebarNavLink"]:hover { background: rgba(255,255,255,.05); }
+[data-testid="stSidebarNavLink"][aria-current="page"] { background: rgba(255,255,255,.08) !important; box-shadow: inset 2px 0 0 #7FAAF0; }
 [data-testid="stSidebarNavLink"][aria-current="page"] p { color: #fff !important; font-weight: 600; }
-[data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] { color: #93C5FD !important; }
+[data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] { color: #A9C4EE !important; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"], [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
-  color: #93A4BD !important; }
-.hs-side { border-top: 1px solid #27354F; padding-top: 12px; }
-.hs-side b { display: block; color: #fff; font-size: 13px; font-weight: 600; }
+  color: #8D9BB2 !important; }
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p { font-size: 12.5px; }
+.hs-side { border-top: 1px solid #22354F; padding-top: 12px; }
+.hs-side b { display: block; color: #C9D3E2; font-size: 12px; font-weight: 500; }
 
 /* footer */
-.hs-footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
-             flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); }
+.hs-footer { margin-top: 36px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
+             flex-wrap: wrap; gap: 4px 16px; font-size: 11.5px; color: var(--muted); }
 </style>
 """
+
+DARK_CSS = """
+<style>
+:root { --ink:#E7ECF3; --ink-2:#C5CEDB; --muted:#94A3B8; --line:#243247; --line-strong:#33445E; --field:#5B6B85;
+        --bg:#0B1220; --surface:#111A2B; --subtle:#0E1626; --side:#080F1B;
+        --accent:#7FAAF0; --accent-dark:#2F64B5; --accent-soft:rgba(127,170,240,.13); --coral:#F97066;
+        --coral-soft:rgba(249,112,102,.13); --coral-ink:#FDA29B; --slate-soft:#1A2538; --good:#47CD89;
+        --good-ink:#75E0A7; --good-soft:rgba(71,205,137,.12); --track:#1F2A3D; --on-accent:#FFFFFF; }
+.st-key-ov_primary [data-testid="stPageLink"] a { background: #2F64B5; border-color: #2F64B5; }
+.st-key-ov_primary [data-testid="stPageLink"] a:hover { background: #3A72C8; }
+</style>
+"""
+
+LIGHT = {"ink": "#101828", "muted": "#667085", "grid": "#EEF0F3", "domain": "#D0D5DD", "surface": "#FFFFFF",
+         "track": "#EAECF0", "total": "#F2F4F7"}
+DARK = {"ink": "#E7ECF3", "muted": "#94A3B8", "grid": "#1C2738", "domain": "#33445E", "surface": "#111A2B",
+        "track": "#1F2A3D", "total": "#1A2538"}
+PAL = dict(LIGHT)            # the colours of the current run: charts, tables and drawn pictures read them
+
+
+def set_palette(dark: bool):
+    """Point the chart and table colours at the light or the dark palette for this run."""
+    global INK, MUTED
+    PAL.clear()
+    PAL.update(DARK if dark else LIGHT)
+    INK, MUTED = PAL["ink"], PAL["muted"]
+
+
+PAGE_PATHS = ["/", "/predict", "/batch", "/insights", "/actions", "/performance_hotel", "/history", "/evaluation",
+              "/explanations", "/method"]
+
+
+def theme_control() -> bool:
+    """The sidebar's Dark mode switch. Streamlit keeps the chosen theme in the browser, so the switch writes it there
+    and reloads once; the page's own colours and the charts follow the same switch."""
+    ss = st.session_state
+    if "dark_mode" not in ss:
+        ss["dark_mode"] = st.query_params.get("theme") == "dark"
+    st.toggle("Dark mode", key="dark_mode", help="Switch between the light and the dark look of the dashboard.")
+    dark = bool(ss["dark_mode"])
+    want = "Dark" if dark else "Light"
+    st.html("""<script>
+(function () {
+  const want = "%s";
+  const el = document.querySelector('[data-testid="stApp"]') || document.body;
+  const rgb = (getComputedStyle(el).backgroundColor.match(/[0-9.]+/g) || [255, 255, 255]).map(Number);
+  const isDark = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] < 128;
+  if (isDark === (want === "Dark")) return;
+  try {
+    const last = sessionStorage.getItem("hs-theme-switch") || "";
+    if (last.startsWith(want) && Date.now() - Number(last.split("|")[1]) < 15000) return;   // tried already
+    sessionStorage.setItem("hs-theme-switch", want + "|" + Date.now());
+    for (const p of new Set([location.pathname].concat(%s)))
+      localStorage.setItem("stActiveTheme-" + p + "-v2", JSON.stringify(want));
+  } catch (e) { return; }
+  const u = new URL(location.href);
+  u.searchParams.set("theme", want.toLowerCase());
+  location.replace(u.toString());
+})();
+</script>""" % (want, json.dumps(PAGE_PATHS)), unsafe_allow_javascript=True)
+    return dark
 
 
 def icon(name: str, cls: str = "") -> str:
@@ -306,33 +403,17 @@ def svg_img(svg: str, width: int, height: int, alt: str = "") -> str:
     return f'<img src="{svg_uri(svg)}" width="{width}" height="{height}" alt="{escape(alt)}" style="display:block">'
 
 
-def skyline_svg() -> str:
-    """The home band's artwork: a quiet hotel skyline with a few lit windows (drawn here, no image files)."""
-    rng = random.Random(11)
-    parts = ['<svg viewBox="0 0 420 170" width="420" height="170" xmlns="http://www.w3.org/2000/svg">']
-    towers = [(70, 42, .34), (116, 52, .58), (172, 34, .44), (210, 66, .80), (280, 44, .54), (328, 34, .36), (366, 54, .50)]
-    shades = ["#1A2944", "#1F3050", "#18263F", "#223558"]
-    for i, (x, w, frac) in enumerate(towers):
-        top = 170 - frac * 150
-        parts.append(f'<rect x="{x}" y="{top:.1f}" width="{w}" height="{170 - top:.1f}" rx="2" fill="{shades[i % 4]}"/>')
-        for wy in range(int(top) + 10, 164, 10):
-            for wx in range(x + 6, x + w - 6, 8):
-                lit = rng.random() < .22
-                fill = "#F6D58A" if lit else "#FFFFFF"
-                opacity = rng.uniform(.5, .9) if lit else .05
-                parts.append(f'<rect x="{wx}" y="{wy}" width="3.6" height="5" fill="{fill}" opacity="{opacity:.2f}"/>')
-    parts.append('</svg>')
-    return "".join(parts)
-
-
 @functools.lru_cache(maxsize=1)
 def css() -> str:
-    return CSS.replace("__HERO_ART__", f'url("{svg_uri(skyline_svg())}")')
+    return CSS
 
 
-def apply_style():
+def apply_style(dark: bool = False):
     """Global CSS and the sidebar logo; called once per run from streamlit_app.py."""
+    set_palette(dark)
     st.html(css())
+    if dark:
+        st.html(DARK_CSS)
     st.logo(str(ASSETS / "logo.svg"), icon_image=str(ASSETS / "logo_icon.svg"), size="large")
 
 
@@ -355,26 +436,19 @@ def section(title: str, note: str = ""):
     st.html(f'<div class="hs-section"><h2>{escape(title)}</h2><span>{escape(note)}</span></div>')
 
 
-KPI_TONES = {"blue": ("var(--accent)", "var(--accent-soft)"), "coral": ("#B42D33", "var(--coral-soft)"),
-             "slate": ("var(--ink-2)", "#EEF2F7")}
-
-
 def kpis(key: str, icons: list[str], tones: dict | None = None):
-    """Columns for a row of st.metric cards. Each card gets an icon tile; tones maps a card index to
-    "coral" (cancellation risk) or "slate" (neutral) instead of the default blue."""
-    rules = ""
-    for i, name in enumerate(icons):
-        fg, bg = KPI_TONES[(tones or {}).get(i, "blue")]
-        rules += (f'.st-key-kpi_{key} [data-testid="stColumn"]:nth-child({i + 1}) [data-testid="stMetric"]::after'
-                  f'{{content:"{name}";color:{fg};background:{bg}}}')
+    """Columns for a row of st.metric cards, each with a small grey icon (Material Symbols name) in its corner.
+    Every card looks the same; tones is accepted for older callers and no longer changes the look."""
+    rules = "".join(f'.st-key-kpi_{key} [data-testid="stColumn"]:nth-child({i + 1}) [data-testid="stMetric"]::after'
+                    f'{{content:"{name}"}}' for i, name in enumerate(icons))
     st.html(f"<style>{rules}</style>")
     return st.container(key=f"kpi_{key}").columns(len(icons))
 
 
 def takeaway(text: str, kind: str = "info"):
-    """The one-line answer a chart gives, in plain words, shown above the chart. text may contain <b>."""
-    ic = {"info": "lightbulb", "risk": "warning", "good": "check_circle"}[kind]
-    st.html(f'<div class="hs-take {kind}">{icon(ic)}<span>{text}</span></div>')
+    """The one-line reading of a chart, in plain words, under its title. text may contain <b>.
+    kind sets the colour of the thin rule beside it: info (navy), risk (red) or good (green)."""
+    st.html(f'<div class="hs-take {kind}">{text}</div>')
 
 
 def money_short(x_eur) -> str:
@@ -386,14 +460,167 @@ def money_short(x_eur) -> str:
     return f"{sym}{v / 1e3:.1f}K" if abs(v) >= 1e4 else euros(x_eur)
 
 
-def chart_card(key: str, question: str, answer: str | None = None, kind: str = "info"):
-    """A card whose title is the question the chart answers, with the answer underneath. Use as a context manager."""
+QUESTIONS = {   # the plain question each panel answers, shown in small grey type under its title
+    "Room revenue, last 12 months": "How is revenue moving?",
+    "Arrivals at risk by week": "Which weeks are at risk?",
+    "Arrivals by time to arrival": "When do the reservations arrive?",
+    "Risk concentration": "Where is the risk?",
+    "Priority contacts": "Who should we call first?",
+    "Recommended actions": "What should we do?",
+    "Key findings": "What does the booking history tell us?",
+    "Arrivals and cancellation risk over time": "When are the risky arrivals?",
+    "Cancellation risk by segment": "Which reservations are riskiest?",
+    "Reservations by risk band": "How many guests need a call?",
+    "Main risk reasons and recommended actions": "Why are they at risk, and what should we do?",
+    "Room revenue by month": "When do we earn the most?",
+    "Expected room revenue by month": "When do we expect to earn the most?",
+    "Average daily rate by month": "How do room prices change through the year?",
+    "Expected average daily rate by month": "What room prices do we expect?",
+    "Rooms sold per night": "Which nights are the busiest?",
+    "Booking pickup by month booked": "When are bookings made?",
+    "Length of stay": "How long do guests stay?",
+    "Cancellation rate by month": "When do cancellations peak?",
+    "Share likely to cancel by month": "When is the risk highest?",
+    "Cancellation timing before arrival": "How early do guests cancel?",
+    "Cancellation rate by booking lead time": "Do bookings made far ahead cancel more?",
+    "Cancellation rate by deposit type": "Do deposits stop cancellations?",
+    "Booking mix by channel": "Where do our bookings come from?",
+    "Cancellation rate by channel": "Which channels are reliable?",
+    "Bookings by guest country": "Where do our guests come from?",
+    "Returning vs first-time guests": "Do returning guests cancel less?",
+    "Cancellation rate by customer type": "Which type of customer cancels most?",
+    "Travel agents by cancellation rate": "Which travel agents cancel most?",
+    "Predicted vs actual cancellation rate by month": "Do the predictions follow the real pattern?",
+    "Actual cancellation rate by risk band": "Do the risk bands mean what they say?",
+    "Recommended steps": "What should we do for this guest?",
+    "Overall importance of each detail": "Which details matter most?",
+    "Effect of each value on the risk": "Which values raise or lower the risk?",
+}
+
+
+def card_title(title: str) -> str:
+    """A panel's title, with the plain question it answers underneath when there is one."""
+    q = QUESTIONS.get(title)
+    return f'<div class="hs-card-title">{escape(title)}</div>' + (f'<div class="hs-card-q">{escape(q)}</div>' if q else "")
+
+
+def chart_card(key: str, title: str, answer: str | None = None, kind: str = "info"):
+    """A panel with a report-style title, the plain question it answers, and the answer in a soft box underneath.
+    Use as a context manager."""
     box = st.container(key=key, height="stretch")
     with box:
-        st.html(f'<div class="hs-card-title">{escape(question)}</div>')
+        st.html(card_title(title))
         if answer:
             takeaway(answer, kind)
     return box
+
+
+PICK_HINT = "Click a bar to open its details."
+
+
+def clickable_chart(chart: alt.Chart, field: str, key: str, extra=(), height: int | None = None):
+    """Draw a chart whose bars or points can be clicked, and return the clicked value of `field` (or None).
+
+    A click is handled once: the chart is drawn fresh on the next run, so no bar stays selected and clicking the
+    same bar again opens its details again. `extra` are layers drawn on top that are not clickable (labels,
+    reference lines); build them from the chart before calling this."""
+    turn = st.session_state.get(f"_pick_{key}", 0)
+    pick = alt.selection_point(name="pick", fields=[field], on="click", clear=False)
+    full = alt.layer(chart.add_params(pick), *extra) if extra else chart.add_params(pick)
+    if height:
+        full = full.properties(height=height)
+    event = st.altair_chart(base_chart(full).configure_mark(cursor="pointer"), width="stretch", theme=None,
+                            on_select="rerun", selection_mode="pick", key=f"{key}__{turn}")
+    try:
+        points = event.selection["pick"]
+    except (AttributeError, KeyError, TypeError):
+        return None
+    value = points[0].get(field) if points else None
+    if value is not None:
+        st.session_state[f"_pick_{key}"] = turn + 1
+    return value
+
+
+def picked_row(event, key: str):
+    """The row picked in a selectable st.dataframe, handled once like a chart click (see clickable_chart)."""
+    rows = getattr(getattr(event, "selection", None), "rows", None)
+    if rows:
+        st.session_state[f"_pick_{key}"] = st.session_state.get(f"_pick_{key}", 0) + 1
+        return rows[0]
+    return None
+
+
+def row_key(key: str) -> str:
+    return f"{key}__{st.session_state.get(f'_pick_{key}', 0)}"
+
+
+def details(title: str, note: str, body):
+    """Open the details of a click in a pop-up window over the page. body() draws its content.
+    Only one pop-up is ever open; closing it returns to the page as it was."""
+    def show():
+        if note:
+            st.caption(note)
+        body()
+    st.dialog(title, width="large", on_dismiss="rerun")(show)()
+
+
+def styled(df: pd.DataFrame):
+    """A numbers table formatted from its column names, the same way everywhere:
+    '... (MYR)' money in the display currency with thousands separators, '... %' a percentage, '... vs ... %' or
+    '(pts)' a change with its sign, other numbers as whole numbers. Empty cells show a dash and Total rows are shaded."""
+    code = currency_code()
+    symbol = currency.CURRENCIES[code][1]
+    fmt = {}
+    for c in df.columns:
+        name = str(c)
+        if not pd.api.types.is_numeric_dtype(df[c]):
+            continue
+        if name.endswith(f"({code})"):
+            digits = 2 if "ADR" in name or "rate" in name.lower() else 0
+            fmt[c] = (lambda v, d=digits: f"{symbol}{v:,.{d}f}")
+        elif name.endswith("(pts)"):
+            fmt[c] = "{:+.1f} pts"
+        elif name.endswith("%") and (" vs " in name or "change" in name.lower()):
+            fmt[c] = "{:+.1f}%"
+        elif name.endswith("%"):
+            fmt[c] = "{:.1f}%"
+        else:
+            fmt[c] = "{:,.0f}"
+    # Format to text here (empty cells as a dash), keep numbers right-aligned and shade the Total row.
+    shown = df.copy()
+    for c, f in fmt.items():
+        shown[c] = [("—" if v is None or v != v else (f(v) if callable(f) else f.format(v))) for v in df[c]]
+    first = df.columns[0] if len(df.columns) else None
+    return (shown.style.set_properties(subset=list(fmt), **{"text-align": "right"})
+            .apply(lambda r: [f"background-color: {PAL['total']}; font-weight: 700" if str(r[first]) == "Total" else ""
+                              for _ in r], axis=1))
+
+
+def numbers_panel(key: str, tables: dict, years: list, file_prefix: str,
+                  label: str = "See all the numbers in this tab", note: str = ""):
+    """One tidy place for the numbers behind a page's charts: pick a table and an arrival year, see one clean table.
+
+    tables maps a table name to build(year) -> DataFrame, where year is None for all years. A builder may draw
+    its own small control first (for example which measure to compare across years)."""
+    names = list(tables)
+    with st.expander(label, icon=":material/table_view:"):
+        if note:
+            st.caption(note)
+        c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
+        name = c1.segmented_control("Table", names, default=names[0], key=f"{key}_table") or names[0]
+        year = None
+        if len(years) > 1:
+            pick = c2.selectbox("Arrival year", ["All years"] + [str(y) for y in years], key=f"{key}_year")
+            year = None if pick == "All years" else int(pick)
+        df = tables[name](year)
+        if df is None or df.empty:
+            st.caption("No bookings for this table and year.")
+            return
+        st.dataframe(styled(df), hide_index=True, width="stretch", height=min(38 + 35 * len(df), 460))
+        tag = name.lower().replace(" ", "_") + ("" if year is None else f"_{year}")
+        st.download_button("Download this table (CSV)", df.to_csv(index=False).encode("utf-8-sig"),
+                           file_name=f"{file_prefix}_{tag}.csv", mime="text/csv", icon=":material/download:",
+                           key=f"dl_{key}")
 
 
 def dash(values: pd.Series) -> pd.Series:
@@ -476,6 +703,12 @@ def euros(x: float) -> str:
     return currency.fmt(x, currency_code(), _fx())
 
 
+def money_formatter():
+    """euros() with the display currency and rates fixed now, for work done outside the page run (downloads)."""
+    code, fx = currency_code(), _fx()
+    return lambda x: currency.fmt(x, code, fx)
+
+
 def money(x: float, digits: int | None = None) -> str:
     """Like euros(), with a fixed number of decimals when digits is given."""
     return currency.fmt(x, currency_code(), _fx(), digits)
@@ -497,6 +730,7 @@ def saved_predictions():
     h = history.with_stay(h)
     data = insights.prepare(h, get_countries())
     data["reference"], data["batch_id"], data["source"] = h["reference"], h["batch_id"], h["source"]
+    data["id"] = h["id"]
     data["batch_name"], data["created_at"] = h["batch_name"], h["created_at"]
     return h, data
 
@@ -521,7 +755,9 @@ def prediction_filters(data: pd.DataFrame, key: str):
         c1, c2, c3 = st.columns([1.7, .8, 1.2])
         pick = c1.selectbox("Check or upload", options, key=f"{key}_batch",
                             format_func=lambda b: b if b == ALL_UPLOADS else label[b])
-        d = data if pick == ALL_UPLOADS else data[data["batch_id"] == pick]
+        from hotelsight.insights import unique_reservations
+        # each reservation once (its latest save), as on the Overview and Hotel performance pages
+        d = unique_reservations(data if pick == ALL_UPLOADS else data[data["batch_id"] == pick])
         years = sorted(int(y) for y in d["arrival"].dt.year.dropna().unique())
         year = c2.selectbox("Arrival year", [ALL_YEARS] + years, key=f"{key}_year_{pick}")
         if year != ALL_YEARS:
@@ -543,9 +779,14 @@ _EURO_TEXT = re.compile(r"€([\d,]+(?:\.\d+)?)")
 
 
 def convert_euro_text(text):
-    """Convert euro amounts written inside a saved text such as 'Average daily rate: €95.00' for display."""
+    """Convert euro amounts written inside a saved text such as 'Average daily rate (EUR): €95.00' for display.
+
+    In another currency the '(EUR)' unit tag is dropped too, so the label does not contradict the converted amount."""
     code = currency_code()
-    if code == currency.BASE or not isinstance(text, str) or "€" not in text:
+    if code == currency.BASE or not isinstance(text, str):
+        return text
+    text = text.replace(" (EUR)", "")
+    if "€" not in text:
         return text
     return _EURO_TEXT.sub(lambda m: currency.fmt(float(m.group(1).replace(",", "")), code, _fx(), 2), text)
 
@@ -594,8 +835,8 @@ def friendly(field: str) -> str:
 
 def base_chart(chart: alt.Chart) -> alt.Chart:
     return (chart.configure(font=FONT, background="transparent", padding={"left": 6, "right": 16, "top": 4, "bottom": 4})
-                 .configure_axis(labelColor=MUTED, titleColor=MUTED, gridColor="#EDF1F7", domainColor="#CBD5E1",
-                                 labelFontSize=12, titleFontSize=12, titleFontWeight=500, titlePadding=8, labelLimit=260, tickColor="#CBD5E1")
+                 .configure_axis(labelColor=MUTED, titleColor=MUTED, gridColor=PAL["grid"], domainColor=PAL["domain"],
+                                 labelFontSize=12, titleFontSize=12, titleFontWeight=500, titlePadding=8, labelLimit=260, tickColor=PAL["domain"])
                  .configure_axisDiscrete(ticks=False, domain=False, labelPadding=8)
                  .configure_view(strokeWidth=0)
                  .configure_title(color=INK, fontSize=14, fontWeight=600, anchor="start")

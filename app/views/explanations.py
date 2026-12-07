@@ -5,7 +5,7 @@ _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import altair as alt
 import streamlit as st
 
-from common import (INK, STAY, base_chart, diverging_bars, diverging_legend, friendly, get_countries, kpis, load, nav_link,
+from common import (card_title, INK, STAY, base_chart, diverging_bars, diverging_legend, friendly, get_countries, kpis, load, nav_link,
                     page_header, show_chart, takeaway)
 from hotelsight.contract import CATEGORY_LABELS
 
@@ -32,7 +32,7 @@ for i, (_, r) in enumerate(df.head(3).iterrows()):
 
 left, right = st.columns([1, 1], gap="medium")
 with left.container(key="card_global", height="stretch"):
-    st.html('<div class="hs-card-title">Which details matter most?</div>')
+    st.html(card_title("Overall importance of each detail"))
     bars = alt.Chart(df).mark_bar(cornerRadiusEnd=4, color=STAY, height={"band": 0.66}).encode(
         y=alt.Y("Input:N", sort=order, title=None),
         x=alt.X("Mean |SHAP|:Q", title="Average influence on the risk score",
@@ -45,7 +45,7 @@ with left.container(key="card_global", height="stretch"):
                "(average absolute contribution, in log-odds).")
 
 with right.container(key="card_byvalue", height="stretch"):
-    st.html('<div class="hs-card-title">Which values raise or lower the risk?</div>')
+    st.html(card_title("Effect of each value on the risk"))
     by = load("global_shap_by_value")
     choice = st.selectbox("Input", list(df["input"]), format_func=friendly)
     sub = by[by["input"] == choice].sort_values("order").copy()

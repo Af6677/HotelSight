@@ -12,12 +12,12 @@ bookings. It is **not** a validated live forecasting system and has **not** been
 
 | Group | Page | Purpose |
 |---|---|---|
-| | **Overview** | Hotel condition at a glance (booking history dataset or current predicted bookings), reservations that need attention, highlights |
+| | **Overview** | Hotel condition at a glance from the booking history dataset, or a full booking summary of the current predicted bookings (money, rooms, risk, when, where, who to contact) with a one-page PDF and an Excel report |
 | Predict | **Check a reservation** | Score one booking, see the reasons (SHAP), a suggested action and a what-if test |
 | | **Upload reservations** | Score a whole Excel/CSV file and download the results (with a 200-booking test sample and a demo of upcoming arrivals) |
-| Analyse | **Risk outlook** | Weekly and monthly risk of the saved predictions, where it comes from, risk bands, reasons and actions |
-| | **Action list** | Which guests to contact first and what to suggest, with Excel/CSV export |
-| | **Hotel performance** | Room revenue, ADR, rooms sold, pickup, cancellations, channels and findings, from the booking history dataset or the current predicted bookings, plus the model's value on past bookings |
+| Analyse | **Risk outlook** | Weekly and monthly risk of the saved predictions, where it comes from, risk bands, reasons and actions. Click any chart or reason to open its reservations in a pop-up |
+| | **Action list** | Which guests to contact and by when, a guest file for each (booking details, why it is flagged, steps, call script), the result of each call, and an Excel/CSV call list |
+| | **Hotel performance** | Room revenue, ADR, rooms sold, pickup, cancellations, channels and findings, from the booking history dataset or the current predicted bookings, plus the model's value on past bookings. Click a month or group to open its bookings in a pop-up; each tab has a "See all the numbers" panel (pick a table and an arrival year; months compared year by year with like-for-like totals) |
 | Records | **Prediction history** | Saved predictions (search, inputs, export, delete) and their accuracy once outcomes are known |
 | Model | **Model evaluation** | Sealed test results, model selection and sensitivity checks |
 | | **What drives predictions** | Global SHAP importance |
@@ -25,6 +25,9 @@ bookings. It is **not** a validated live forecasting system and has **not** been
 
 Occupancy rate, RevPAR and available rooms are not shown, because the dataset does not include each hotel's
 number of rooms.
+
+The sidebar has a **Dark mode** switch and a **Show amounts in** currency switch. Dark mode uses the light
+and dark themes in `.streamlit/config.toml`; the page's own colours and the charts follow the same switch.
 
 ## The model and its results (one experiment only)
 
@@ -85,7 +88,7 @@ dashboard with `Ctrl+C` in the terminal. Run the tests with:
 | `experiment/` | **Frozen controlled experiment, unchanged**: data, split membership, 4 preprocessors, selected models, 48 trial records, sealed test results, bootstrap, its own README and reproduction scripts, and the audit of earlier runs |
 | `assets/` | Derived dashboard assets: country names, training input ranges, example bookings, global SHAP. Rebuild with `scripts/build_assets.py` |
 | `scripts/` | `verify_experiment.py`, `check_date_conventions.py`, `build_assets.py`, `launch_check.py` |
-| `tests/` | 81 automated tests (pytest) |
+| `tests/` | 98 automated tests (pytest) |
 | `docs/` | `THESIS_AMENDMENTS.md/.docx` (Chapter 3 and 4 changes), `TEST_REPORT.md`, `verification_report.json`, `date_conventions.json`, `screenshots/` |
 | `archive/` | Earlier exploratory runs (superseded, **not used by the dashboard**) |
 | `requirements.txt` / `requirements-top.txt` | Exact versions, full set and top-level packages |
