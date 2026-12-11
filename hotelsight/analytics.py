@@ -13,13 +13,13 @@ import numpy as np
 import pandas as pd
 
 from .contract import CATEGORY_LABELS, MONTHS
-from .insights import LEAD_BINS, LEAD_LABELS
+from .insights import LEAD_BINS, LEAD_LABELS, STAY_BINS, STAY_LABELS
 from .paths import DATA
 
 TIMING_BINS = [-1, 1, 7, 30, 90, 180, np.inf]
 TIMING_LABELS = ["0–1 days", "2–7 days", "8–30 days", "31–90 days", "91–180 days", "Over 180 days"]
-STAY_BINS = [-1, 1, 2, 3, 5, 7, np.inf]
-STAY_LABELS = ["1 night", "2 nights", "3 nights", "4–5 nights", "6–7 nights", "8+ nights"]
+# time from today until arrival, for the predicted bookings (the cancellation date is not known for them yet).
+# Reservations whose arrival date has passed fall outside the bins and are left out.
 
 
 def load_bookings(path=DATA) -> pd.DataFrame:
@@ -122,7 +122,8 @@ def monthly(d: pd.DataFrame) -> pd.DataFrame:
 
 
 def by_group(d: pd.DataFrame, column: str, top: int | None = None, order: list | None = None) -> pd.DataFrame:
-    """Bookings, share of bookings, cancellation rate, ADR, room revenue and revenue lost per group."""
+    """Bookings, number cancelled, share of bookings, cancellation rate, ADR, room revenue and revenue lost per
+    group."""
     x = d.copy()
     if top is not None:
         keep = x[column].value_counts().head(top).index
@@ -130,11 +131,13 @@ def by_group(d: pd.DataFrame, column: str, top: int | None = None, order: list |
     rows = []
     for key, g in x.groupby(column, observed=True):
         s = summary(g)
-        rows.append({"group": str(key), "bookings": s["bookings"], "cancel_rate": s["cancel_rate"], "adr": s["adr"],
-                     "room_revenue": s["room_revenue"], "revenue_lost": s["revenue_lost"]})
-    out = pd.DataFrame(rows)
+        rows.append({"group": str(key), "bookings": s["bookings"], "cancelled": s["cancelled"],
+                     "cancel_rate": s["cancel_rate"], "adr": s["adr"], "room_revenue": s["room_revenue"],
+                     "revenue_lost": s["revenue_lost"]})
+    out = pd.DataFrame(rows, columns=["group", "bookings", "cancelled", "cancel_rate", "adr", "room_revenue",
+                                      "revenue_lost"])
     if out.empty:
-        return out
+        return out.assign(share=pd.Series(dtype=float))
     out["share"] = out["bookings"] / out["bookings"].sum()
     if order:
         out["o"] = out["group"].map({k: i for i, k in enumerate(order)})
@@ -150,6 +153,7 @@ def cancel_timing(d: pd.DataFrame) -> pd.DataFrame:
     out.columns = ["band", "cancellations"]
     out["share"] = out["cancellations"] / max(int(out["cancellations"].sum()), 1)
     return out
+
 
 
 def agents(d: pd.DataFrame, top: int = 10, min_bookings: int = 50) -> pd.DataFrame:

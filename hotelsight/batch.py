@@ -342,7 +342,7 @@ def template(examples: list, categories: dict) -> bytes:
             desc, allowed = "Your own booking ID (optional)", "Any text"
         elif c in CONTACT_COLUMNS:
             desc = {"guest_name": "Guest name", "guest_phone": "Guest phone", "guest_email": "Guest email"}[c]
-            desc, allowed = desc + " (optional, for the action list only, not used by the model)", "Any text"
+            desc, allowed = desc + " (optional, for guest follow-up only, not used by the model)", "Any text"
         elif c in DATE_COLUMNS:
             desc, allowed = c.replace("_", " ").capitalize(), "Date: YYYY-MM-DD, DD/MM/YYYY or an Excel date"
         elif c in YES_NO_FIELDS:

@@ -5,7 +5,6 @@ an expected cancellation, the rest as expected stays. It is a planning view for 
 """
 from __future__ import annotations
 
-import io
 import json
 
 import numpy as np
@@ -53,6 +52,33 @@ def _nights(rows: pd.DataFrame, expected_only: bool) -> pd.DataFrame:
     nights = np.repeat(s["arrival"].to_numpy(), n) + np.concatenate([np.arange(k) for k in n]).astype("timedelta64[D]")
     return pd.Series(1, index=pd.DatetimeIndex(nights)).groupby(level=0).sum().rename("rooms").rename_axis(
         "night").reset_index()
+
+
+def daily_outlook(rows: pd.DataFrame, today, days: int = 14) -> pd.DataFrame:
+    """The hotel's day-by-day forecast: arrivals, likely cancellations, expected check-ins and check-outs, the rooms
+    expected to be occupied each night with their room revenue and ADR, and the revenue at risk of that day's arrivals.
+    Only the saved reservations arriving from today are counted, so guests who arrived before today are not in the
+    check-outs, rooms or revenue."""
+    today = pd.Timestamp(today).normalize()
+    arrival = rows["arrival"].dt.normalize()
+    nights = rows["nights"].fillna(0).clip(lower=0).astype(int)
+    departure = arrival + pd.to_timedelta(nights, unit="D")
+    stays = (rows["flagged"] == 0) & (nights > 0)
+    rate = rows["adr"] if "adr" in rows else pd.Series(np.nan, index=rows.index)
+    rate = rate.fillna(rows["stay_value"] / nights.where(nights > 0)).fillna(0)        # room rate per night
+    out = []
+    for day in pd.date_range(today, periods=days, freq="D"):
+        arriving = arrival == day
+        in_house = stays & (arrival <= day) & (departure > day)
+        rooms, revenue = int(in_house.sum()), float(rate[in_house].sum())
+        out.append({"Date": day, "Arrivals": int(arriving.sum()),
+                    "Likely to cancel": int((arriving & (rows["flagged"] == 1)).sum()),
+                    "Expected check-ins": int((arriving & (rows["flagged"] == 0)).sum()),
+                    "Expected check-outs": int((stays & (departure == day)).sum()),
+                    "Rooms occupied (expected)": rooms, "Room revenue (EUR)": revenue,
+                    "ADR (EUR)": revenue / rooms if rooms else float("nan"),
+                    "Revenue at risk (EUR)": float(rows.loc[arriving & (rows["flagged"] == 1), "stay_value"].sum())})
+    return pd.DataFrame(out)
 
 
 def booking_summary(data: pd.DataFrame, h: pd.DataFrame, history: pd.DataFrame | None = None,
@@ -105,6 +131,8 @@ def booking_summary(data: pd.DataFrame, h: pd.DataFrame, history: pd.DataFrame |
                             "Expected revenue (EUR)": t["revenue"] - t["revenue_flagged"]})
     out["horizons"] = pd.DataFrame(horizon)
 
+    out["next_days"] = daily_outlook(rows, today) if upcoming else pd.DataFrame()
+    out["properties_count"] = int(rows["hotel"].nunique())
     w = insights.weekly(rows)
     out["weekly"] = w
     out["busiest_week"] = w.loc[w["expected_arrivals"].idxmax()] if len(w) else None
@@ -125,7 +153,7 @@ def booking_summary(data: pd.DataFrame, h: pd.DataFrame, history: pd.DataFrame |
                         ("Deposit", "deposit_type"), ("Guest country", "country")]}
     out["reasons"] = insights.reasons(rows, top=3)
 
-    # who to contact, and how far the team has got: the same queue as the Action list
+    # who to contact, and how far the team has got: the same queue as Guest follow-up
     todo = insights.with_follow_ups(insights.schedule(insights.contact_list(rows), today), follow_ups)
     todo = insights.queue(todo, today) if len(todo) else todo.assign(queue=pd.Series(dtype=str), due=pd.NaT)
     todo["done"] = todo["queue"] == "Done"
@@ -145,172 +173,46 @@ def _euro(x) -> str:
     return "—" if x is None or x != x else f"€{x:,.0f}"
 
 
-def summary_lines(s: dict, money=_euro) -> list[tuple[str, str, str]]:
-    """(section, measure, value) rows: the summary as a plain table, used by the Excel and PDF reports."""
-    hist = (f"{(s['share_flagged'] - s['history_rate']) * 100:+.1f} pts vs the usual "
-            f"{s['history_rate']:.1%} for these months" if s["history_rate"] is not None else "")
-    lines = [
-        ("On the books", "Reservations", f"{s['reservations']:,}"),
-        ("On the books", "Arrival dates", f"{s['first']:%d %b %Y} – {s['last']:%d %b %Y}"),
-        ("On the books", "Guests", f"{s['guests']:,}"),
-        ("On the books", "Room nights booked", f"{s['nights']:,.0f}"),
-        ("Money", "Booked room revenue", money(s["revenue"])),
-        ("Money", "Revenue at risk", f"{money(s['revenue_flagged'])} ({s['share_revenue_flagged']:.0%} of booked)"),
-        ("Money", "Expected room revenue", money(s["expected_revenue"])),
-        ("Money", "Expected average daily rate", money(s["expected_adr"])),
-        ("Risk", "Likely to cancel", f"{s['flagged']:,} of {s['reservations']:,} ({s['share_flagged']:.1%})"),
-        ("Risk", "Compared with history", hist or "—"),
-        ("Risk", "Expected arrivals", f"{s['expected_arrivals']:,}"),
-        ("Rooms", "Room nights expected to stay", f"{s['nights_expected']:,.0f} of {s['nights']:,.0f}"),
-    ]
-    if s["busiest_week"] is not None:
-        b = s["busiest_week"]
-        lines.append(("Rooms", "Busiest week", f"Week of {b['week']:%d %b %Y}: {int(b['expected_arrivals'])} "
-                                              "expected arrivals"))
-    if s["busiest_night"] is not None:
-        n = s["busiest_night"]
-        lines.append(("Rooms", "Busiest night", f"{n['night']:%a %d %b %Y}: {int(n['rooms'])} rooms expected"))
+def attention_points(s: dict, money=_euro) -> list[str]:
+    """The few things a manager should act on first, as short plain sentences (most urgent first)."""
+    pts = []
+    if s["contact_today"]:
+        pts.append(f"Reconfirm {insights.plural(s['contact_today'], 'guest')} now, {s['overdue']:,} overdue and "
+                   f"{s['due_today']:,} due today.")
+    hz = s["horizons"]
+    if len(hz) and hz.iloc[0]["When"] == "Next 7 days":
+        r = hz.iloc[0]
+        pts.append(f"Next 7 days, {insights.plural(r['Arrivals'], 'arrival')}, {int(r['Likely to cancel']):,} likely "
+                   f"to cancel with {money(r['Revenue at risk (EUR)'])} at risk.")
+    if s["history_rate"] is not None:
+        diff = (s["share_flagged"] - s["history_rate"]) * 100
+        side = "above" if diff > 0 else "below"
+        pts.append(f"{s['share_flagged']:.1%} of reservations are likely to cancel, {abs(diff):.1f} pts {side} the "
+                   f"usual {s['history_rate']:.1%} for these months." if abs(diff) >= 0.05 else
+                   f"{s['share_flagged']:.1%} of reservations are likely to cancel, the same as usual for these months.")
     if s["riskiest_week"] is not None:
         r = s["riskiest_week"]
-        lines.append(("Risk", "Riskiest week", f"Week of {r['week']:%d %b %Y}: {int(r['flagged'])} of "
-                                              f"{int(r['bookings'])} likely to cancel"))
-    for name, g in s["riskiest"].items():
-        if g:
-            lines.append(("Where the risk is", f"Riskiest {name.lower()}",
-                          f"{g['group']}: {g['share']:.0%} likely to cancel ({g['flagged']} of {g['bookings']})"))
-    for _, r in s["reasons"].iterrows():
-        lines.append(("What to do", f"{r['reason']} ({int(r['bookings'])})", r["action"]))
-    lines += [("Action list", "Guests still to contact", f"{s['to_contact']:,}"),
-              ("Action list", "Due now", f"{s['contact_today']:,} ({s['overdue']:,} overdue, {s['due_today']:,} due today)"),
-              ("Action list", "Followed up", f"{s['followed_up']:,} of {s['flagged_total']:,}")]
-    return lines
+        pts.append(f"Riskiest week starts {r['week']:%a %d %b %Y}, {int(r['flagged'])} of "
+                   f"{int(r['bookings'])} arrivals likely to cancel.")
+    if s["busiest_night"] is not None:
+        n = s["busiest_night"]
+        pts.append(f"Busiest night is {n['night']:%a %d %b %Y}, with {int(n['rooms'])} rooms expected to be occupied.")
+    return pts
 
 
-def contact_table(s: dict, n: int | None = None) -> pd.DataFrame:
-    c = s["contact"] if n is None else s["contact"].head(n)
-    return pd.DataFrame({"Priority": c["priority"], "Contact by": c["contact_by"].dt.strftime("%d %b %Y"),
-                         "Arrival": c["arrival"].dt.strftime("%d %b %Y"), "Reference": c["reference"],
-                         "Guest": c.get("guest_name", ""), "Risk": (c["probability"] * 100).round(0).astype(int),
-                         "Main reason": c["reason"], "Suggested action": c["action"],
-                         "Stay value (EUR)": c["stay_value"].round(2), "Property": c["hotel"]})
+def contact_order(s: dict) -> pd.DataFrame:
+    """Guests still to contact, most urgent first: overdue, due today, this week, later, then by risk."""
+    c = s["contact"]
+    if c.empty:
+        return c
+    rank = {q: i for i, q in enumerate(insights.QUEUES)}
+    return (c.assign(_q=c["queue"].map(rank).fillna(len(rank)))
+            .sort_values(["_q", "due", "probability"], ascending=[True, True, False], na_position="last")
+            .drop(columns="_q"))
 
 
-def excel_report(s: dict, to_excel) -> bytes:
-    """The summary as an Excel workbook: the summary, when, where, and the guests to contact."""
-    sheets = {"Summary": pd.DataFrame(summary_lines(s), columns=["Section", "Measure", "Value"])}
-    if len(s["horizons"]):
-        sheets["When they arrive"] = s["horizons"].round(2)
-    sheets["By property"] = s["properties"].round(2)
-    w = s["weekly"]
-    if len(w):
-        sheets["By week"] = pd.DataFrame({"Week of": w["week"].dt.strftime("%Y-%m-%d"), "Arrivals": w["bookings"],
-                                          "Likely to cancel": w["flagged"],
-                                          "Expected arrivals": w["expected_arrivals"],
-                                          "Revenue at risk (EUR)": w["revenue_flagged"].round(2)})
-    sheets["Guests to contact"] = contact_table(s)
-    return to_excel(sheets)
-
-
-def pdf_report(s: dict, money=_euro, generated=None) -> bytes:
-    """A one-page A4 summary for a morning meeting or the owner (drawn with matplotlib, no extra package)."""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.backends.backend_pdf import PdfPages
-
-    ink, muted, blue, red, line = "#0F1B2D", "#55637A", "#1D4ED8", "#B42D33", "#CBD5E1"
-    fig = plt.figure(figsize=(8.27, 11.69))
-    fig.patch.set_facecolor("white")
-    y = [0.955]
-
-    def text(x, s_, size=9, color=ink, weight="normal", dy=0.0, **kw):
-        fig.text(x, y[0], s_, fontsize=size, color=color, fontweight=weight, va="top", family="DejaVu Sans", **kw)
-        y[0] -= dy
-
-    def rule():
-        fig.add_artist(plt.Line2D([0.06, 0.94], [y[0], y[0]], color=line, lw=0.8))
-        y[0] -= 0.012
-
-    text(0.06, "HotelSight  ·  Booking summary", 17, blue, "bold", 0.03)
-    text(0.06, f"{s['label']}: {s['reservations']:,} reservations arriving {s['first']:%d %b %Y} – "
-               f"{s['last']:%d %b %Y}", 9.5, muted, dy=0.017)
-    text(0.06, f"Generated {generated or pd.Timestamp.now():%d %b %Y, %H:%M}. Expected results from the model's "
-               "predictions: a reservation at 50% or more counts as likely to cancel.", 8, muted, dy=0.022)
-    rule()
-
-    tiles = [("Booked room revenue", money(s["revenue"]), f"{s['nights']:,.0f} room nights", ink),
-             ("Revenue at risk", money(s["revenue_flagged"]), f"{s['share_revenue_flagged']:.0%} of booked", red),
-             ("Expected room revenue", money(s["expected_revenue"]), f"ADR {money(s['expected_adr'])}", ink),
-             ("Likely to cancel", f"{s['share_flagged']:.1%}", f"{s['flagged']:,} of {s['reservations']:,}", red)]
-    for i, (k, v, sub, col) in enumerate(tiles):
-        x = 0.06 + i * 0.225
-        fig.text(x, y[0], k, fontsize=8, color=muted, va="top")
-        fig.text(x, y[0] - 0.018, v, fontsize=15, color=col, fontweight="bold", va="top")
-        fig.text(x, y[0] - 0.045, sub, fontsize=7.5, color=muted, va="top")
-    y[0] -= 0.07
-    rule()
-
-    def table(title, df, cols, widths, money_cols=(), pct_cols=(), heads=None):
-        text(0.06, title, 11, blue, "bold", 0.022)
-        if df is None or df.empty:
-            text(0.06, "Nothing to show.", 8.5, muted, dy=0.02); return
-        xs = np.cumsum([0.06] + widths[:-1])
-        for x, c in zip(xs, heads or cols):
-            fig.text(x, y[0], c, fontsize=8, color=muted, fontweight="bold", va="top")
-        y[0] -= 0.017
-        for _, r in df.iterrows():
-            for x, c in zip(xs, cols):
-                v = r[c]
-                v = money(v) if c in money_cols else (f"{v:.0f}%" if c in pct_cols else
-                                                      (f"{v:,}" if isinstance(v, (int, np.integer)) else str(v)))
-                fig.text(x, y[0], v[:60], fontsize=8.5, color=ink, va="top")
-            y[0] -= 0.016
-        y[0] -= 0.008
-
-    HEADS = ["When", "Arrivals", "Likely to cancel", "Share", "Revenue at risk", "Expected revenue"]
-    hz = s["horizons"]
-    table("When do they arrive?", hz, ["When", "Arrivals", "Likely to cancel", "Likely to cancel %",
-                                       "Revenue at risk (EUR)", "Expected revenue (EUR)"],
-          [0.16, 0.11, 0.15, 0.12, 0.17, 0.17], money_cols=("Revenue at risk (EUR)", "Expected revenue (EUR)"),
-          pct_cols=("Likely to cancel %",), heads=HEADS)
-    table("By property", s["properties"], ["Property", "Arrivals", "Likely to cancel", "Likely to cancel %",
-                                           "Revenue at risk (EUR)", "Expected revenue (EUR)"],
-          [0.16, 0.11, 0.15, 0.12, 0.17, 0.17], money_cols=("Revenue at risk (EUR)", "Expected revenue (EUR)"),
-          pct_cols=("Likely to cancel %",), heads=["Property"] + HEADS[1:])
-    rule()
-
-    text(0.06, "Key points", 11, blue, "bold", 0.022)
-    for sec, k, v in summary_lines(s, money):
-        if sec in ("Rooms", "Where the risk is") or k in ("Compared with history", "Riskiest week"):
-            if v and v != "—":
-                text(0.07, f"•  {k}: {v}"[:120], 8.5, dy=0.017)
-    y[0] -= 0.006
-    text(0.06, "What to do", 11, blue, "bold", 0.022)
-    for _, r in s["reasons"].iterrows():
-        text(0.07, f"•  {r['reason']} ({int(r['bookings'])} reservations)"[:110], 8.5, ink, "bold", 0.015)
-        text(0.09, r["action"][:120], 8.2, muted, dy=0.017)
-    text(0.07, f"•  Action list: {s['to_contact']:,} guests still to contact, {s['contact_today']:,} due now, "
-               f"{s['followed_up']:,} of {s['flagged_total']:,} followed up.", 8.5, dy=0.02)
-    rule()
-
-    top = contact_table(s, 12)
-    text(0.06, "Contact first", 11, blue, "bold", 0.022)
-    cols, widths = ["Contact by", "Arrival", "Reference", "Risk", "Main reason"], [0.13, 0.13, 0.17, 0.07, 0.4]
-    xs = np.cumsum([0.06] + widths[:-1])
-    for x, c in zip(xs, cols):
-        fig.text(x, y[0], c, fontsize=8, color=muted, fontweight="bold", va="top")
-    y[0] -= 0.016
-    for _, r in top.iterrows():
-        if y[0] < 0.05:
-            break
-        for x, c in zip(xs, cols):
-            v = f"{r[c]}%" if c == "Risk" else str(r[c] if r[c] is not None else "")
-            fig.text(x, y[0], v[:58], fontsize=8, color=red if c == "Risk" else ink, va="top")
-        y[0] -= 0.0145
-    fig.text(0.5, 0.025, "HotelSight · expected results are a planning guide, not a forecast · reasons are patterns "
-                         "from past bookings, not proven causes", fontsize=6.8, color=muted, ha="center")
-    buf = io.BytesIO()
-    with PdfPages(buf) as pdf:
-        pdf.savefig(fig)
-    plt.close(fig)
-    return buf.getvalue()
+def excel_report(s: dict, to_excel=None, code: str = "EUR", fx: dict | None = None) -> bytes:
+    """The summary as a formatted Excel workbook (see summary_export), with amounts in the currency code.
+    to_excel is kept for old callers."""
+    from .summary_export import excel_report as build
+    return build(s, code=code, fx=fx)

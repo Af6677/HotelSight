@@ -26,7 +26,7 @@ YES_NO = ["Yes", "No"]
 BLANK = "Blank reservation"
 DATE_FORMAT = "DD/MM/YYYY"
 
-page_header("Predict", "Check a reservation",
+page_header("Current prediction", "Check a reservation",
             "Score one reservation and see the main reasons behind the result.")
 
 # ------------------------------------------------------------------ form state

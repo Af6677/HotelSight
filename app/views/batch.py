@@ -18,7 +18,7 @@ examples = load("examples")
 ss = st.session_state
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
-page_header("Predict", "Upload reservations",
+page_header("Current prediction", "Upload reservations",
             f"Score up to {batch.MAX_ROWS:,} reservations from an Excel or CSV file, checked with the same rules as "
             "a single reservation.")
 
@@ -55,13 +55,15 @@ with c2.container(key="card_start", height="stretch"):
     st.html('<div class="hs-card-title">Need a file?</div>')
     st.download_button("Download Excel template", template_bytes(), file_name="HotelSight_reservation_template.xlsx",
                        mime=XLSX, icon=":material/download:", key="dl_template", width="stretch")
-    if st.button("Try 200 sample reservations", key="use_sample", icon=":material/dataset:", width="stretch"):
-        ss.batch_use_sample = "test"
     if st.button("Demo: 200 upcoming arrivals", key="use_demo", icon=":material/event_upcoming:", width="stretch"):
         ss.batch_use_sample = "demo"
-    st.caption("The sample comes from the held-out test set and includes real outcomes, so you can compare them. "
-               "The demo uses the same kind of bookings moved to arrive in the next 8 weeks, with no outcome yet, "
-               "to show how the hotel would use the risk outlook and action list.")
+    if st.button("Check the model on 200 past bookings", key="use_sample", icon=":material/fact_check:",
+                 width="stretch"):
+        ss.batch_use_sample = "test"
+    st.caption("Demo: bookings arriving in the next 8 weeks, with no outcome yet, to show how the hotel would use "
+               "the overview, expected performance and guest follow-up. Model check: past bookings from the held-out test set with "
+               "their real outcomes, to compare the predictions with what happened. A model check is kept in the "
+               "Prediction history only.")
 with st.expander("Column guide", icon=":material/view_column:"):
     st.dataframe(guide(), hide_index=True, width="stretch")
 
@@ -79,7 +81,7 @@ elif ss.get("batch_use_sample") == "demo":
     today = pd.Timestamp.today().strftime("%Y-%m-%d")
     src = {"name": "Demo – 200 upcoming arrivals (no real outcomes)", "key": "demo" + today, "df": demo(today)}
 elif ss.get("batch_use_sample"):
-    src = {"name": "Sample – 200 held-out test reservations", "key": "sample", "df": sample()}
+    src = {"name": history.MODEL_CHECK_NAME, "key": "sample", "df": sample()}
 
 parsed = None
 if src is not None:
@@ -139,10 +141,11 @@ if parsed is not None:
                   "top_lowering": x["Main factor lowering risk"], "actual": records[x["Row"]].actual,
                   "record": records[x["Row"]].record, "contact": records[x["Row"]].contact}
                  for _, x in scored.iterrows()],
-                source="batch", batch_name=name.strip() or src["name"], threshold=model.threshold,
+                source=history.MODEL_CHECK if src["key"] == "sample" else "batch",
+                batch_name=name.strip() or src["name"], threshold=model.threshold,
                 model_sha256=model.record["model_sha256"])
         ss.batch_result = {"key": src["key"], "results": results, "name": name, "saved": batch_id is not None,
-                           "batch_id": batch_id}
+                           "batch_id": batch_id, "check": src["key"] == "sample"}
 
 # ------------------------------------------------------------------ results
 res = ss.get("batch_result")
@@ -152,7 +155,11 @@ if parsed is not None and res and res["key"] == src["key"]:
     flagged = scored[scored["Prediction"] == "Likely to cancel"]
     n_cancel = len(flagged)
     section("Results", res["name"])
-    if res["saved"]:
+    if res["saved"] and res.get("check"):
+        st.success(f"Saved {len(scored):,} predictions to the Prediction history as a model check. These are past "
+                   "bookings with real outcomes, so they are not added to the overview, expected performance or guest follow-up.",
+                   icon=":material/history:")
+    elif res["saved"]:
         st.success(f"Saved {len(scored):,} predictions to the history. Open **Prediction history** in the sidebar "
                    "to review them later.", icon=":material/history:")
     k = kpis("batch", ["fact_check", "event_busy", "error"], {1: "coral", 2: "slate"})
@@ -174,18 +181,18 @@ if parsed is not None and res and res["key"] == src["key"]:
                 f"{int((y != p).sum()):,} wrong. See the Correct? column below. Small files give noisy figures; the "
                 "sealed test results are on the Model evaluation page.", icon=":material/fact_check:")
 
-    if res["saved"]:
+    if res["saved"] and not res.get("check"):
         with st.container(key="card_batch_next"):
             st.html('<div class="hs-card-title">Next steps for this upload</div>')
             c1, c2, _ = st.columns([1, 1, 1.2])
             if c1.button("Analyse this upload", icon=":material/analytics:", key="go_outlook", width="stretch"):
                 ss["ins_batch"] = res["batch_id"]
                 st.switch_page("views/insights.py")
-            if c2.button("Open its action list", icon=":material/checklist:", key="go_actions", width="stretch"):
+            if c2.button("Open its guest follow-up", icon=":material/checklist:", key="go_actions", width="stretch"):
                 ss["act_batch"] = res["batch_id"]
                 st.switch_page("views/actions.py")
-            st.caption("The risk outlook shows when and where the risk falls and how much revenue is flagged. The "
-                       "action list shows which guests to contact first.")
+            st.caption("Expected performance shows when and where the risk falls and how much revenue is flagged. "
+                       "Guest follow-up shows which guests to contact first.")
 
     money = {"Hotel": st.column_config.TextColumn("Property"),
              "Cancellation probability": st.column_config.ProgressColumn("Probability", format="%.1f%%", min_value=0,
@@ -226,4 +233,4 @@ if parsed is not None and res and res["key"] == src["key"]:
                "revenue. Main factors are the inputs with the largest SHAP contribution for each reservation "
                "(associations learned from historical records, not causes).")
 elif src is None:
-    st.info("Upload a file above, or use the sample reservations, to continue.", icon=":material/upload_file:")
+    st.info("Upload a file above, or try the demo of upcoming arrivals, to continue.", icon=":material/upload_file:")

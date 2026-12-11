@@ -9,7 +9,6 @@ showWidgetBorder = true
 
 # Light mode (the default). The "Dark mode" switch in the sidebar picks the theme below.
 [theme.light]
-base = "light"
 primaryColor = "#1F4E8C"
 backgroundColor = "#F5F6F8"
 secondaryBackgroundColor = "#FFFFFF"
@@ -24,33 +23,32 @@ greenColor = "#067647"
 blueColor = "#1F4E8C"
 
 [theme.light.sidebar]
-backgroundColor = "#0F1E33"
-secondaryBackgroundColor = "#172A45"
-textColor = "#D6DEEA"
-borderColor = "#22354F"
-primaryColor = "#7FAAF0"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F6F8"
+textColor = "#344054"
+borderColor = "#D0D5DD"
+primaryColor = "#1F4E8C"
 
-# Dark mode: deep navy surfaces, light text, the same accent with more light for contrast.
+# Dark mode: neutral grey and black surfaces, light text, the same accent with more light for contrast.
 [theme.dark]
-base = "dark"
 primaryColor = "#2F64B5"
-backgroundColor = "#0B1220"
-secondaryBackgroundColor = "#111A2B"
-textColor = "#E7ECF3"
+backgroundColor = "#121212"
+secondaryBackgroundColor = "#1B1B1B"
+textColor = "#ECECEC"
 linkColor = "#7FAAF0"
-borderColor = "#33445E"
-dataframeBorderColor = "#243247"
-dataframeHeaderBackgroundColor = "#0E1626"
+borderColor = "#3D3D3D"
+dataframeBorderColor = "#2C2C2C"
+dataframeHeaderBackgroundColor = "#171717"
 redColor = "#F97066"
 orangeColor = "#F0B44C"
 greenColor = "#47CD89"
 blueColor = "#7FAAF0"
 
 [theme.dark.sidebar]
-backgroundColor = "#080F1B"
-secondaryBackgroundColor = "#122038"
-textColor = "#D6DEEA"
-borderColor = "#1C2B43"
+backgroundColor = "#171717"
+secondaryBackgroundColor = "#202020"
+textColor = "#D0D0D0"
+borderColor = "#363636"
 primaryColor = "#7FAAF0"
 
 [server]

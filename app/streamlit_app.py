@@ -15,23 +15,19 @@ pages = {
     "": [
         st.Page("views/home.py", title="Overview", icon=":material/space_dashboard:", default=True),
     ],
-    "Predict": [
+    "Current prediction": [        # your reservations, scored by the model (predicted outcomes)
         st.Page("views/predict.py", title="Check a reservation", icon=":material/event_available:"),
         st.Page("views/batch.py", title="Upload reservations", icon=":material/upload_file:"),
-    ],
-    "Analyse": [
-        st.Page("views/insights.py", title="Risk outlook", icon=":material/analytics:"),
-        st.Page("views/actions.py", title="Action list", icon=":material/checklist:"),
-        st.Page("views/performance_hotel.py", title="Hotel performance", icon=":material/trending_up:"),
-    ],
-    "Records": [
+        st.Page("views/insights.py", title="Expected performance", icon=":material/analytics:"),
+        st.Page("views/actions.py", title="Guest follow-up", icon=":material/checklist:"),
         st.Page("views/history.py", title="Prediction history", icon=":material/history:"),
     ],
-    "Model": [
+    "Historical analysis": [        # the 2015–2017 booking dataset (real outcomes)
+        st.Page("views/performance_hotel.py", title="Actual performance", icon=":material/trending_up:"),
+    ],
+    "The model": [                  # how it was built and how good it is
         st.Page("views/evaluation.py", title="Model evaluation", icon=":material/fact_check:"),
         st.Page("views/explanations.py", title="What drives predictions", icon=":material/insights:"),
-    ],
-    "About": [
         st.Page("views/method.py", title="Method & limitations", icon=":material/menu_book:"),
     ],
 }

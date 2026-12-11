@@ -16,6 +16,8 @@ from .contract import display_value
 
 LEAD_BINS = [-1, 7, 30, 90, 180, 365, np.inf]
 LEAD_LABELS = ["0–7 days", "8–30 days", "31–90 days", "91–180 days", "181–365 days", "Over 365 days"]
+STAY_BINS = [-1, 1, 2, 3, 5, 7, np.inf]
+STAY_LABELS = ["1 night", "2 nights", "3 nights", "4–5 nights", "6–7 nights", "8+ nights"]
 BAND_EDGES = [0, .30, .50, .70, 1.000001]
 BAND_LABELS = ["Low (below 30%)", "Watch (30–50%)", "High (50–70%)", "Very high (70% and above)"]
 
@@ -25,6 +27,8 @@ BREAKDOWNS = {                      # label shown to the manager -> column in pr
     "Booking source": "market_segment",
     "Customer type": "customer_type",
     "Guest country (top 10)": "country",
+    "Returning or first-time guest": "guest",
+    "Length of stay": "stay_band",
     "Property": "hotel",
 }
 
@@ -84,6 +88,9 @@ def prepare(h: pd.DataFrame, countries: dict | None = None) -> pd.DataFrame:
     out["adr"] = pd.to_numeric(col("adr"), errors="coerce")
     out["lead_time"] = pd.to_numeric(col("lead_time"), errors="coerce")
     out["lead_band"] = pd.cut(out["lead_time"], LEAD_BINS, labels=LEAD_LABELS)
+    out["stay_band"] = pd.cut(out["nights"], STAY_BINS, labels=STAY_LABELS)
+    out["guest"] = np.where(pd.to_numeric(col("is_repeated_guest"), errors="coerce") == 1,
+                            "Returning guest", "First-time guest")
     for field in ("hotel", "deposit_type", "market_segment", "customer_type", "country"):
         values = col(field) if field != "hotel" else h["hotel"].where(h["hotel"].notna(), col("hotel"))
         out[field] = [display_value(field, v, countries) if isinstance(v, str) and v else "Not given" for v in values]
@@ -110,23 +117,36 @@ def summary(df: pd.DataFrame) -> dict:
 
 
 def weekly(df: pd.DataFrame) -> pd.DataFrame:
-    """One row per arrival week (Monday start): bookings, flagged, share, revenue, expected arrivals, outcomes."""
+    """One row per arrival week (Monday start): bookings, flagged, share, revenue, expected arrivals, outcomes.
+
+    revenue is everything booked; expected_revenue and expected_adr count only the reservations not flagged as
+    likely to cancel (expected_adr is empty when none of them is expected to stay)."""
     d = df.dropna(subset=["week"])
     if d.empty:
         return pd.DataFrame(columns=["week", "bookings", "flagged", "share_flagged", "expected_arrivals",
-                                     "revenue", "revenue_flagged", "nights_flagged", "known", "actual_cancelled"])
+                                     "revenue", "revenue_flagged", "nights_flagged", "known", "actual_cancelled",
+                                     "expected_revenue", "expected_adr"])
     g = d.groupby("week")
     flagged = d[d["flagged"] == 1].groupby("week")
     known = d.dropna(subset=["actual"]).groupby("week")
+    stay = d[d["flagged"] == 0].groupby("week")
     w = pd.DataFrame({"bookings": g.size(), "flagged": g["flagged"].sum(), "revenue": g["stay_value"].sum(),
                       "revenue_flagged": flagged["stay_value"].sum(), "nights_flagged": flagged["nights"].sum(),
                       "known": known.size(), "actual_cancelled": known["actual"].sum()}).fillna(0)
+    w["expected_revenue"] = stay["stay_value"].sum().reindex(w.index).fillna(0.0)
+    w["expected_adr"] = (stay["stay_value"].sum() / stay["nights"].sum().where(lambda n: n > 0)).reindex(w.index)
     w["share_flagged"] = w["flagged"] / w["bookings"]
     w["expected_arrivals"] = w["bookings"] - w["flagged"]
     for c in ("bookings", "flagged", "known", "actual_cancelled", "expected_arrivals"):
         w[c] = w[c].astype(int)
     return w.reset_index().sort_values("week").reset_index(drop=True)
 
+
+
+def monthly(df: pd.DataFrame) -> pd.DataFrame:
+    """Like weekly(), one row per arrival month. Each reservation counts in the month it arrives, even when its
+    arrival week starts in the month before. The month start is kept in the "week" column."""
+    return weekly(df.assign(week=df["arrival"].dt.to_period("M").dt.to_timestamp()))
 
 def breakdown(df: pd.DataFrame, column: str, top: int | None = None) -> pd.DataFrame:
     """Share flagged and revenue flagged per group of one input. With top, the smaller groups become 'Other'."""
@@ -141,10 +161,26 @@ def breakdown(df: pd.DataFrame, column: str, top: int | None = None) -> pd.DataF
     out["share_flagged"] = out["flagged"] / out["bookings"]
     out = out.reset_index().rename(columns={column: "group"})
     out["group"] = out["group"].astype(str)
-    if column == "lead_band":                                   # keep the natural order of lead time
-        out["order"] = out["group"].map({k: i for i, k in enumerate(LEAD_LABELS)})
+    if column in ("lead_band", "stay_band"):                    # keep the natural order of the bands
+        labels = LEAD_LABELS if column == "lead_band" else STAY_LABELS
+        out["order"] = out["group"].map({k: i for i, k in enumerate(labels)})
         return out.sort_values("order").drop(columns="order").reset_index(drop=True)
     return out.sort_values(["share_flagged", "bookings"], ascending=False).reset_index(drop=True)
+
+
+ARRIVAL_BINS = [-np.inf, -1, 7, 30, 90, np.inf]
+ARRIVAL_LABELS = ["Already arrived", "Next 7 days", "8–30 days", "31–90 days", "Later"]
+
+
+def time_to_arrival(df: pd.DataFrame, today=None) -> pd.Series:
+    """How soon each reservation arrives, counted from today (today itself is in the next 7 days)."""
+    today = pd.Timestamp(today if today is not None else pd.Timestamp.today()).normalize()
+    return pd.cut((df["arrival"] - today).dt.days, ARRIVAL_BINS, labels=ARRIVAL_LABELS).astype(str)
+
+
+def in_order(table: pd.DataFrame, order: list[str]) -> pd.DataFrame:
+    """A breakdown() table in a fixed order of groups (groups with no reservations left out)."""
+    return table.set_index("group").reindex(order).dropna(subset=["bookings"]).reset_index()
 
 
 def bands(df: pd.DataFrame) -> pd.DataFrame:

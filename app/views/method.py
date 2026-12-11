@@ -4,13 +4,13 @@ _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 
 import streamlit as st
 
-from common import kpis, load, page_header, section
+from common import icon, kpis, load, page_header, section
 
 plan = load("plan")
 c = plan["cleaning"]
 s = plan["splits"]["retained"]
 
-page_header("About", "Method & limitations",
+page_header("The model", "Method & limitations",
             "HotelSight is an experimental prototype evaluated on historical hotel records. It is a Final Year "
             "Project demonstration, not a validated live forecasting system.")
 
@@ -18,10 +18,16 @@ section("How to use HotelSight")
 st.html('<div class="hs-steps">'
         '<div><span><b>Score reservations</b>Check one reservation, or upload a file of upcoming arrivals. Each one gets '
         'a cancellation probability and its main reasons.</span></div>'
-        '<div><span><b>Review the outlook and act</b>The risk outlook shows when and where the risk falls. The action '
+        '<div><span><b>Review the outlook and act</b>Expected performance shows when and where the risk falls and the revenue '
+        'it puts at risk. The action '
         'list says which guests to contact first and what to suggest.</span></div>'
-        '<div><span><b>Learn from the past and check accuracy</b>Hotel performance shows revenue, demand and '
-        'cancellation patterns. Prediction history shows how accurate past predictions were.</span></div></div>')
+        '<div><span><b>Learn from the past and check accuracy</b>Actual performance analyses the past bookings with '
+        'the same tabs as Expected performance, but with real outcomes. Prediction history shows how accurate past '
+        'predictions were.</span></div></div>')
+st.html(f'<div class="hs-note">{icon("info")}<span>The sidebar follows the two functions. <b>Current prediction</b> covers the '
+        'reservations you check or upload, with predicted outcomes. <b>Historical analysis</b> covers the 2015–2017 dataset, '
+        'with real outcomes. <b>The model</b> pages show how it was built and tested. A coloured tag under each page '
+        'title names its data.</span></div>')
 
 section("How a prediction is made")
 FLOW = [("Booking form", "3 dates + 18 inputs"), ("Validation", "contract.py"),

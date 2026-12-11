@@ -1,4 +1,6 @@
-"""Overview – the hotel at a glance: four numbers, two trends and who to contact now. Details live on the linked pages."""
+"""Overview – the hotel at a glance. Historical analysis: real past results only. Current prediction: the saved
+reservations. Both views have the same three sections (at a glance, trends, what to do). Details live on the linked
+pages."""
 import sys as _sys, pathlib as _pl  # make app/common.py importable however the page is launched
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 
@@ -9,9 +11,9 @@ import pandas as pd
 import streamlit as st
 
 from common import (card_title, data_stamp, DATA_CURRENT, DATA_HISTORY, OUTCOME, base_chart, booking_history, chart_card, convert_euro_text,
-                    currency_code, dash, euros, icon, kpis, money_formatter, money_short, money_view, nav_link, page_header, pct, styled,
+                    currency_code, dash, euros, fx_rates, icon, kpis, money, money_short, money_view, nav_link, page_header, pct,
                     saved_predictions, section, show_chart, to_display)
-from hotelsight import analytics, batch, history, insights, summary
+from hotelsight import analytics, history, summary
 
 off = {"delta_color": "off", "delta_arrow": "off", "border": True}
 code = currency_code()
@@ -28,9 +30,9 @@ with actions, st.container(key="ov_actions", horizontal=True, gap="small", horiz
 
 mode = st.segmented_control("Data", [DATA_HISTORY, DATA_CURRENT], default=DATA_HISTORY, key="ov_mode",
                             label_visibility="collapsed",
-                            help="Booking history dataset: real results of past bookings. Current predicted bookings: "
-                                 "expected results of the reservations you checked or uploaded.") or DATA_HISTORY
-data_stamp()
+                            help="Historical analysis: the 2015–2017 dataset, with real results. Current prediction: the reservations "
+                                 "you checked or uploaded, with the model's predicted results.") or DATA_HISTORY
+data_stamp(mode=mode)
 
 # ------------------------------------------------------------------ data
 d = booking_history()
@@ -39,16 +41,6 @@ last = m.iloc[-1]
 year_ago = m[m["month"] == last["month"] - pd.DateOffset(years=1)]
 ya = year_ago.iloc[0] if len(year_ago) else None
 h, data = saved_predictions()
-window, label, contact, s = None, "", pd.DataFrame(), None
-if data is not None:
-    window, label = insights.attention_window(data)
-    s = insights.summary(window) if len(window) else insights.summary(data.iloc[0:0])
-    contact = insights.contact_list(window)
-very_high = contact[contact["probability"] >= .70] if len(contact) else contact
-dc = analytics.from_predictions(h) if (mode == DATA_CURRENT and h is not None) else pd.DataFrame()
-current = analytics.summary(dc) if len(dc) else None
-if mode == DATA_CURRENT:
-    st.session_state["perf_mode"] = DATA_CURRENT          # open the performance page on the same data
 
 
 def vs(now, before, pts=False):
@@ -57,41 +49,26 @@ def vs(now, before, pts=False):
     return f"{(now - before) * 100:+.1f} pts vs last year" if pts else f"{(now - before) / before:+.1%} vs last year"
 
 
-def short(view: pd.DataFrame) -> pd.DataFrame:
-    """Compact column names for the small summary tables, so they fit a half-width card."""
-    return view.rename(columns=lambda c: c.replace("Likely to cancel %", "Share %").replace("Revenue at risk", "At risk"))
-
-
 def booking_summary_view(bs: dict):
-    """Current predicted bookings: everything on the books summarised for the manager, with a printable report."""
+    """Current prediction: the saved reservations in the same three sections as the history view (at a glance,
+    trends, what to do), with an Excel report. The details are on Expected performance and Guest follow-up."""
+    # ------------------------------------------------------------------ 1. at a glance: four numbers
     head_l, head_r = st.columns([3, 1.3], vertical_alignment="bottom")
     with head_l:
-        section("Booking summary", f"{bs['label']}: {bs['first']:%d %b %Y} – {bs['last']:%d %b %Y}")
+        section("At a glance", f"{bs['label']}: {bs['first']:%d %b %Y} – {bs['last']:%d %b %Y}")
     with head_r, st.container(horizontal=True, gap="small", horizontal_alignment="right", key="ov_sum_dl"):
-        stamp = pd.Timestamp.now().strftime("%Y-%m-%d")
-        fmt = money_formatter()                               # the files are made only when a button is clicked
-        st.download_button("PDF report", lambda: summary.pdf_report(bs, fmt), file_name=f"HotelSight_booking_summary_{stamp}.pdf",
-                           mime="application/pdf", icon=":material/picture_as_pdf:", key="ov_sum_pdf",
-                           help="A one-page summary for a morning meeting or the owner.")
-        st.download_button("Excel", lambda: summary.excel_report(bs, batch.to_excel),
-                           file_name=f"HotelSight_booking_summary_{stamp}.xlsx", icon=":material/table_view:",
+        stamp, code = pd.Timestamp.now().strftime("%Y-%m-%d"), currency_code()
+        st.download_button("Excel report", lambda: summary.excel_report(bs, code=code, fx=fx_rates()),  # on click
+                           file_name=f"HotelSight_booking_summary_{stamp}_{code}.xlsx", icon=":material/table_view:",
                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="ov_sum_xlsx",
-                           help="The summary, arrivals by week and property, and the guests to contact.")
-
-    # row 1: the money
-    k = kpis("ov_sum_money", ["payments", "money_off", "savings", "sell"], {1: "coral"})
-    k[0].metric("Booked room revenue", euros(bs["revenue"]), f"{bs['nights']:,.0f} room nights", **off,
-                help="Room rate × nights of every reservation on the books.")
-    k[1].metric("Revenue at risk", euros(bs["revenue_flagged"]),
-                f"{bs['share_revenue_flagged']:.0%} of booked · {bs['flagged']:,} reservations", **off,
-                help="Room rate × nights of the reservations flagged as likely to cancel. Not a forecast of lost revenue.")
-    k[2].metric("Expected room revenue", euros(bs["expected_revenue"]), "after likely cancellations", **off,
-                help="Booked room revenue minus the revenue at risk: a planning estimate, not a forecast.")
-    k[3].metric("Expected ADR", euros(bs["expected_adr"]), "per room night expected", **off,
-                help="Expected room revenue divided by the room nights expected to stay.")
-    # row 2: rooms, risk and the team's work
-    k = kpis("ov_sum_ops", ["luggage", "event_busy", "bed", "call"], {1: "coral", 3: "coral"})
-    k[0].metric("Reservations", f"{bs['reservations']:,}", f"{bs['guests']:,} guests", **off)
+                           help="A summary sheet first, then the 14-day forecast, arrivals by week, the full call list "
+                                "with phone and email, and where the risk is. Amounts are in the currency chosen in "
+                                "the sidebar. Every sheet prints on A4.")
+    k = kpis("ov_sum_glance", ["payments", "event_busy", "money_off", "call"], {1: "coral", 2: "coral"})
+    k[0].metric("Booked room revenue", euros(bs["revenue"]),
+                f"{bs['reservations']:,} reservations · {bs['nights']:,.0f} room nights", **off,
+                help=f"Room rate × nights of every reservation on the books. Expected after likely cancellations: "
+                     f"{euros(bs['expected_revenue'])}.")
     if bs["history_rate"] is not None:
         k[1].metric("Likely to cancel", pct(bs["share_flagged"]),
                     f"{(bs['share_flagged'] - bs['history_rate']) * 100:+.1f} pts vs usual for these months",
@@ -100,68 +77,67 @@ def booking_summary_view(bs: dict):
                          "were cancelled.")
     else:
         k[1].metric("Likely to cancel", pct(bs["share_flagged"]), f"{bs['flagged']:,} reservations", **off)
-    k[2].metric("Room nights expected", f"{bs['nights_expected']:,.0f}", f"of {bs['nights']:,.0f} booked", **off)
+    k[2].metric("Revenue at risk", euros(bs["revenue_flagged"]),
+                f"{bs['share_revenue_flagged']:.0%} of booked · {bs['flagged']:,} reservations", **off,
+                help="Room rate × nights of the reservations flagged as likely to cancel. Not a forecast of lost revenue.")
     k[3].metric("Guests to contact", f"{bs['to_contact']:,}",
-                f"{bs['overdue']:,} overdue · {bs['due_today']:,} due today · {bs['followed_up']:,} of "
-                f"{bs['flagged_total']:,} followed up", **off,
-                help="Flagged guests with no result recorded yet, the same list as the Action list. Overdue: the "
-                     "contact date (7 days before arrival) has passed.")
+                f"{bs['overdue']:,} overdue · {bs['due_today']:,} due today", **off,
+                help=f"Flagged guests with no result recorded yet, the same list as Guest follow-up. Overdue: the "
+                     f"contact date (7 days before arrival) has passed. {bs['followed_up']:,} of "
+                     f"{bs['flagged_total']:,} flagged guests followed up so far.")
 
-    # row 3: when, and where the risk is
-    left, right = st.columns([1.25, 1], gap="medium")
+    # ------------------------------------------------------------------ 2. trends: revenue and risk by week
+    section("Trends", "Booked room revenue and the share likely to cancel, by arrival week")
+    w = bs["weekly"]
+    left, right = st.columns(2, gap="medium")
+    x = alt.X("yearmonthdate(week):O", title=None,
+              axis=alt.Axis(format="%d %b", formatType="time", labelAngle=0, labelOverlap="greedy"))
     with left:
-        hz = bs["horizons"]
-        first = hz.iloc[0] if len(hz) else None
-        answer = (f"<b>{first['When']}</b>: <b>{int(first['Arrivals'])} arrivals</b>, {int(first['Likely to cancel'])} "
-                  f"likely to cancel ({money_short(first['Revenue at risk (EUR)'])} at risk)." if first is not None
-                  else None)
-        with chart_card("card_ov_when", "Arrivals by time to arrival", answer, "risk"):
-            if len(hz):
-                view, _ = money_view(hz.drop(columns=["Expected revenue (EUR)"]), ["Revenue at risk (EUR)"])
-                st.dataframe(styled(short(view)), hide_index=True, width="stretch")
-            w = bs["weekly"]
+        answer = None
+        if len(w):
+            top = w.loc[w["revenue"].idxmax()]
+            answer = (f"The week of <b>{top['week']:%d %b %Y}</b> has the most revenue booked "
+                      f"(<b>{money_short(top['revenue'])}</b>, {money_short(top['revenue_flagged'])} at risk).")
+        with chart_card("card_ov_rev", "Booked room revenue by week", answer):
             if len(w):
-                long = pd.concat([w.assign(Prediction="Likely to cancel", count=w["flagged"]),
-                                  w.assign(Prediction="Likely to stay", count=w["bookings"] - w["flagged"])])
+                long = pd.concat([w.assign(Prediction="Likely to cancel", value=to_display(w["revenue_flagged"])),
+                                  w.assign(Prediction="Likely to stay", value=to_display(w["expected_revenue"]))])
                 show_chart(base_chart(alt.Chart(long).mark_bar(cornerRadiusTopLeft=2, cornerRadiusTopRight=2).encode(
-                    x=alt.X("yearmonthdate(week):O", title=None,
-                            axis=alt.Axis(format="%d %b", formatType="time", labelAngle=0, labelOverlap="greedy")),
-                    y=alt.Y("count:Q", title="Arrivals"),
+                    x=x, y=alt.Y("value:Q", title=None, axis=alt.Axis(format="~s")),
                     color=alt.Color("Prediction:N", scale=OUTCOME, legend=alt.Legend(orient="top", title=None)),
                     order=alt.Order("Prediction:N"),
                     tooltip=[alt.Tooltip("week:T", title="Week of", format="%d %b %Y"), "Prediction:N",
-                             alt.Tooltip("count:Q", title="Reservations")]).properties(height=170)))
-            notes = []
-            if bs["busiest_week"] is not None:
-                notes.append(f"Busiest week: {bs['busiest_week']['week']:%d %b %Y} "
-                             f"({int(bs['busiest_week']['expected_arrivals'])} expected arrivals)")
-            if bs["busiest_night"] is not None:
-                notes.append(f"busiest night: {bs['busiest_night']['night']:%a %d %b %Y} "
-                             f"({int(bs['busiest_night']['rooms'])} rooms expected)")
-            if notes:
-                st.caption(". ".join(n[0].upper() + n[1:] for n in notes) + ".")
-            nav_link("views/insights.py", "Open the risk outlook", ":material/analytics:")
-    with right, st.container(key="card_ov_where", height="stretch"):
-        st.html(card_title("Risk concentration"))
-        if len(bs["properties"]):
-            view, _ = money_view(bs["properties"].drop(columns=["Expected revenue (EUR)", "Likely to cancel"]),
-                                 ["Revenue at risk (EUR)"])
-            st.dataframe(styled(short(view)), hide_index=True, width="stretch")
-        points = []
-        for name, g in bs["riskiest"].items():
-            if g and name != "Guest country":
-                points.append(f'<span class="hs-it">Riskiest {name.lower()}</span><span class="hs-id">'
-                              f"<b>{escape(g['group'])}</b>: {g['share']:.0%} likely to cancel "
-                              f"({g['flagged']} of {g['bookings']}).</span>")
-        if bs["riskiest_week"] is not None:
-            rw = bs["riskiest_week"]
-            points.append(f'<span class="hs-it">Riskiest week</span><span class="hs-id"><b>{rw["week"]:%d %b %Y}</b>: '
-                          f"{int(rw['flagged'])} of {int(rw['bookings'])} likely to cancel.</span>")
-        st.html('<div class="hs-alerts">' + "".join(
-            f'<div class="hs-alert risk">{icon("warning")}<span>{p}</span></div>' for p in points) + "</div>")
-        nav_link("views/performance_hotel.py", "Open hotel performance", ":material/trending_up:")
+                             alt.Tooltip("value:Q", title=f"Room revenue ({code})", format=",.0f")]).properties(height=170)))
+            hz = bs["horizons"]
+            if len(hz):
+                f = hz.iloc[0]
+                st.caption(f"{f['When']}: {int(f['Arrivals'])} arrivals, {int(f['Likely to cancel'])} likely to cancel "
+                           f"({money_short(f['Revenue at risk (EUR)'])} at risk).")
+            nav_link("views/insights.py", "Open expected performance", ":material/analytics:")
+    with right:
+        answer, shown = None, w
+        if len(w):
+            big = w[w["bookings"] >= 3]
+            big = big if len(big) else w
+            worst = big.loc[big["share_flagged"].idxmax()]
+            answer = (f"The week of <b>{worst['week']:%d %b %Y}</b> is the riskiest (<b>{worst['share_flagged']:.0%}</b>, "
+                      f"{int(worst['flagged'])} of {int(worst['bookings'])} likely to cancel).")
+            shown = w.assign(rate=w["share_flagged"] * 100,
+                             tag=["Riskiest" if wk == worst["week"] else "Other" for wk in w["week"]])
+        with chart_card("card_ov_cancel", "Share likely to cancel by week", answer, "risk"):
+            if len(w):
+                show_chart(base_chart(alt.Chart(shown).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
+                    x=x, y=alt.Y("rate:Q", title=None, scale=alt.Scale(domain=[0, 100]),
+                                 axis=alt.Axis(format=".0f", labelExpr="datum.label + '%'")),
+                    color=alt.Color("tag:N", scale=alt.Scale(domain=["Riskiest", "Other"], range=["#C2353A", "#F0A8A7"]),
+                                    legend=None),
+                    tooltip=[alt.Tooltip("week:T", title="Week of", format="%d %b %Y"),
+                             alt.Tooltip("bookings:Q", title="Reservations"),
+                             alt.Tooltip("flagged:Q", title="Likely to cancel"),
+                             alt.Tooltip("rate:Q", title="Share likely to cancel (%)", format=".1f")]).properties(height=170)))
+            nav_link("views/insights.py", "See risk by segment", ":material/analytics:")
 
-    # row 4: act now
+    # ------------------------------------------------------------------ 3. act now
     section("Act now", "Who to contact first, and what to do")
     left, right = st.columns([1.6, 1], gap="medium")
     with left.container(key="card_ov_contact", height="stretch"):
@@ -177,11 +153,12 @@ def booking_summary_view(bs: dict):
             st.dataframe(view, hide_index=True, width="stretch", column_config={
                 **cfg, "Risk": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100, width=100),
                 "Suggested action": st.column_config.TextColumn(width="large")})
-        nav_link("views/actions.py", f"Open the action list ({bs['to_contact']:,} to contact)", ":material/checklist:")
+        nav_link("views/actions.py", f"Open guest follow-up ({bs['to_contact']:,} to contact)", ":material/checklist:")
     with right.container(key="card_ov_todo", height="stretch"):
         st.html(card_title("Recommended actions"))
-        items = [f'<span class="hs-it">{escape(convert_euro_text(r["reason"]))}<small>{int(r["bookings"])} reservations</small></span>'
-                 f'<span class="hs-id">{escape(r["action"])}</span>' for _, r in bs["reasons"].iterrows()]
+        items = [f'<span class="hs-it">Main reason: {escape(convert_euro_text(r["reason"]))}<small>{int(r["bookings"])} '
+                 f'reservations</small></span><span class="hs-id">{escape(r["action"])}</span>'
+                 for _, r in bs["reasons"].iterrows()]
         done = bs["followed_up"] / bs["flagged_total"] if bs["flagged_total"] else 0
         items.append(f'<span class="hs-it">Follow-up</span><span class="hs-id">{bs["followed_up"]:,} of '
                      f'{bs["flagged_total"]:,} flagged guests done ({done:.0%}).</span>')
@@ -192,127 +169,104 @@ def booking_summary_view(bs: dict):
 
 
 def history_view():
-    """Booking history dataset (and the fallback when no reservation is on the books): the overview as before."""
+    """Booking history dataset: the real results of past bookings only. Nothing here comes from saved predictions,
+    which have their own view (Current prediction)."""
     # ------------------------------------------------------------------ 1. at a glance: four numbers
-    if current is not None:
-        hist = analytics.summary(d)
-        section("At a glance", f"Expected results of your {current['bookings']:,} predicted reservations")
-    elif mode == DATA_CURRENT:
-        section("At a glance", "No predicted reservations yet, so the booking history dataset is shown")
-    else:
-        section("At a glance", f"{last['month']:%B %Y}, the latest month in the booking history dataset")
-    k = kpis("ov_glance", ["payments", "event_busy", "money_off", "call"], {1: "coral", 2: "coral", 3: "coral"})
-    if current is not None:
-        k[0].metric("Expected room revenue", euros(current["room_revenue"]),
-                    f"of {euros(current['room_revenue'] + current['revenue_lost'])} booked", **off,
-                    help="Room rate × nights of the reservations not flagged as likely to cancel.")
-        k[1].metric("Likely to cancel", pct(current["cancel_rate"]),
-                    f"{(current['cancel_rate'] - hist['cancel_rate']) * 100:+.1f} pts vs booking history",
-                    delta_color="inverse", border=True,
-                    help="Share of your predicted reservations flagged as likely to cancel, against the real cancellation "
-                         "rate in the booking history.")
-    else:
-        k[0].metric("Room revenue", euros(last["room_revenue"]),
-                    vs(last["room_revenue"], ya is not None and ya["room_revenue"]), border=True)
-        k[1].metric("Cancellation rate", pct(last["cancel_rate"]),
-                    vs(last["cancel_rate"], ya is not None and ya["cancel_rate"], pts=True), delta_color="inverse",
-                    border=True)
-    if s is not None:
-        scope = "upcoming arrivals" if label.startswith("Arrivals from today") else "latest 4 weeks"
-        k[2].metric("Revenue flagged", euros(s["revenue_flagged"]), f"{s['flagged']:,} of {s['bookings']:,} · {scope}",
-                    **off, help="Room rate × nights of the saved reservations flagged as likely to cancel. Not a forecast "
-                                "of lost revenue.")
-        todo = insights.with_follow_ups(insights.contact_list(window), history.follow_ups())
-        left_ = int(todo["status"].isin(insights.OPEN).sum())
-        k[3].metric("Guests to contact", f"{left_:,}", f"{len(very_high):,} very high risk · {scope}", **off,
-                    help="Flagged guests with no result recorded yet, the same list as the Action list.")
-    else:
-        k[2].metric("Revenue flagged", "—", "no saved predictions yet", **off)
-        k[3].metric("Guests to contact", "—", "upload arrivals to see", **off)
+    section("At a glance", f"{last['month']:%B %Y}, the latest month in the dataset, compared with "
+                           f"{last['month'] - pd.DateOffset(years=1):%B %Y}")
+    k = kpis("ov_glance", ["payments", "event_busy", "money_off", "hotel"])
+    k[0].metric("Room revenue", euros(last["room_revenue"]),
+                vs(last["room_revenue"], ya is not None and ya["room_revenue"]), border=True,
+                help="Room rate × nights of the bookings that stayed.")
+    k[1].metric("Cancellation rate", pct(last["cancel_rate"]),
+                vs(last["cancel_rate"], ya is not None and ya["cancel_rate"], pts=True), delta_color="inverse",
+                border=True, help="Share of the month's bookings that were cancelled or did not show up.")
+    k[2].metric("Revenue lost", euros(last["revenue_lost"]),
+                vs(last["revenue_lost"], ya is not None and ya["revenue_lost"]), delta_color="inverse", border=True,
+                help="Room rate × nights of the bookings that were cancelled or did not show up.")
+    k[3].metric("Bookings", f"{int(last['bookings']):,}", vs(last["bookings"], ya is not None and ya["bookings"]),
+                border=True, help="Bookings arriving in the month, kept and cancelled.")
 
-    # ------------------------------------------------------------------ 2. trends: revenue and the weeks at risk
-    section("Trends", "Last 12 months of revenue, and the arrivals at risk week by week")
+    # ------------------------------------------------------------------ 2. trends: revenue and cancellations
+    section("Trends", "Room revenue and the cancellation rate over the last 12 months")
     left, right = st.columns(2, gap="medium")
-    trend = (analytics.monthly(dc) if current is not None else m).tail(12).reset_index(drop=True)
+    trend = m.tail(12).reset_index(drop=True)
+    trend = trend.assign(rev=to_display(trend["room_revenue"]), rate=trend["cancel_rate"] * 100,
+                         tag=["Latest" if i == len(trend) - 1 else "Earlier" for i in range(len(trend))])
+    x = alt.X("yearmonth(month):O", title=None, axis=alt.Axis(format="%b", formatType="time", labelAngle=0,
+                                                              labelOverlap="greedy"))
     with left:
-        if len(trend) >= 2:
-            trend = trend.assign(rev=to_display(trend["room_revenue"]),
-                                 tag=["Latest" if i == len(trend) - 1 else "Earlier" for i in range(len(trend))])
-            best = trend.loc[trend["room_revenue"].idxmax()]
-            with chart_card("card_ov_rev", "Room revenue, last 12 months",
-                            f"<b>{best['month']:%B %Y}</b> was the best month (<b>{money_short(best['room_revenue'])}</b>)."):
-                show_chart(base_chart(alt.Chart(trend).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
-                    x=alt.X("yearmonth(month):O", title=None,
-                            axis=alt.Axis(format="%b", formatType="time", labelAngle=0, labelOverlap="greedy")),
-                    y=alt.Y("rev:Q", title=None, axis=alt.Axis(format="~s")),
-                    color=alt.Color("tag:N", scale=alt.Scale(domain=["Latest", "Earlier"], range=["#1E40AF", "#93B4EA"]),
-                                    legend=None),
-                    tooltip=[alt.Tooltip("month:T", title="Month", format="%B %Y"),
-                             alt.Tooltip("rev:Q", title=f"Room revenue ({code})", format=",.0f")]).properties(height=190)))
-                nav_link("views/performance_hotel.py", "Open hotel performance", ":material/trending_up:")
+        best = trend.loc[trend["room_revenue"].idxmax()]
+        with chart_card("card_ov_rev", "Room revenue, last 12 months",
+                        f"<b>{best['month']:%B %Y}</b> was the best month (<b>{money_short(best['room_revenue'])}</b>)."):
+            show_chart(base_chart(alt.Chart(trend).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
+                x=x, y=alt.Y("rev:Q", title=None, axis=alt.Axis(format="~s")),
+                color=alt.Color("tag:N", scale=alt.Scale(domain=["Latest", "Earlier"], range=["#1E40AF", "#93B4EA"]),
+                                legend=None),
+                tooltip=[alt.Tooltip("month:T", title="Month", format="%B %Y"),
+                         alt.Tooltip("rev:Q", title=f"Room revenue ({code})", format=",.0f")]).properties(height=170)))
+            nav_link("views/performance_hotel.py", "Open actual performance", ":material/trending_up:")
     with right:
-        w = insights.weekly(window) if window is not None and len(window) else pd.DataFrame()
-        if len(w):
-            peak = w.loc[w["flagged"].idxmax()]
-            with chart_card("card_ov_weeks", "Arrivals at risk by week",
-                            f"Week of <b>{peak['week']:%d %b %Y}</b>: <b>{int(peak['flagged'])} of {int(peak['bookings'])}"
-                            "</b> arrivals likely to cancel.", "risk"):
-                long = pd.concat([w.assign(Prediction="Likely to cancel", count=w["flagged"]),
-                                  w.assign(Prediction="Likely to stay", count=w["bookings"] - w["flagged"])])
-                show_chart(base_chart(alt.Chart(long).mark_bar(cornerRadiusTopLeft=2, cornerRadiusTopRight=2).encode(
-                    x=alt.X("yearmonthdate(week):O", title=None,
-                            axis=alt.Axis(format="%d %b", formatType="time", labelAngle=0, labelOverlap="greedy")),
-                    y=alt.Y("count:Q", title=None),
-                    color=alt.Color("Prediction:N", scale=OUTCOME, legend=alt.Legend(orient="top", title=None)),
-                    order=alt.Order("Prediction:N"),
-                    tooltip=[alt.Tooltip("week:T", title="Week of", format="%d %b %Y"), "Prediction:N",
-                             alt.Tooltip("count:Q", title="Reservations")]).properties(height=190)))
-                nav_link("views/insights.py", "Open the risk outlook", ":material/analytics:")
-        else:
-            with chart_card("card_ov_weeks", "Arrivals at risk by week"):
-                st.caption("Upload upcoming arrivals to see the risk week by week.")
+        worst = trend.loc[trend["cancel_rate"].idxmax()]
+        with chart_card("card_ov_cancel", "Cancellation rate, last 12 months",
+                        f"<b>{worst['month']:%B %Y}</b> had the highest rate (<b>{pct(worst['cancel_rate'])}</b> of "
+                        f"{int(worst['bookings']):,} bookings cancelled).", "risk"):
+            show_chart(base_chart(alt.Chart(trend).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
+                x=x, y=alt.Y("rate:Q", title=None, axis=alt.Axis(format=".0f", labelExpr="datum.label + '%'")),
+                color=alt.Color("tag:N", scale=alt.Scale(domain=["Latest", "Earlier"], range=["#C2353A", "#F0A8A7"]),
+                                legend=None),
+                tooltip=[alt.Tooltip("month:T", title="Month", format="%B %Y"),
+                         alt.Tooltip("bookings:Q", title="Bookings", format=","),
+                         alt.Tooltip("cancelled:Q", title="Cancelled", format=","),
+                         alt.Tooltip("rate:Q", title="Cancellation rate (%)", format=".1f")]).properties(height=170)))
+            nav_link("views/performance_hotel.py", "Open actual performance", ":material/trending_up:")
 
-    # ------------------------------------------------------------------ 3. act now: who to call, and why
-    section("Act now", "Who to contact, and why")
-    if label:
-        st.caption(label)
+    # ------------------------------------------------------------------ 3. what the history shows
+    section("What the history shows", f"Where revenue was lost across all arrivals {d['month'].min():%b %Y} – "
+                                      f"{d['month'].max():%b %Y}, and what to do about it")
     left, right = st.columns([1.6, 1], gap="medium")
-    with left.container(key="card_ov_contact", height="stretch"):
-        st.html(card_title("Priority contacts"))
-        if contact.empty:
-            st.caption("No saved reservation in this period is flagged as likely to cancel.")
-        else:
-            top5 = contact.head(5)
-            view, cfg = money_view(pd.DataFrame({
-                "Reference": dash(top5["reference"]), "Arrival": top5["arrival"].dt.strftime("%d %b %Y"),
-                "Risk": top5["probability"] * 100, "Stay value": top5["stay_value"],
-                "Suggested action": top5["action"].map(convert_euro_text)}), ["Stay value"])
-            st.dataframe(view, hide_index=True, width="stretch", column_config={
-                **cfg, "Risk": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100, width=100),
-                "Suggested action": st.column_config.TextColumn(width="large")})
-        nav_link("views/actions.py", f"Open the action list ({len(contact):,})", ":material/checklist:")
+    with left.container(key="card_ov_lost", height="stretch"):
+        st.html(card_title("Where revenue was lost"))
+        st.caption(f"Cancelled bookings by booking source, all arrivals {d['month'].min():%b %Y} – "
+                   f"{d['month'].max():%b %Y}.")
+        g = analytics.by_group(d, "segment").sort_values("revenue_lost", ascending=False).head(6)
+        view = pd.DataFrame({"Booking source": g["group"], "Bookings": g["bookings"], "Cancelled": g["cancel_rate"] * 100,
+                             "Revenue lost": g["revenue_lost"].map(lambda v: money(v, 0))})
+        st.dataframe(view, hide_index=True, width="stretch", column_config={
+            "Booking source": st.column_config.TextColumn(width="medium"),
+            "Bookings": st.column_config.NumberColumn(format="localized", width="small"),
+            "Cancelled": st.column_config.NumberColumn(format="%.1f%%", width="small")})
+        nav_link("views/performance_hotel.py", "See channels and guests", ":material/trending_up:")
 
     with right.container(key="card_ov_alerts", height="stretch"):
         st.html(card_title("Key findings"))
-        points = []
-        if window is not None and len(window):
-            top = insights.reasons(window, top=1)
-            if len(top):
-                points.append(("risk", "warning",
-                               f'<span class="hs-it">Main risk reason: {escape(convert_euro_text(top.iloc[0]["reason"]))}</span>'
-                               f'<span class="hs-id">{escape(top.iloc[0]["action"])}</span>'))
-        for f in analytics.findings(d)[:3 - len(points)]:
-            points.append((f["kind"] if f["kind"] in ("risk", "good") else "info",
-                           {"risk": "warning", "good": "thumb_up"}.get(f["kind"], "insights"),
-                           f'<span class="hs-it">{escape(f["title"])}</span><span class="hs-id">{escape(f["action"])}'
-                           '</span>'))
+        points = [(f["kind"] if f["kind"] in ("risk", "good") else "info",
+                   {"risk": "warning", "good": "thumb_up"}.get(f["kind"], "insights"),
+                   f'<span class="hs-it">{escape(f["title"])}</span><span class="hs-id">{escape(f["action"])}</span>')
+                  for f in analytics.findings(d)[:3]]
         st.html('<div class="hs-alerts">' + "".join(
             f'<div class="hs-alert {kind}">{icon(ic)}<span>{text}</span></div>' for kind, ic, text in points) + '</div>')
         nav_link("views/performance_hotel.py", "See all findings", ":material/lightbulb:")
 
 
+def no_predictions_view():
+    """Current prediction with nothing saved yet: say so plainly instead of repeating the history view."""
+    with st.container(key="card_ov_empty"):
+        st.html(f'<div class="hs-empty">{icon("event_upcoming")}<b>No predicted bookings yet</b>'
+                '<span>This view summarises the reservations you check or upload. Upload your upcoming arrivals, or '
+                'press Demo: 200 upcoming arrivals on the Upload reservations page, and the summary appears here. '
+                'Choose Historical analysis to see the real results of the 2015–2017 dataset.</span></div>')
+        with st.container(horizontal=True, gap="small", horizontal_alignment="center"):
+            with st.container(width="content"):
+                nav_link("views/batch.py", "Upload reservations", ":material/upload_file:")
+            with st.container(width="content"):
+                nav_link("views/predict.py", "Check a reservation", ":material/event_available:")
+
+
 bs = summary.booking_summary(data, h, d, history.follow_ups()) if mode == DATA_CURRENT and data is not None else None
 if bs is not None:
     booking_summary_view(bs)
+elif mode == DATA_CURRENT:
+    no_predictions_view()
 else:
     history_view()

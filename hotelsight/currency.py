@@ -1,14 +1,15 @@
 """Display-currency conversion for the dashboard.
 
 The model was trained on euro room rates and always works in euros. The data, the saved prediction history, the
-exported files and the room-rate input therefore stay in EUR. Only the amounts shown on screen are converted, using a
-dated rate table. Shipped rates live in assets/exchange_rates.json. The "Update rates" button can replace them with
+exported data files and the room-rate input therefore stay in EUR. The amounts shown on screen and the Overview's Excel
+report are converted, using a dated rate table. Shipped rates live in assets/exchange_rates.json. The "Update rates" button can replace them with
 the latest European Central Bank reference rates, saved to history/exchange_rates.json (or HOTELSIGHT_RATES_FILE).
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.request
 from pathlib import Path
 
@@ -72,6 +73,25 @@ def fmt(value_eur: float, code: str, table: dict, digits: int | None = None) -> 
     if digits is None:
         digits = 0 if abs(v) >= 1000 else decimals
     return f"{symbol}{v:,.{min(digits, decimals)}f}"
+
+
+_EURO_TEXT = re.compile(r"€(\d(?:[\d,]*\d)?(?:\.\d+)?)")     # ends on a digit, so a comma after it stays
+
+
+def convert_text(text, code: str, table: dict):
+    """Euro amounts written inside a saved text, such as 'Average daily rate (EUR): €95.00', in another currency.
+
+    The '(EUR)' unit tag is dropped too, so the label does not contradict the converted amount."""
+    if code == BASE or not isinstance(text, str):
+        return text
+    text = text.replace(" (EUR)", "")
+    if "€" not in text:
+        return text
+    def swap(m):                     # keep as many decimals as the euro amount had: €1,970,182 -> no cents
+        number = m.group(1)
+        digits = len(number.split(".")[1]) if "." in number else 0
+        return fmt(float(number.replace(",", "")), code, table, digits)
+    return _EURO_TEXT.sub(swap, text)
 
 
 def column_format(code: str) -> str:

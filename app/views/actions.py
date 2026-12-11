@@ -1,4 +1,4 @@
-"""Action list – which guests to contact, by when, and what to do. Each flagged booking opens a guest file with its
+"""Guest follow-up – which guests to contact, by when, and what to do. Each flagged booking opens a guest file with its
 details, why it is at risk, the steps to take and a call script, and the team records what happened."""
 import sys as _sys, pathlib as _pl  # make app/common.py importable however the page is launched
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
@@ -17,14 +17,14 @@ from hotelsight.contract import FRIENDLY_NAME, MODEL_FIELDS, display_value
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 off = {"delta_color": "off", "delta_arrow": "off", "border": True}
 
-page_header("Analyse", "Action list",
+page_header("Current prediction", "Guest follow-up",
             "A daily work queue of flagged guests: who is due, why they are flagged, what to say, and what "
             "happened.")
-data_stamp()
+data_stamp(current_only=True)
 
 h, data = saved_predictions()
 if data is None:
-    st.info("No saved predictions yet. Check a reservation or upload a file first, and the action list appears here.",
+    st.info("No saved predictions yet. Check a reservation or upload a file first, and the guest follow-up appears here.",
             icon=":material/checklist:")
     st.stop()
 

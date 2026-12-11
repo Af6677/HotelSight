@@ -6,7 +6,6 @@ import functools
 import json
 import os
 import random
-import re
 import sys
 from html import escape
 from pathlib import Path
@@ -48,11 +47,21 @@ CSS = """
    Flat panels with hairline borders; status is shown with thin rules and dots, not icons or tinted boxes. */
 :root { --ink:#101828; --ink-2:#344054; --muted:#667085; --line:#E4E7EC; --line-strong:#D0D5DD; --field:#98A2B3;
         --bg:#F5F6F8; --surface:#FFFFFF; --subtle:#F9FAFB; --side:#0F1E33;
+        --cur:#0B6157; --cur-soft:#E3F4F1; --cur-dot:#2BB39E; --past:#8A4B08; --past-soft:#FCF1E2; --past-dot:#E0913A;
         --accent:#1F4E8C; --accent-dark:#173B6B; --accent-soft:#EEF3FA; --coral:#C4320A; --coral-soft:#FEF3F2;
         --coral-ink:#B42318; --slate-soft:#F2F4F7; --good:#067647; --good-ink:#067647; --good-soft:#ECFDF3;
         --track:#EAECF0; --on-accent:#FFFFFF; --radius:6px;
+        --side-text:#344054; --side-strong:#101828; --side-muted:#667085; --side-icon:#667085; --side-line:#E4E7EC;
+        --side-hover:#F5F6F8; --side-active:#EEF3FA; --side-active-ink:#1F4E8C;
         --font:Inter, "Segoe UI", system-ui, sans-serif; --heading:Inter, "Segoe UI", system-ui, sans-serif; }
-[data-testid="stMainBlockContainer"] { padding: 1.5rem 2rem 1.5rem; max-width: 1320px; margin: 0 auto; }
+[data-testid="stMainBlockContainer"] { padding: 1.25rem 1.75rem 1.25rem; max-width: 1400px; margin: 0 auto; }
+/* Chart and table toolbars (Show data, Download, Fullscreen) sit above the chart, so a click on them never lands on a bar. */
+[data-testid="stElementToolbar"] { z-index: 20; }
+/* Charts keep Download as PNG and Fullscreen. "Show data" (Streamlit's raw table: internal names, "00:00:00" times)
+   and "Copy Vega-Lite spec" (the chart's code) are hidden; each page's own tables show the same numbers cleanly. */
+[data-testid="stElementToolbarButton"]:has(button[aria-label="Show data"]),
+[data-testid="stElementToolbarButton"]:has(button[aria-label="Copy Vega-Lite spec"]) { display: none; }
+[data-testid="stMain"] [data-testid="stVerticalBlock"] { gap: .75rem; }
 [data-testid="stHeader"] { background: transparent; }
 .hs-ico { font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal; font-size: 18px;
           line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap;
@@ -67,10 +76,20 @@ CSS = """
 .hs-page p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 760px; }
 .hs-stamp { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .hs-stamp .hs-ico { font-size: 14px; }
+.hs-src { display: inline-flex; padding: 3px 10px 3px 8px; border-radius: 6px; font-size: 12.5px; }
+.hs-src b { font-weight: 600; }
+.hs-src.current { background: var(--cur-soft); color: var(--cur); }
+.hs-src.past { background: var(--past-soft); color: var(--past); }
+.hs-src .hs-ico { color: inherit; }
+[data-testid="stNavSectionHeader"] { display: flex; align-items: center; gap: 7px; }
+[data-testid="stSidebarNavItems"] [data-testid="stNavSectionHeader"]::before { content: ""; width: 8px; height: 8px;
+  border-radius: 50%; flex: none; background: var(--field); }
+[data-testid="stSidebarNavItems"] div:nth-child(2) [data-testid="stNavSectionHeader"]::before { background: var(--cur-dot); }
+[data-testid="stSidebarNavItems"] div:nth-child(3) [data-testid="stNavSectionHeader"]::before { background: var(--past-dot); }
 
 /* section headings: small capitals on a hairline, like a printed report */
-.hs-section { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin: 26px 0 2px !important;
-              padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+.hs-section { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin: 16px 0 0 !important;
+              padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .hs-section h2 { font-family: var(--heading); font-size: 12px; line-height: 1.4; font-weight: 600; letter-spacing: .07em;
                  text-transform: uppercase; color: var(--ink-2); margin: 0; padding: 0; }
 .hs-section span { font-size: 12.5px; color: var(--muted); }
@@ -79,11 +98,11 @@ CSS = """
 [data-testid="stForm"], [class*="st-key-card"] { background: var(--surface); border: 1px solid var(--line) !important;
                                                  border-radius: var(--radius); box-shadow: none; }
 [data-testid="stForm"] { padding: 18px 20px 20px; }
-[class*="st-key-card"] { padding: 14px 16px 16px; }
+[class*="st-key-card"] { padding: 12px 14px 12px; }
 .hs-card-title { font-family: var(--heading); font-size: 14px; font-weight: 600; letter-spacing: -.005em; color: var(--ink);
                  margin-bottom: 8px; line-height: 1.4; }
 .hs-card-title .hs-ico { display: none; }
-.hs-card-q { font-size: 12.5px; line-height: 1.4; color: var(--muted); margin: -5px 0 10px; }
+.hs-card-q { font-size: 12.5px; line-height: 1.4; color: var(--muted); margin: -5px 0 8px; }
 .hs-card-title small { font-weight: 400; font-size: 12.5px; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
 .hs-sub { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
           margin: 16px 0 6px; }
@@ -93,7 +112,7 @@ CSS = """
 
 /* the one-line reading of a chart: plain text on a thin rule, no tinted box */
 .hs-take { display: block; font-size: 13px; line-height: 1.55; color: var(--ink-2); background: var(--subtle);
-           border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; margin: 2px 0 14px; }
+           border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; margin: 0 0 6px; }
 .hs-take .hs-ico { display: none; }
 .hs-take b { font-weight: 600; color: var(--ink); }
 
@@ -304,36 +323,51 @@ ul.hs-log .note { color: var(--muted); }
   width: 248px !important; min-width: 248px !important; max-width: 248px !important; }
 [data-testid="stSidebar"] > div, [data-testid="stSidebarContent"] { width: 100% !important; transform: none !important;
   left: 0 !important; }
-[data-testid="stApp"]:has([data-testid="stExpandSidebarButton"]) [data-testid="stMainBlockContainer"] { padding-top: 3.75rem; }
+[data-testid="stApp"]:has([data-testid="stExpandSidebarButton"]) [data-testid="stMainBlockContainer"] { padding-top: 3rem; }
 [data-testid="stSidebarContent"] { display: flex; flex-direction: column; }
 [data-testid="stSidebarUserContent"] { margin-top: auto; padding-bottom: 1rem; }
-[data-testid="stNavSectionHeader"], [data-testid="stNavSectionHeader"] p { color: #7F8EA6 !important; font-size: 11px !important;
-  font-weight: 600 !important; letter-spacing: .08em; text-transform: uppercase; }
-[data-testid="stSidebarNavLink"] { border-radius: 4px; transition: background-color .15s ease; }
-[data-testid="stSidebarNavLink"] p { font-size: 13.5px; }
-[data-testid="stSidebarNavLink"]:hover { background: rgba(255,255,255,.05); }
-[data-testid="stSidebarNavLink"][aria-current="page"] { background: rgba(255,255,255,.08) !important; box-shadow: inset 2px 0 0 #7FAAF0; }
-[data-testid="stSidebarNavLink"][aria-current="page"] p { color: #fff !important; font-weight: 600; }
-[data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] { color: #A9C4EE !important; }
+[data-testid="stSidebar"] { border-right: 1px solid var(--side-line); }
+[data-testid="stSidebarHeader"] { padding-bottom: 4px; }
+[data-testid="stSidebarNavItems"] { padding-top: 4px; }
+[data-testid="stNavSectionHeader"], [data-testid="stNavSectionHeader"] p { color: var(--side-muted) !important;
+  font-size: 10.5px !important; font-weight: 600 !important; letter-spacing: .07em; text-transform: uppercase; }
+[data-testid="stNavSectionHeader"] { margin-top: 10px; min-height: 0; padding-top: 6px; padding-bottom: 2px; }
+[data-testid="stSidebarNavLink"] { border-radius: 6px; margin: 0; min-height: 32px; padding-top: 0; padding-bottom: 0;
+  transition: background-color .15s ease, color .15s ease; }
+[data-testid="stSidebarNavLink"] p { font-size: 13px; line-height: 1.3; color: var(--side-text) !important; }
+[data-testid="stSidebarNavLink"] [data-testid="stMarkdownContainer"] { line-height: 1.3 !important; }   /* text level with its icon */
+[data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"] { color: var(--side-icon) !important; }
+[data-testid="stSidebarNavLink"]:hover { background: var(--side-hover) !important; }
+[data-testid="stSidebarNavLink"][aria-current="page"] { background: var(--side-active) !important;
+  box-shadow: inset 3px 0 0 var(--side-active-ink); }
+[data-testid="stSidebarNavLink"][aria-current="page"] p { color: var(--side-active-ink) !important; font-weight: 600; }
+[data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] { color: var(--side-active-ink) !important; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"], [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
-  color: #8D9BB2 !important; }
-[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p { font-size: 12.5px; }
-.hs-side { border-top: 1px solid #22354F; padding-top: 12px; }
-.hs-side b { display: block; color: #C9D3E2; font-size: 12px; font-weight: 500; }
+  color: var(--side-muted) !important; }
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p { font-size: 12px; color: var(--side-text); }
+.hs-side { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--side-line);
+           border-radius: 6px; background: var(--side-hover); }
+.hs-side .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none;
+                box-shadow: 0 0 0 3px var(--good-soft); }
+.hs-side b { display: block; color: var(--side-strong); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+.hs-side span { display: block; color: var(--side-muted); font-size: 11.5px; line-height: 1.3; }
 
 /* footer */
-.hs-footer { margin-top: 36px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
+.hs-footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
              flex-wrap: wrap; gap: 4px 16px; font-size: 11.5px; color: var(--muted); }
 </style>
 """
 
 DARK_CSS = """
 <style>
-:root { --ink:#E7ECF3; --ink-2:#C5CEDB; --muted:#94A3B8; --line:#243247; --line-strong:#33445E; --field:#5B6B85;
-        --bg:#0B1220; --surface:#111A2B; --subtle:#0E1626; --side:#080F1B;
+:root { --ink:#ECECEC; --ink-2:#D0D0D0; --muted:#A3A3A3; --line:#2C2C2C; --line-strong:#3D3D3D; --field:#6B6B6B;
+        --bg:#121212; --surface:#1B1B1B; --subtle:#171717; --side:#0E0E0E;
+        --cur:#7EDCCB; --cur-soft:rgba(43,179,158,.16); --past:#F5BE7A; --past-soft:rgba(224,145,58,.16);
         --accent:#7FAAF0; --accent-dark:#2F64B5; --accent-soft:rgba(127,170,240,.13); --coral:#F97066;
-        --coral-soft:rgba(249,112,102,.13); --coral-ink:#FDA29B; --slate-soft:#1A2538; --good:#47CD89;
-        --good-ink:#75E0A7; --good-soft:rgba(71,205,137,.12); --track:#1F2A3D; --on-accent:#FFFFFF; }
+        --coral-soft:rgba(249,112,102,.13); --coral-ink:#FDA29B; --slate-soft:#242424; --good:#47CD89;
+        --good-ink:#75E0A7; --good-soft:rgba(71,205,137,.12); --track:#282828; --on-accent:#FFFFFF;
+        --side-text:#D0D0D0; --side-strong:#ECECEC; --side-muted:#9A9A9A; --side-icon:#9A9A9A; --side-line:#2A2A2A;
+        --side-hover:rgba(255,255,255,.04); --side-active:rgba(127,170,240,.13); --side-active-ink:#A9C4EE; }
 .st-key-ov_primary [data-testid="stPageLink"] a { background: #2F64B5; border-color: #2F64B5; }
 .st-key-ov_primary [data-testid="stPageLink"] a:hover { background: #3A72C8; }
 </style>
@@ -341,8 +375,8 @@ DARK_CSS = """
 
 LIGHT = {"ink": "#101828", "muted": "#667085", "grid": "#EEF0F3", "domain": "#D0D5DD", "surface": "#FFFFFF",
          "track": "#EAECF0", "total": "#F2F4F7"}
-DARK = {"ink": "#E7ECF3", "muted": "#94A3B8", "grid": "#1C2738", "domain": "#33445E", "surface": "#111A2B",
-        "track": "#1F2A3D", "total": "#1A2538"}
+DARK = {"ink": "#ECECEC", "muted": "#A3A3A3", "grid": "#262626", "domain": "#3D3D3D", "surface": "#1B1B1B",
+        "track": "#282828", "total": "#242424"}
 PAL = dict(LIGHT)            # the colours of the current run: charts, tables and drawn pictures read them
 
 
@@ -414,22 +448,39 @@ def apply_style(dark: bool = False):
     st.html(css())
     if dark:
         st.html(DARK_CSS)
-    st.logo(str(ASSETS / "logo.svg"), icon_image=str(ASSETS / "logo_icon.svg"), size="large")
+    st.logo(str(ASSETS / ("logo.svg" if dark else "logo_light.svg")), icon_image=str(ASSETS / "logo_icon.svg"), size="large")
 
 
 def page_header(area: str, title: str, subtitle: str):
     st.html(f'<div class="hs-page"><div class="hs-kicker">{escape(area)}</div><h1>{escape(title)}</h1><p>{subtitle}</p></div>')
 
 
-def data_stamp():
-    """One quiet line saying how fresh each data source is, shown under the title of the analysis pages."""
+def data_stamp(current_only: bool = False, include_model_check: bool = False, mode: str | None = None):
+    """A coloured tag under the page title naming the data the page uses, so no page leaves it in doubt.
+
+    Historical analysis (the 2015–2017 dataset, real outcomes) and Current prediction (the reservations checked or uploaded,
+    with predicted outcomes) each have one colour, the same as their sidebar group.
+    current_only: the page uses the current bookings alone (Expected performance, Guest follow-up).
+    include_model_check: also count the model checks (past test-set bookings scored to check accuracy), as only the
+    Prediction history shows them.
+    mode: Historical analysis or Current prediction, for the Overview's switch and for Actual performance (always
+    historical)."""
+    if mode == DATA_HISTORY:
+        d = booking_history()
+        st.html(f'<div class="hs-stamp hs-src past">{icon("history")}<span><b>Historical analysis</b> · dataset of '
+                f'{len(d):,} bookings, arrivals {d["arrival"].min():%b %Y} – {d["arrival"].max():%b %Y}, real outcomes'
+                '</span></div>')
+        return
     from hotelsight import history
-    d = booking_history()
     h = history.load()
-    saved = (f"{len(h):,} saved predictions, last saved {h['created_at'].max():%d %b %Y, %H:%M}" if len(h)
-             else "No saved predictions yet")
-    st.html(f'<div class="hs-stamp">{icon("schedule")}<span>{saved} · Booking history '
-            f'{d["arrival"].min():%b %Y} – {d["arrival"].max():%b %Y}</span></div>')
+    checks = int(history.is_model_check(h).sum()) if len(h) else 0
+    if not include_model_check and len(h):
+        h = h[~history.is_model_check(h)]
+    saved = (f"{len(h):,} saved predictions"
+             + (f" (including {checks:,} model checks)" if include_model_check and checks else "")
+             + f", last saved {h['created_at'].max():%d %b %Y, %H:%M}" if len(h) else "No saved predictions yet")
+    st.html(f'<div class="hs-stamp hs-src current">{icon("event_upcoming")}<span><b>Current prediction</b> · '
+            f'{saved}, predicted outcomes</span></div>')
 
 
 def section(title: str, note: str = ""):
@@ -469,10 +520,24 @@ QUESTIONS = {   # the plain question each panel answers, shown in small grey typ
     "Recommended actions": "What should we do?",
     "Key findings": "What does the booking history tell us?",
     "Arrivals and cancellation risk over time": "When are the risky arrivals?",
+    "Booked room revenue by month": "When do we expect to earn the most, and how much is at risk?",
+    "Booked room revenue by week": "When is the most revenue booked, and how much is at risk?",
+    "Share likely to cancel by week": "Which arrival weeks are riskiest?",
+    "Cancellation rate, last 12 months": "How is the cancellation rate moving?",
+    "Rooms expected per night": "Which nights will be the busiest?",
+    "Risk by time to arrival": "Which arrivals need a call soonest?",
+    "Risk by booking lead time": "Do bookings made far ahead cancel more?",
+    "Risk by deposit type": "Do deposits stop cancellations?",
+    "Risk by channel": "Which channels are reliable?",
+    "Risk by customer type": "Which type of customer is riskiest?",
+    "Risk by hotel": "Which hotel carries more risk?",
     "Cancellation risk by segment": "Which reservations are riskiest?",
     "Reservations by risk band": "How many guests need a call?",
     "Main risk reasons and recommended actions": "Why are they at risk, and what should we do?",
     "Room revenue by month": "When do we earn the most?",
+    "Room revenue, this year against last year": "Are we ahead of last year?",
+    "Channel performance": "Which channels earn the most, and which lose the most?",
+    "Channel risk": "Which channels bring the most revenue at risk?",
     "Expected room revenue by month": "When do we expect to earn the most?",
     "Average daily rate by month": "How do room prices change through the year?",
     "Expected average daily rate by month": "What room prices do we expect?",
@@ -491,6 +556,7 @@ QUESTIONS = {   # the plain question each panel answers, shown in small grey typ
     "Cancellation rate by customer type": "Which type of customer cancels most?",
     "Travel agents by cancellation rate": "Which travel agents cancel most?",
     "Predicted vs actual cancellation rate by month": "Do the predictions follow the real pattern?",
+    "Predicted vs actual cancellation rate by month, test bookings": "Did the model follow the real pattern on unseen bookings?",
     "Actual cancellation rate by risk band": "Do the risk bands mean what they say?",
     "Recommended steps": "What should we do for this guest?",
     "Overall importance of each detail": "Which details matter most?",
@@ -687,10 +753,15 @@ def pct(x: float, digits: int = 1) -> str:
 
 
 # ------------------------------------------------------------------ display currency
-# The model works in euros, so data, history, exports and the room-rate input stay in EUR. Only amounts shown on
-# screen are converted, using the dated rate table in hotelsight/currency.py.
+# The model works in euros, so data, history, data exports and the room-rate input stay in EUR. Amounts shown on
+# screen and the Overview's Excel report are converted, using the dated rate table in hotelsight/currency.py.
 def _fx() -> dict:
     return st.session_state.get("fx") or currency.load_rates()
+
+
+def fx_rates() -> dict:
+    """The exchange rate table in use (the one shown under the currency choice)."""
+    return _fx()
 
 
 def currency_code() -> str:
@@ -701,12 +772,6 @@ def currency_code() -> str:
 def euros(x: float) -> str:
     """An amount held in euros, shown in the chosen display currency (the name is kept from the euro-only version)."""
     return currency.fmt(x, currency_code(), _fx())
-
-
-def money_formatter():
-    """euros() with the display currency and rates fixed now, for work done outside the page run (downloads)."""
-    code, fx = currency_code(), _fx()
-    return lambda x: currency.fmt(x, code, fx)
 
 
 def money(x: float, digits: int | None = None) -> str:
@@ -721,10 +786,15 @@ def booking_history() -> pd.DataFrame:
     return analytics.load_bookings()
 
 
-def saved_predictions():
-    """(raw history with stay values, tidy insight frame) for the saved predictions, or (None, None) when empty."""
+def saved_predictions(include_model_check: bool = False):
+    """(raw history with stay values, tidy insight frame) for the saved predictions, or (None, None) when empty.
+
+    Model checks (past bookings scored against their real outcomes) are left out unless asked for: they are not
+    current bookings, so only the Prediction history shows them."""
     from hotelsight import history, insights
     h = history.load()
+    if not include_model_check and len(h):
+        h = h[~history.is_model_check(h)].reset_index(drop=True)
     if h.empty:
         return None, None
     h = history.with_stay(h)
@@ -736,7 +806,8 @@ def saved_predictions():
 
 
 ALL_UPLOADS, ALL_YEARS, ALL_WEEKS = "All checks and uploads", "All years", "All weeks"
-DATA_HISTORY, DATA_CURRENT = "Booking history dataset", "Current predicted bookings"   # the two performance sources
+UPCOMING = "Upcoming arrivals"
+DATA_HISTORY, DATA_CURRENT = "Historical analysis", "Current prediction"   # the two functions, named the same everywhere
 
 
 def prediction_filters(data: pd.DataFrame, key: str):
@@ -756,11 +827,20 @@ def prediction_filters(data: pd.DataFrame, key: str):
         pick = c1.selectbox("Check or upload", options, key=f"{key}_batch",
                             format_func=lambda b: b if b == ALL_UPLOADS else label[b])
         from hotelsight.insights import unique_reservations
-        # each reservation once (its latest save), as on the Overview and Hotel performance pages
+        # each reservation once (its latest save), as on the Overview
         d = unique_reservations(data if pick == ALL_UPLOADS else data[data["batch_id"] == pick])
         years = sorted(int(y) for y in d["arrival"].dt.year.dropna().unique())
-        year = c2.selectbox("Arrival year", [ALL_YEARS] + years, key=f"{key}_year_{pick}")
-        if year != ALL_YEARS:
+        today = pd.Timestamp.today().normalize()
+        ahead = d["arrival"] >= today
+        # upcoming arrivals come first when some saved arrivals are already in the past, so old dates do not
+        # crowd the page; every year stays one click away
+        first = [UPCOMING] if ahead.any() and (~ahead).any() else []
+        year = c2.selectbox("Arrival year", first + [ALL_YEARS] + years, key=f"{key}_year_{pick}",
+                            help="Upcoming arrivals: from today on. Choose a year or All years to include past "
+                                 "arrivals.")
+        if year == UPCOMING:
+            d = d[ahead]
+        elif year != ALL_YEARS:
             d = d[d["arrival"].dt.year == year]
         weeks = [pd.Timestamp(w) for w in sorted(d["week"].dropna().unique())]
         week = c3.selectbox("Arrival week", [ALL_WEEKS] + weeks, key=f"{key}_week_{pick}_{year}",
@@ -775,20 +855,9 @@ def to_display(values_eur):
     return currency.convert(values_eur, currency_code(), _fx())
 
 
-_EURO_TEXT = re.compile(r"€([\d,]+(?:\.\d+)?)")
-
-
 def convert_euro_text(text):
-    """Convert euro amounts written inside a saved text such as 'Average daily rate (EUR): €95.00' for display.
-
-    In another currency the '(EUR)' unit tag is dropped too, so the label does not contradict the converted amount."""
-    code = currency_code()
-    if code == currency.BASE or not isinstance(text, str):
-        return text
-    text = text.replace(" (EUR)", "")
-    if "€" not in text:
-        return text
-    return _EURO_TEXT.sub(lambda m: currency.fmt(float(m.group(1).replace(",", "")), code, _fx(), 2), text)
+    """Convert euro amounts written inside a saved text such as 'Average daily rate (EUR): €95.00' for display."""
+    return currency.convert_text(text, currency_code(), _fx())
 
 
 def money_view(df: pd.DataFrame, columns: list[str]):
@@ -812,8 +881,9 @@ def currency_control():
     with st.sidebar:
         st.selectbox("Show amounts in", list(currency.CURRENCIES), key="currency",
                      format_func=lambda c: f"{c} · {currency.CURRENCIES[c][0]}",
-                     help="The model works in euros. The room rate you enter and any downloaded file stay in EUR. "
-                          "Only the amounts shown on screen are converted.")
+                     help="The model works in euros. The amounts on screen and the Excel report on the Overview "
+                          "use the currency chosen here. The room rate you enter and the data files you download "
+                          "(CSV and data exports) stay in EUR.")
         code, fx = currency_code(), st.session_state["fx"]
         if code != currency.BASE:
             when = pd.Timestamp(fx["date"]).strftime("%d %b %Y")
@@ -918,4 +988,5 @@ def sidebar_model_card():
     """The deployed model's name at the bottom of the sidebar."""
     sel = load("selected")
     with st.sidebar:
-        st.html(f'<div class="hs-side"><b>{escape(sel["model"])} model</b></div>')
+        st.html(f'<div class="hs-side"><span class="dot"></span><div><b>{escape(sel["model"])} model</b>'
+                '<span>In use for all predictions</span></div></div>')

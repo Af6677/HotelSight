@@ -10,7 +10,7 @@ from common import (card_title, INK, STAY, base_chart, diverging_bars, diverging
 from hotelsight.contract import CATEGORY_LABELS
 
 summ = load("shap_summary")
-page_header("Model", "What drives predictions",
+page_header("The model", "What drives predictions",
             f"SHAP values from the deployed model on {summ['rows_repeated']:,} held-out test rows, in log-odds of "
             "cancellation. These are associations, not causes.")
 

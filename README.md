@@ -5,23 +5,34 @@ Afiq Fakhri bin Yusoff · Bachelor of Information System (Hons.) Intelligent Sys
 HotelSight is an **experimental prototype evaluated on historical hotel records**. A hotel manager checks one
 booking or uploads a file and gets a cancellation probability, a classification at the 0.50 threshold, a SHAP
 explanation and a suggested action. The dashboard also analyses the risk of the saved predictions, lists which
-guests to contact, and shows hotel performance from the booking history dataset or from the current predicted
-bookings. It is **not** a validated live forecasting system and has **not** been evaluated on Malaysian hotels.
+guests to contact, and shows hotel performance from the 2015–2017 booking dataset. It is **not** a validated live
+forecasting system and has **not** been evaluated on Malaysian hotels.
+
+The sidebar follows the system's two functions, and every page shows a coloured tag naming its data:
+
+- **Current prediction** (teal): the reservations you check or upload, with the model's *predicted* outcomes.
+- **Historical analysis** (amber): the 2015–2017 booking dataset, with *real* outcomes.
+- **The model**: how it was built and tested.
+
+Only the Overview has both, behind a Historical analysis / Current prediction switch. The two analysis pages,
+Expected performance (current) and Actual performance (historical), have the same four tabs, so they read the same
+way. Expected performance adds Reasons and actions, which needs live reservations. What the model would have caught
+on past bookings is on Model evaluation, with the other test results.
 
 ## Dashboard pages
 
 | Group | Page | Purpose |
 |---|---|---|
-| | **Overview** | Hotel condition at a glance from the booking history dataset, or a full booking summary of the current predicted bookings (money, rooms, risk, when, where, who to contact) with a one-page PDF and an Excel report |
-| Predict | **Check a reservation** | Score one booking, see the reasons (SHAP), a suggested action and a what-if test |
-| | **Upload reservations** | Score a whole Excel/CSV file and download the results (with a 200-booking test sample and a demo of upcoming arrivals) |
-| Analyse | **Risk outlook** | Weekly and monthly risk of the saved predictions, where it comes from, risk bands, reasons and actions. Click any chart or reason to open its reservations in a pop-up |
-| | **Action list** | Which guests to contact and by when, a guest file for each (booking details, why it is flagged, steps, call script), the result of each call, and an Excel/CSV call list |
-| | **Hotel performance** | Room revenue, ADR, rooms sold, pickup, cancellations, channels and findings, from the booking history dataset or the current predicted bookings, plus the model's value on past bookings. Click a month or group to open its bookings in a pop-up; each tab has a "See all the numbers" panel (pick a table and an arrival year; months compared year by year with like-for-like totals) |
-| Records | **Prediction history** | Saved predictions (search, inputs, export, delete) and their accuracy once outcomes are known |
-| Model | **Model evaluation** | Sealed test results, model selection and sensitivity checks |
+| | **Overview** | Switch between Historical analysis and Current prediction. Both have the same three sections: at a glance (four numbers), trends (two charts) and what to do. Current prediction also has an Excel report with a 14-day forecast and the call list |
+| Current prediction | **Check a reservation** | Score one booking, see the reasons (SHAP), a suggested action and a what-if test |
+| | **Upload reservations** | Score a whole Excel/CSV file and download the results (with a demo of 200 upcoming arrivals, and a model check on 200 past test bookings that is kept in the prediction history only) |
+| | **Expected performance** | The analysis of the current bookings, in the same tabs as Actual performance. Key findings in plain words. Revenue: booked revenue and expected ADR by month, rooms expected per night and length of stay. Cancellations: arrivals and share likely to cancel by week or month, risk by time to arrival, risk bands, lead time and deposit. Channels and guests: booking mix and risk by source, country, returning guests, customer type and hotel. Reasons and actions: the main risk reasons with suggested actions. Click any chart or reason to open its reservations in a pop-up |
+| | **Guest follow-up** | Which guests to contact and by when, a guest file for each (booking details, why it is flagged, steps, call script), the result of each call, and an Excel/CSV call list |
+| | **Prediction history** | Saved predictions (search, inputs, export, delete) and their accuracy once outcomes are known |
+| Historical analysis | **Actual performance** | The analysis of the past bookings: key findings, room revenue, ADR, rooms sold, pickup, cancellations, channels and guests. Click a month or group to open its bookings in a pop-up; each tab has a "See all the numbers" panel (pick a table and an arrival year; months compared year by year with like-for-like totals) |
+| The model | **Model evaluation** | Sealed test results, the same results in money (revenue the model would have warned about), model selection and sensitivity checks |
 | | **What drives predictions** | Global SHAP importance |
-| About | **Method & limitations** | How to use it, method, limitations, deployed model and glossary |
+| | **Method & limitations** | How to use it, method, limitations, deployed model and glossary |
 
 Occupancy rate, RevPAR and available rooms are not shown, because the dataset does not include each hotel's
 number of rooms.
@@ -84,11 +95,11 @@ dashboard with `Ctrl+C` in the terminal. Run the tests with:
 | Path | Contents |
 |---|---|
 | `app/` | Streamlit dashboard: `streamlit_app.py`, 10 pages in `app/views/`, shared helpers in `common.py` and the model evidence views in `evidence.py` |
-| `hotelsight/` | `contract.py` (24-input contract, labels, date rules, validation), `pipeline.py` (hash-checked model loading, prediction, SHAP), `results.py` (read-only access to the frozen results), `insights.py` (risk analysis and suggested actions for saved predictions), `analytics.py` (hotel performance from the booking history dataset or the current predicted bookings, and the model's value on past bookings), `history.py`, `batch.py`, `currency.py` |
+| `hotelsight/` | `contract.py` (24-input contract, labels, date rules, validation), `pipeline.py` (hash-checked model loading, prediction, SHAP), `results.py` (read-only access to the frozen results), `insights.py` (risk analysis and suggested actions for saved predictions), `analytics.py` (hotel performance from the booking history dataset, findings for the booking history or the saved predictions, and the model's value on past bookings), `history.py`, `batch.py`, `currency.py` |
 | `experiment/` | **Frozen controlled experiment, unchanged**: data, split membership, 4 preprocessors, selected models, 48 trial records, sealed test results, bootstrap, its own README and reproduction scripts, and the audit of earlier runs |
 | `assets/` | Derived dashboard assets: country names, training input ranges, example bookings, global SHAP. Rebuild with `scripts/build_assets.py` |
 | `scripts/` | `verify_experiment.py`, `check_date_conventions.py`, `build_assets.py`, `launch_check.py` |
-| `tests/` | 98 automated tests (pytest) |
+| `tests/` | 105 automated tests (pytest) |
 | `docs/` | `THESIS_AMENDMENTS.md/.docx` (Chapter 3 and 4 changes), `TEST_REPORT.md`, `verification_report.json`, `date_conventions.json`, `screenshots/` |
 | `archive/` | Earlier exploratory runs (superseded, **not used by the dashboard**) |
 | `requirements.txt` / `requirements-top.txt` | Exact versions, full set and top-level packages |
@@ -140,8 +151,8 @@ both verified on 100% of rows (`docs/date_conventions.json`):
 - **Limited tuning:** three fixed configurations per model.
 - **SHAP shows associations, not causes.** Suggested actions are rule-based, from each booking's main reason.
 - **No room capacity in the dataset,** so occupancy rate and RevPAR are not shown.
-- **Expected results are not real results.** The "current predicted bookings" view treats flagged reservations as
-  expected cancellations.
+- **Expected results are not real results.** The Overview's "Current prediction" view and Expected performance treat
+  flagged reservations as expected cancellations.
 - **Not yet done:** usability testing with participants.
 
 ## Sources

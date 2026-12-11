@@ -1,5 +1,6 @@
-"""Risk outlook – what the saved predictions say about upcoming arrivals: when the risk falls, where it comes from,
-how it is spread and what to do about it. Every chart can be clicked to see the reservations behind it."""
+"""Expected performance – the analysis of the current bookings (the saved predictions). It has the same tabs as
+Actual performance, which analyses the past bookings: Key findings, Revenue, Cancellations, Channels and guests, and one tab
+of its own, Reasons and actions. Every chart can be clicked to see the reservations behind it."""
 import sys as _sys, pathlib as _pl  # make app/common.py importable however the page is launched
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 
@@ -8,19 +9,20 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from common import (BAR, ALL_UPLOADS, ALL_WEEKS, ALL_YEARS, CANCEL, INK, OUTCOME, PICK_HINT, STAY, chart_card,
+from common import (BAR, ALL_UPLOADS, base_chart, show_chart, ALL_WEEKS, ALL_YEARS, CANCEL, INK, OUTCOME, PICK_HINT, STAY, chart_card,
                     clickable_chart, convert_euro_text, currency_code, dash, data_stamp, details, euros, kpis,
                     money_short, money_view, nav_link, page_header, pct, picked_row, prediction_filters, row_key, saved_predictions,
                     section, numbers_panel, to_display)
-from hotelsight import insights
+from hotelsight import analytics, insights
 
 BAND_COLOURS = ["#BCD3EE", "#7FA8D8", "#4A7FBF", "#1F4E8C"]     # one hue: the higher the risk, the darker
 off = {"delta_color": "off", "delta_arrow": "off", "border": True}
 ss = st.session_state
 
-page_header("Analyse", "Risk outlook",
-            "Arrivals likely to cancel: when, where and why. Click any chart for the reservations behind it.")
-data_stamp()
+page_header("Current prediction", "Expected performance",
+            "Your checked and uploaded reservations: which are likely to cancel, when, where, why and what it means for "
+            "revenue. Click any chart for the reservations behind it.")
+data_stamp(current_only=True)
 
 h, data = saved_predictions()
 if data is None:
@@ -67,7 +69,7 @@ def reservations(rows: pd.DataFrame, key: str):
 
 
 def open_week_in_action_list(when: pd.Timestamp):
-    """Open the action list on the same upload and arrival week."""
+    """Open guest follow-up on the same upload and arrival week."""
     pick = ss.get("ins_batch", ALL_UPLOADS)
     ss["act_batch"] = pick
     ss[f"act_year_{pick}"] = ALL_YEARS
@@ -106,23 +108,36 @@ k[3].metric("Expected arrivals", f"{s['expected_arrivals']:,}", "booked minus li
             help="Reservations not flagged as likely to cancel. A planning guide, not a guarantee.")
 k[4].metric("Room nights at risk", f"{int(s['nights_flagged']):,}", "nights of flagged reservations", **off)
 
-# ------------------------------------------------------------------ over time
-@st.fragment
-def risk_over_time():
-    years = ["All years"] + [str(y) for y in sorted(int(y) for y in d["arrival"].dt.year.dropna().unique())]
-    if ss.get("ins_chart_year") not in years:
-        ss.pop("ins_chart_year", None)
-    chart_year = ss.get("ins_chart_year") or "All years"
-    dy = d if chart_year == "All years" else d[d["arrival"].dt.year == int(chart_year)]   # rows on this chart
-    w = insights.weekly(dy)
-    grain = ss.get("ins_grain") or "Week"
+
+# ------------------------------------------------------------------ the tabs, the same as on Actual performance
+tab_find, tab_rev, tab_can, tab_mix, tab_act = st.tabs(
+    ["Key findings", "Revenue", "Cancellations", "Channels and guests", "Reasons and actions"])
+
+
+def axis_for(grain):
     if grain == "Month":
-        w = w.assign(week=w["week"].dt.to_period("M").dt.to_timestamp()).groupby("week", as_index=False).sum(
-            numeric_only=True)
-        w["share_flagged"] = w["flagged"] / w["bookings"]
+        return (alt.X("yearmonth(week):O", title=None, scale=alt.Scale(paddingOuter=1),
+                      axis=alt.Axis(format="%b %Y", formatType="time", labelOverlap="greedy", labelAngle=0)),
+                alt.Tooltip("week:T", title="Month", format="%B %Y"))
+    return (alt.X("yearmonthdate(week):O", title="Week of arrival", scale=alt.Scale(paddingOuter=1),
+                  axis=alt.Axis(format="%d %b %Y", formatType="time", labelOverlap="greedy", labelAngle=0,
+                                labelSeparation=10)),
+            alt.Tooltip("week:T", title="Week of", format="%d %b %Y"))
+
+
+def over_time(prefix, card, title, views):
+    """A chart of the arrivals by week or month, with a view switch, an arrival-year filter and click-through."""
+    years = ["All years"] + [str(y) for y in sorted(int(y) for y in d["arrival"].dt.year.dropna().unique())]
+    year_key, grain_key, view_key = f"{prefix}_chart_year", f"{prefix}_grain", f"{prefix}_view"
+    if ss.get(year_key) not in years:
+        ss.pop(year_key, None)
+    chart_year = ss.get(year_key) or "All years"
+    dy = d if chart_year == "All years" else d[d["arrival"].dt.year == int(chart_year)]   # rows on this chart
+    grain = ss.get(grain_key) or "Week"
+    w = insights.monthly(dy) if grain == "Month" else insights.weekly(dy)
     w["key"] = w["week"].dt.strftime("%Y-%m-%d")
+    view_now = ss.get(view_key) or views[0]          # the summary line follows the chosen view
     answer = None
-    view_now = ss.get("ins_week_view") or "Arrivals"   # the summary line follows the chosen view
     if len(w):
         def when(row):
             return f"{row['week']:%B %Y}" if grain == "Month" else f"the week of {row['week']:%d %b %Y}"
@@ -132,49 +147,23 @@ def risk_over_time():
             answer = (f"The highest share likely to cancel is in <b>{when(peak)}</b>: <b>{peak['share_flagged']:.0%}</b> "
                       f"({int(peak['flagged'])} of {int(peak['bookings'])} reservations)"
                       + (", counting periods with at least 5 arrivals." if len(big) else "."))
-        elif view_now == "Revenue flagged":
-            peak = w.loc[w["revenue_flagged"].idxmax()]
-            answer = (f"The most revenue at risk is in <b>{when(peak)}</b>: <b>{money_short(peak['revenue_flagged'])}</b> "
-                      f"from {int(peak['flagged'])} reservations likely to cancel.")
-        elif view_now == "Expected arrivals":
-            peak = w.loc[w["expected_arrivals"].idxmax()]
-            answer = (f"The most guests expected to arrive are in <b>{when(peak)}</b>: "
-                      f"<b>{int(peak['expected_arrivals'])} of {int(peak['bookings'])}</b> reservations.")
         else:
             peak = w.loc[w["flagged"].idxmax()]
             answer = (f"The most arrivals likely to cancel fall in <b>{when(peak)}</b>: <b>{int(peak['flagged'])} of "
                       f"{int(peak['bookings'])}</b> reservations ({money_short(peak['revenue_flagged'])} at risk).")
-    with chart_card("card_ins_weeks", "Arrivals and cancellation risk over time", answer, "risk"):
-        c1, c2, c3 = st.columns([2.4, 1, 0.9], vertical_alignment="center")
-        view = c1.segmented_control("Show", ["Arrivals", "Share likely to cancel", "Revenue flagged",
-                                             "Expected arrivals"], default="Arrivals", key="ins_week_view",
-                                    label_visibility="collapsed")
-        c2.selectbox("Arrival year", years, key="ins_chart_year", label_visibility="collapsed",
+    with chart_card(card, title, answer, "risk"):
+        c1, c2, c3 = st.columns([2.2, 1, 0.9], vertical_alignment="center")
+        view = c1.segmented_control("Show", views, default=views[0], key=view_key, label_visibility="collapsed")
+        c2.selectbox("Arrival year", years, key=year_key, label_visibility="collapsed",
                      help="Show one arrival year on this chart, or all of them.")
-        c3.segmented_control("Period", ["Week", "Month"], default="Week", key="ins_grain", label_visibility="collapsed")
-        if grain == "Month":
-            x = alt.X("yearmonth(week):O", title=None, scale=alt.Scale(paddingOuter=1),
-                      axis=alt.Axis(format="%b %Y", formatType="time", labelOverlap="greedy", labelAngle=0))
-            tip = alt.Tooltip("week:T", title="Month", format="%B %Y")
-        else:
-            x = alt.X("yearmonthdate(week):O", title="Week of arrival", scale=alt.Scale(paddingOuter=1),
-                      axis=alt.Axis(format="%d %b %Y", formatType="time", labelOverlap="greedy", labelAngle=0,
-                                    labelSeparation=10))
-            tip = alt.Tooltip("week:T", title="Week of", format="%d %b %Y")
+        c3.segmented_control("Period", ["Week", "Month"], default="Week", key=grain_key, label_visibility="collapsed")
+        x, tip = axis_for(grain)
         if view == "Share likely to cancel":
             chart = alt.Chart(w).mark_line(point={"size": 70, "filled": True}, color=BAR, strokeWidth=2.5).encode(
                 x=x, y=alt.Y("share_flagged:Q", title="Likely to cancel", axis=alt.Axis(format="%")),
-                tooltip=[tip, alt.Tooltip("share_flagged:Q", title="Likely to cancel", format=".1%"),
-                         alt.Tooltip("bookings:Q", title="Arrivals")])
-        elif view == "Revenue flagged":
-            chart = alt.Chart(w.assign(value=to_display(w["revenue_flagged"]))).mark_bar(color=BAR).encode(
-                x=x, y=alt.Y("value:Q", title=f"Revenue at risk ({code})", axis=alt.Axis(format="~s")),
-                tooltip=[tip, alt.Tooltip("value:Q", title=f"Revenue at risk ({code})", format=",.0f")])
-        elif view == "Expected arrivals":
-            chart = alt.Chart(w).mark_bar(color=STAY).encode(
-                x=x, y=alt.Y("expected_arrivals:Q", title="Guests expected to arrive"),
-                tooltip=[tip, alt.Tooltip("expected_arrivals:Q", title="Expected arrivals"),
-                         alt.Tooltip("bookings:Q", title="Booked")])
+                tooltip=[tip, alt.Tooltip("bookings:Q", title="Arrivals"),
+                         alt.Tooltip("flagged:Q", title="Likely to cancel"),
+                         alt.Tooltip("share_flagged:Q", title="Share likely to cancel", format=".1%")])
         else:
             long = pd.concat([w.assign(Prediction="Likely to cancel", count=w["flagged"]),
                               w.assign(Prediction="Likely to stay", count=w["bookings"] - w["flagged"])])
@@ -187,55 +176,239 @@ def risk_over_time():
         if week != ALL_WEEKS and grain != "Month":
             extra.append(alt.Chart(pd.DataFrame({"week": [week]})).mark_rule(
                 color=INK, strokeDash=[4, 3], strokeWidth=1.5).encode(x="yearmonthdate(week):O"))
-        picked_period = clickable_chart(chart, "key", f"ins_weeks_{grain}_{view}", extra, height=240)
+        picked_period = clickable_chart(chart, "key", f"{prefix}_weeks_{grain}_{view}", extra, height=200)
         st.caption(PICK_HINT + (" Dashed line: the week chosen in the filters." if extra else ""))
 
     if picked_period:
         start = pd.Timestamp(picked_period)
         if grain == "Month":
-            rows, title = dy[dy["arrival"].dt.to_period("M").dt.to_timestamp() == start], f"Arrivals in {start:%B %Y}"
+            rows, label = dy[dy["arrival"].dt.to_period("M").dt.to_timestamp() == start], f"Arrivals in {start:%B %Y}"
         else:
-            rows, title = dy[dy["week"] == start], f"Arrivals in the week of {start:%d %b %Y}"
+            rows, label = dy[dy["week"] == start], f"Arrivals in the week of {start:%d %b %Y}"
         def body():
             reservations(rows, "period")
-            if grain == "Week" and st.button("Open this week in the action list", icon=":material/checklist:",
-                                             key="ins_open_week"):
+            if grain == "Week" and st.button("Open this week in guest follow-up", icon=":material/checklist:",
+                                             key=f"{prefix}_open_week"):
                 open_week_in_action_list(start)
-        details(title, "Every saved reservation arriving in this period, riskiest first.", body)
+        details(label, "Every saved reservation arriving in this period, riskiest first.", body)
 
 
-risk_over_time()
+def open_group(by, col, b, picked):
+    keys = sel[col].astype(str)
+    rows = sel[~keys.isin(b["group"])] if picked == "Other" else sel[keys == picked]
+    details(f"{by.replace(' (top 10)', '')}: {picked}", "Every saved reservation in this group, riskiest first.",
+            lambda: reservations(rows, "group"))
 
-# ------------------------------------------------------------------ where the risk comes from, and how many to call
+
+def expected_view(rows: pd.DataFrame) -> pd.DataFrame:
+    """The reservations as expected results (flagged = expected cancellation), in the shape Actual performance uses."""
+    return analytics.from_predictions(h.loc[rows.index])
+
+
+# ------------------------------------------------------------------ key findings
+FIND_TONE = {"risk": "hs-find risk", "good": "hs-find good", "info": "hs-find"}
+
+
 @st.fragment
-def risk_where():
-    left, right = st.columns([1.35, 1], gap="medium")
+def findings_tab():
+    st.caption("What your current bookings in the filters above say, in plain words, with a suggested action for each. "
+               "These are patterns in the predictions, not proven causes, and they change as you add predictions.")
+    found = analytics.findings(expected_view(sel), expected=True)
+    if not found:
+        st.caption("Not enough reservations in this selection for findings yet.")
+        return
+    cols = st.columns(2, gap="medium")
+    for i, item in enumerate(found):
+        with cols[i % 2].container(key=f"card_ins_find_{i}"):
+            st.html(f'<div class="{FIND_TONE[item["kind"]]}"><div class="hs-card-title">{item["title"]}</div>'
+                    f'<p>{convert_euro_text(item["finding"])}</p><div class="hs-act"><span class="hs-label">'
+                    f'Suggested action</span>{item["action"]}</div></div>')
+
+
+with tab_find:
+    findings_tab()
+
+
+# ------------------------------------------------------------------ cards shared by the tabs
+def pick_once(*picks):
+    """The first card in a row that was clicked: (opener, value) or None."""
+    return next((p for p in picks if p and p[1]), None)
+
+
+def rate_card(card, title, col, label, top=None, order=None):
+    """Share likely to cancel for each group of one input, as bars you can click. Returns (opener, picked)."""
+    b = insights.breakdown(sel, col, top=top)
+    if order:
+        b = insights.in_order(b, order)
+    with chart_card(card, title, None if b.empty else rate_answer(b), "risk"):
+        if b.empty:
+            st.caption("No reservations in this selection.")
+            return None
+        b = b.assign(revenue=to_display(b["revenue_flagged"]))
+        bars = alt.Chart(b).mark_bar(color=BAR, cornerRadiusEnd=3, height={"band": 0.6}).encode(
+            y=alt.Y("group:N", sort=list(b["group"]), title=None),
+            x=alt.X("share_flagged:Q", title="Likely to cancel", axis=alt.Axis(format="%", tickCount=5),
+                    scale=alt.Scale(domain=[0, 1])),
+            tooltip=[alt.Tooltip("group:N", title=label), alt.Tooltip("bookings:Q", title="Reservations"),
+                     alt.Tooltip("flagged:Q", title="Likely to cancel"),
+                     alt.Tooltip("share_flagged:Q", title="Share likely to cancel", format=".1%"),
+                     alt.Tooltip("revenue:Q", title=f"Revenue at risk ({code})", format=",.0f")])
+        labels = bars.mark_text(align="left", dx=4, color=INK, fontSize=12.5, fontWeight=600).encode(
+            text=alt.Text("share_flagged:Q", format=".0%"))
+        picked = clickable_chart(bars, "group", f"pick_{card}", [labels], height=max(110, 34 * len(b)))
+        st.caption(PICK_HINT)
+    return (lambda v: open_group(label, col, b, v)), picked
+
+
+def rate_answer(b):
+    big = b[b["bookings"] >= max(3, 0.05 * len(sel))]
+    big = big if len(big) >= 2 else b
+    hi, lo = big.loc[big["share_flagged"].idxmax()], big.loc[big["share_flagged"].idxmin()]
+    if hi["group"] == lo["group"]:
+        return (f"<b>{hi['group']}</b>: <b>{hi['share_flagged']:.0%}</b> likely to cancel "
+                f"({int(hi['flagged'])} of {int(hi['bookings'])}).")
+    return (f"<b>{hi['group']}</b> is the riskiest (<b>{hi['share_flagged']:.0%}</b> likely to cancel, "
+            f"{int(hi['flagged'])} of {int(hi['bookings'])}), <b>{lo['group']}</b> the most reliable "
+            f"({lo['share_flagged']:.0%}).")
+
+
+def count_card(card, title, col, label, top=None, order=None):
+    """How many reservations each group brings, split into likely to cancel and likely to stay. Click to open."""
+    b = insights.breakdown(sel, col, top=top)
+    b = insights.in_order(b, order) if order else b.sort_values("bookings", ascending=False).reset_index(drop=True)
+    if top is not None and "Other" in set(b["group"]):           # keep 'Other' last
+        b = pd.concat([b[b["group"] != "Other"], b[b["group"] == "Other"]], ignore_index=True)
+    first = b.loc[b["bookings"].idxmax()] if len(b) else None
+    answer = (f"<b>{first['group']}</b> brings the most reservations: <b>{int(first['bookings'])} of {len(sel)}</b> "
+              f"({first['bookings'] / max(len(sel), 1):.0%})." if first is not None else None)
+    with chart_card(card, title, answer):
+        if b.empty:
+            st.caption("No reservations in this selection.")
+            return None
+        long = pd.concat([b.assign(Prediction="Likely to cancel", count=b["flagged"]),
+                          b.assign(Prediction="Likely to stay", count=b["bookings"] - b["flagged"])])
+        long["share"] = long["bookings"] / max(len(sel), 1)
+        bars = alt.Chart(long).mark_bar(height={"band": 0.6}).encode(
+            y=alt.Y("group:N", sort=list(b["group"]), title=None),
+            x=alt.X("count:Q", title="Reservations"),
+            color=alt.Color("Prediction:N", scale=OUTCOME, legend=alt.Legend(orient="top", title=None)),
+            order=alt.Order("Prediction:N"),
+            tooltip=[alt.Tooltip("group:N", title=label), alt.Tooltip("bookings:Q", title="Reservations"),
+                     alt.Tooltip("share:Q", title="Share of all reservations", format=".0%"),
+                     "Prediction:N", alt.Tooltip("count:Q", title="Of these")])
+        picked = clickable_chart(bars, "group", f"pick_{card}", height=max(150, 30 * len(b) + 60))
+        st.caption(PICK_HINT)
+    return (lambda v: open_group(label, col, b, v)), picked
+
+
+# ------------------------------------------------------------------ revenue
+@st.fragment
+def revenue_tab():
+    m = insights.monthly(d)
+    m["key"] = m["week"].dt.strftime("%Y-%m-%d")
+    left, right = st.columns(2, gap="medium")
+    rev_pick = None
     with left:
-        by = ss.get("ins_by") or list(insights.BREAKDOWNS)[0]
-        col = insights.BREAKDOWNS[by]
-        b = insights.breakdown(sel, col, top=10 if col == "country" else None)
-        big = b[b["bookings"] >= max(3, 0.05 * len(sel))]
         answer = None
-        if len(big):
-            top = big.loc[big["share_flagged"].idxmax()]
-            answer = (f"By {by.lower().replace(' (top 10)', '')}, the riskiest group is <b>{top['group']}</b>: "
-                      f"<b>{top['share_flagged']:.0%}</b> likely to cancel ({int(top['flagged'])} of {int(top['bookings'])}).")
-        with chart_card("card_ins_where", "Cancellation risk by segment", answer, "risk"):
-            st.selectbox("Compare by", list(insights.BREAKDOWNS), key="ins_by")
-            b = b.assign(revenue=to_display(b["revenue_flagged"]))
-            bars = alt.Chart(b).mark_bar(color=BAR, cornerRadiusEnd=3, height={"band": 0.6}).encode(
-                y=alt.Y("group:N", sort=list(b["group"]), title=None),
-                x=alt.X("share_flagged:Q", title="Likely to cancel", axis=alt.Axis(format="%", tickCount=5),
+        if len(m):
+            best = m.loc[m["revenue"].idxmax()]
+            answer = (f"<b>{best['week']:%B %Y}</b> has the most room revenue booked (<b>{money_short(best['revenue'])}</b>), "
+                      f"of which {money_short(best['revenue_flagged'])} is from reservations likely to cancel.")
+        with chart_card("card_ins_rev", "Booked room revenue by month", answer, "risk"):
+            mm = m.assign(stay_d=to_display(m["expected_revenue"]), flag_d=to_display(m["revenue_flagged"]),
+                          all_d=to_display(m["revenue"]))
+            long = pd.concat([mm.assign(Prediction="Likely to cancel", value=mm["flag_d"]),
+                              mm.assign(Prediction="Likely to stay", value=mm["stay_d"])])
+            chart = alt.Chart(long).mark_bar(cornerRadiusTopLeft=2, cornerRadiusTopRight=2).encode(
+                x=alt.X("yearmonth(week):O", title=None,
+                        axis=alt.Axis(format="%b %Y", formatType="time", labelAngle=0, labelOverlap="greedy")),
+                y=alt.Y("value:Q", title=f"Room revenue ({code})", axis=alt.Axis(format="~s")),
+                color=alt.Color("Prediction:N", scale=OUTCOME, legend=alt.Legend(orient="top", title=None)),
+                order=alt.Order("Prediction:N"),
+                tooltip=[alt.Tooltip("week:T", title="Month", format="%B %Y"),
+                         alt.Tooltip("all_d:Q", title=f"Booked ({code})", format=",.0f"),
+                         alt.Tooltip("stay_d:Q", title=f"Expected, likely stays ({code})", format=",.0f"),
+                         alt.Tooltip("flag_d:Q", title=f"At risk, likely to cancel ({code})", format=",.0f"),
+                         alt.Tooltip("bookings:Q", title="Reservations")])
+            rev_pick = clickable_chart(chart, "key", "ins_rev_month", height=190)
+            st.caption("Room rate × nights, by arrival month. Blue is expected to be earned, red is at risk. "
+                       + PICK_HINT)
+    with right:
+        a = m.dropna(subset=["expected_adr"])
+        answer = None
+        if len(a):
+            hi, lo = a.loc[a["expected_adr"].idxmax()], a.loc[a["expected_adr"].idxmin()]
+            answer = (f"Rooms are dearest in <b>{hi['week']:%B %Y}</b> (<b>{euros(hi['expected_adr'])}</b> a night) and "
+                      f"cheapest in <b>{lo['week']:%B %Y}</b> ({euros(lo['expected_adr'])}).")
+        with chart_card("card_ins_adr", "Expected average daily rate by month", answer):
+            show_chart(base_chart(alt.Chart(a.assign(adr_d=to_display(a["expected_adr"]))).mark_line(
+                point={"size": 70, "filled": True}, color=STAY, strokeWidth=2.5).encode(
+                x=alt.X("yearmonth(week):O", title=None,
+                        axis=alt.Axis(format="%b %Y", formatType="time", labelAngle=0, labelOverlap="greedy")),
+                y=alt.Y("adr_d:Q", title=f"Expected ADR ({code})"),
+                tooltip=[alt.Tooltip("week:T", title="Month", format="%B %Y"),
+                         alt.Tooltip("adr_d:Q", title=f"Expected ADR ({code})", format=",.2f"),
+                         alt.Tooltip("expected_arrivals:Q", title="Reservations likely to stay")]).properties(height=190)))
+            st.caption("Average daily rate (ADR) of the reservations likely to stay: room revenue divided by room nights.")
+
+    with st.expander("More detail: busiest nights and length of stay", icon=":material/expand_more:"):
+        n = analytics.rooms_sold_by_night(expected_view(d))
+        n = n.groupby("night", as_index=False)["rooms"].sum()
+        if len(n):
+            peak = n.loc[n["rooms"].idxmax()]
+            with chart_card("card_ins_nights", "Rooms expected per night",
+                            f"The busiest night is <b>{peak['night']:%A %d %B %Y}</b> with <b>{int(peak['rooms'])} "
+                            "rooms</b> expected. Plan staff and prices for nights like this."):
+                show_chart(base_chart(alt.Chart(n).mark_area(color=STAY, opacity=.3, line={"color": STAY}).encode(
+                    x=alt.X("night:T", title=None, axis=alt.Axis(format="%d %b %Y", labelOverlap="greedy")),
+                    y=alt.Y("rooms:Q", title="Rooms expected"),
+                    tooltip=[alt.Tooltip("night:T", title="Night", format="%a %d %b %Y"),
+                             alt.Tooltip("rooms:Q", title="Rooms expected")]).properties(height=200)))
+                st.caption("Rooms of the reservations likely to stay, night by night.")
+        stay = count_card("card_ins_stay", "Length of stay", "stay_band", "Length of stay", order=insights.STAY_LABELS)
+    if rev_pick:
+        start = pd.Timestamp(rev_pick)
+        rows = d[d["arrival"].dt.to_period("M").dt.to_timestamp() == start]
+        details(f"Arrivals in {start:%B %Y}", "Every saved reservation arriving in this month, riskiest first.",
+                lambda: reservations(rows, "rev_month"))
+    elif (p := pick_once(stay)):
+        p[0](p[1])
+
+
+with tab_rev:
+    revenue_tab()
+
+
+# ------------------------------------------------------------------ cancellations
+@st.fragment
+def cancellations_tab():
+    over_time("ins", "card_ins_weeks", "Arrivals and cancellation risk over time",
+              ["Arrivals", "Share likely to cancel"])
+    left, right = st.columns(2, gap="medium")
+    with left:
+        s2 = sel.assign(when=insights.time_to_arrival(sel))
+        t = insights.in_order(insights.breakdown(s2, "when"), insights.ARRIVAL_LABELS)
+        soon = t[(t["group"] != "Already arrived") & (t["flagged"] > 0)]
+        answer = None
+        if len(soon):
+            f = soon.iloc[0]
+            when = {"Next 7 days": "in the next 7 days", "Later": "later than 90 days from now"}.get(
+                f["group"], f"in {f['group']}")
+            answer = (f"<b>{int(f['flagged'])} of {int(f['bookings'])}</b> reservations arriving {when} are likely to "
+                      f"cancel (<b>{money_short(f['revenue_flagged'])}</b> at risk). Contact these first.")
+        with chart_card("card_ins_timing", "Risk by time to arrival", answer, "risk"):
+            t = t.assign(revenue=to_display(t["revenue_flagged"]))
+            bars = alt.Chart(t).mark_bar(color=CANCEL, cornerRadiusEnd=3, height={"band": .6}).encode(
+                y=alt.Y("group:N", sort=insights.ARRIVAL_LABELS, title="Arriving"),
+                x=alt.X("share_flagged:Q", title="Share likely to cancel", axis=alt.Axis(format="%"),
                         scale=alt.Scale(domain=[0, 1])),
-                tooltip=[alt.Tooltip("group:N", title=by), alt.Tooltip("bookings:Q", title="Reservations"),
+                tooltip=[alt.Tooltip("group:N", title="Arriving"), alt.Tooltip("bookings:Q", title="Reservations"),
                          alt.Tooltip("flagged:Q", title="Likely to cancel"),
                          alt.Tooltip("revenue:Q", title=f"Revenue at risk ({code})", format=",.0f")])
             labels = bars.mark_text(align="left", dx=4, color=INK, fontSize=12.5, fontWeight=600).encode(
                 text=alt.Text("share_flagged:Q", format=".0%"))
-            picked_group = clickable_chart(bars, "group", f"ins_where_{col}", [labels], height=max(150, 36 * len(b)))
-            st.caption("Each bar shows the share of that group likely to cancel. Small groups can swing a lot. "
-                       + PICK_HINT)
-
+            when_pick = clickable_chart(bars, "group", "ins_timing", [labels], height=max(120, 36 * len(t)))
+            st.caption("Counted from today. " + PICK_HINT)
     with right:
         bd = insights.bands(sel)
         vh = bd[bd["band"] == insights.BAND_LABELS[-1]].iloc[0]
@@ -245,63 +418,125 @@ def risk_where():
             bd = bd.assign(revenue_display=to_display(bd["revenue"]))
             bars = alt.Chart(bd).mark_bar(cornerRadiusEnd=3, height={"band": 0.6}).encode(
                 y=alt.Y("band:N", sort=insights.BAND_LABELS, title=None),
-                x=alt.X("bookings:Q", title="Reservations"),
+                x=alt.X("bookings:Q", title="Reservations",           # room on the right for the number labels
+                        scale=alt.Scale(domain=[0, max(1, int(bd["bookings"].max())) * 1.15], nice=False)),
                 color=alt.Color("band:N", scale=alt.Scale(domain=insights.BAND_LABELS, range=BAND_COLOURS), legend=None),
                 tooltip=[alt.Tooltip("band:N", title="Risk"), alt.Tooltip("bookings:Q", title="Reservations"),
                          alt.Tooltip("revenue_display:Q", title=f"Booked revenue ({code})", format=",.0f")])
             labels = alt.Chart(bd).mark_text(align="left", dx=4, color=INK, fontSize=12.5, fontWeight=600).encode(
                 y=alt.Y("band:N", sort=insights.BAND_LABELS), x="bookings:Q", text=alt.Text("bookings:Q", format=","))
-            picked_band = clickable_chart(bars, "band", "ins_bands", [labels], height=170)
+            band_pick = clickable_chart(bars, "band", "ins_bands", [labels], height=170)
             st.caption("Risk bands by cancellation probability. From 50% a reservation counts as likely to cancel. "
                        + PICK_HINT)
-            nav_link("views/actions.py", "Open the action list", ":material/checklist:")
+            nav_link("views/actions.py", "Open guest follow-up", ":material/checklist:")
+    left, right = st.columns(2, gap="medium")
+    with left:
+        lead = rate_card("card_ins_lead", "Risk by booking lead time", "lead_band", "Lead time",
+                         order=insights.LEAD_LABELS)
+    with right:
+        dep = rate_card("card_ins_deposit", "Risk by deposit type", "deposit_type", "Deposit type")
+    if when_pick:
+        details(f"Arriving: {when_pick}", "Every saved reservation in this group, riskiest first.",
+                lambda: reservations(s2[s2["when"] == when_pick], "timing"))
+    elif band_pick:
+        details(f"Risk band: {band_pick}", "Every saved reservation in this band, riskiest first.",
+                lambda: reservations(sel[sel["risk_band"].astype(str) == band_pick], "band"))
+    elif (p := pick_once(lead, dep)):
+        p[0](p[1])
 
-    if picked_group:
-        keys = sel[col].astype(str)
-        rows = sel[~keys.isin(b["group"])] if picked_group == "Other" else sel[keys == picked_group]
-        details(f"{by.replace(' (top 10)', '')}: {picked_group}", "Every saved reservation in this group, riskiest first.",
-                lambda: reservations(rows, "group"))
-    elif picked_band:
-        details(f"Risk band: {picked_band}", "Every saved reservation in this band, riskiest first.",
-                lambda: reservations(sel[sel["risk_band"].astype(str) == picked_band], "band"))
+
+with tab_can:
+    cancellations_tab()
 
 
-risk_where()
+# ------------------------------------------------------------------ channels and guests
+def channel_table():
+    """Every booking source in the selection with its reservations, risk and money, as exact numbers."""
+    b = insights.breakdown(sel, "market_segment")
+    if b.empty:
+        return
+    g = sel.groupby("market_segment", observed=True)["stay_value"].sum()
+    b = b.assign(booked=b["group"].map(g).fillna(0.0)).sort_values("bookings", ascending=False)
+    top = b.loc[b["revenue_flagged"].idxmax()]
+    with chart_card("card_ins_chan_table", "Channel risk",
+                    f"<b>{top['group']}</b> has the most revenue at risk (<b>{money_short(top['revenue_flagged'])}"
+                    f"</b> of {money_short(top['booked'])} booked)." if top["revenue_flagged"] else None, "risk"):
+        st.dataframe(pd.DataFrame({
+            "Channel": b["group"], "Reservations": b["bookings"],
+            "Share of reservations": b["bookings"] / max(len(sel), 1) * 100,
+            "Likely to cancel": b["share_flagged"] * 100,
+            f"Booked revenue ({code})": to_display(b["booked"]).round(0),
+            f"Revenue at risk ({code})": to_display(b["revenue_flagged"]).round(0)}),
+            hide_index=True, width="stretch", column_config={
+                "Share of reservations": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
+                "Likely to cancel": st.column_config.ProgressColumn(format="%.0f%%", min_value=0, max_value=100),
+                f"Booked revenue ({code})": st.column_config.NumberColumn(format="localized"),
+                f"Revenue at risk ({code})": st.column_config.NumberColumn(format="localized")})
+        st.caption("Every booking source in the filters. Booked revenue is room rate × nights. Revenue at risk is "
+                   "the booked revenue of the reservations likely to cancel.")
 
-# ------------------------------------------------------------------ reasons and actions
+
 @st.fragment
-def risk_reasons():
+def mix_tab():
+    row1 = st.columns(2, gap="medium")
+    with row1[0]:
+        mix = count_card("card_ins_mix", "Booking mix by channel", "market_segment", "Booking source")
+    with row1[1]:
+        chan = rate_card("card_ins_chan", "Risk by channel", "market_segment", "Booking source")
+    channel_table()
+    row2 = st.columns(2, gap="medium")
+    with row2[0]:
+        ctry = count_card("card_ins_country", "Bookings by guest country", "country", "Guest country", top=10)
+    with row2[1]:
+        guest = rate_card("card_ins_guest", "Returning vs first-time guests", "guest", "Guest")
+    row3 = st.columns(2, gap="medium")
+    with row3[0]:
+        cust = rate_card("card_ins_cust", "Risk by customer type", "customer_type", "Customer type")
+    with row3[1]:
+        hotel = rate_card("card_ins_hotel", "Risk by hotel", "hotel", "Hotel")
+    if (p := pick_once(mix, chan, ctry, guest, cust, hotel)):
+        p[0](p[1])
+
+
+with tab_mix:
+    mix_tab()
+
+
+# ------------------------------------------------------------------ reasons and actions (only here: needs live reservations)
+@st.fragment
+def reasons_tab():
     r = insights.reasons(sel)
     if r.empty:
         with chart_card("card_ins_reasons", "Main risk reasons and recommended actions"):
             st.caption("No reservation in this selection is flagged as likely to cancel.")
-    else:
-        top_r = r.iloc[0]
-        with chart_card("card_ins_reasons", "Main risk reasons and recommended actions",
-                        f"The most common reason is <b>{convert_euro_text(top_r['reason'])}</b> "
-                        f"({top_r['share_of_flagged']:.0%} of flagged reservations). Suggested: {top_r['action']}"):
-            rv = pd.DataFrame({"Main reason": r["reason"].map(convert_euro_text), "Suggested action": r["action"],
-                               "Reservations": r["bookings"],
-                               "Share of flagged": r["share_of_flagged"] * 100})
-            event = st.dataframe(rv, hide_index=True, width="stretch", on_select="rerun", selection_mode="single-row",
-                                 key=row_key("ins_reason_table"), column_config={
-                                     "Share of flagged": st.column_config.ProgressColumn(
-                                         format="%.0f%%", min_value=0, max_value=100, width="small"),
-                                     "Main reason": st.column_config.TextColumn(width="medium"),
-                                     "Suggested action": st.column_config.TextColumn(width="large"),
-                                     "Reservations": st.column_config.NumberColumn(width="small")})
-            st.caption("The main reason is the detail that raised each reservation's risk most. It is a pattern from past "
-                       "bookings, not a proven cause, so the actions are suggestions. Click a row to open its "
-                       "reservations.")
-        chosen = picked_row(event, "ins_reason_table")
-        if chosen is not None:
-            reason = r.iloc[chosen]["reason"]
-            f = sel[(sel["flagged"] == 1) & (sel["reason"] != "")]
-            details(f"Main reason: {convert_euro_text(reason)}",f"Suggested action: {r.iloc[chosen]['action']}",
-                    lambda: reservations(f[insights.reason_key(f) == reason], "reason"))
+        return
+    top_r = r.iloc[0]
+    with chart_card("card_ins_reasons", "Main risk reasons and recommended actions",
+                    f"The most common reason is <b>{convert_euro_text(top_r['reason'])}</b> "
+                    f"({top_r['share_of_flagged']:.0%} of flagged reservations). Suggested: {top_r['action']}"):
+        rv = pd.DataFrame({"Main reason": r["reason"].map(convert_euro_text), "Suggested action": r["action"],
+                           "Reservations": r["bookings"], "Share of flagged": r["share_of_flagged"] * 100})
+        event = st.dataframe(rv, hide_index=True, width="stretch", on_select="rerun", selection_mode="single-row",
+                             key=row_key("ins_reason_table"), column_config={
+                                 "Share of flagged": st.column_config.ProgressColumn(
+                                     format="%.0f%%", min_value=0, max_value=100, width="small"),
+                                 "Main reason": st.column_config.TextColumn(width="medium"),
+                                 "Suggested action": st.column_config.TextColumn(width="large"),
+                                 "Reservations": st.column_config.NumberColumn(width="small")})
+        st.caption("The main reason is the detail that raised each reservation's risk most. It is a pattern from past "
+                   "bookings, not a proven cause, so the actions are suggestions. Click a row to open its "
+                   "reservations.")
+        nav_link("views/actions.py", "Open guest follow-up to contact these guests", ":material/checklist:")
+    chosen = picked_row(event, "ins_reason_table")
+    if chosen is not None:
+        reason = r.iloc[chosen]["reason"]
+        f = sel[(sel["flagged"] == 1) & (sel["reason"] != "")]
+        details(f"Main reason: {convert_euro_text(reason)}", f"Suggested action: {r.iloc[chosen]['action']}",
+                lambda: reservations(f[insights.reason_key(f) == reason], "reason"))
 
 
-risk_reasons()
+with tab_act:
+    reasons_tab()
 
 # ------------------------------------------------------------------ every number on the page, one table at a time
 def in_year(rows, year):
@@ -310,28 +545,34 @@ def in_year(rows, year):
 
 def periods(monthly):
     def build(year):
-        x = insights.weekly(in_year(d, year))
-        if monthly:
-            x = x.assign(week=x["week"].dt.to_period("M").dt.to_timestamp()).groupby("week", as_index=False).sum(
-                numeric_only=True)
-            x["share_flagged"] = x["flagged"] / x["bookings"]
+        x = (insights.monthly if monthly else insights.weekly)(in_year(d, year))
         if x.empty:
             return pd.DataFrame()
+        rows = in_year(d, year)
+        stay = rows[rows["flagged"] == 0]
+        adr_total = stay["stay_value"].sum() / stay["nights"].sum() if stay["nights"].sum() > 0 else float("nan")
         t = pd.DataFrame({
             "Month" if monthly else "Week of": x["week"].dt.strftime("%B %Y" if monthly else "%d %b %Y"),
             "Arrivals": x["bookings"], "Likely to cancel": x["flagged"], "Likely to cancel %": x["share_flagged"] * 100,
-            "Expected arrivals": x["expected_arrivals"], f"Revenue flagged ({code})": to_display(x["revenue_flagged"])})
+            "Expected arrivals": x["expected_arrivals"], f"Booked revenue ({code})": to_display(x["revenue"]),
+            f"Revenue flagged ({code})": to_display(x["revenue_flagged"]),
+            f"Expected ADR ({code})": to_display(x["expected_adr"])})
         total = pd.DataFrame([{t.columns[0]: "Total", "Arrivals": x["bookings"].sum(),
                                "Likely to cancel": x["flagged"].sum(),
                                "Likely to cancel %": x["flagged"].sum() / x["bookings"].sum() * 100,
                                "Expected arrivals": x["expected_arrivals"].sum(),
-                               f"Revenue flagged ({code})": to_display(x["revenue_flagged"].sum())}])
+                               f"Booked revenue ({code})": to_display(x["revenue"].sum()),
+                               f"Revenue flagged ({code})": to_display(x["revenue_flagged"].sum()),
+                               f"Expected ADR ({code})": to_display(adr_total)}])
         return pd.concat([t, total], ignore_index=True)
     return build
 
 
-def by_group(year):
-    by = ss.get("ins_by") or list(insights.BREAKDOWNS)[0]
+def by_group(by):
+    return lambda year: group_table(by, year)
+
+
+def group_table(by, year):
     col = insights.BREAKDOWNS[by]
     x = insights.breakdown(in_year(sel, year), col, top=10 if col == "country" else None)
     return pd.DataFrame() if x.empty else pd.DataFrame({
@@ -355,12 +596,15 @@ def by_reason(year):
 
 @st.fragment
 def risk_numbers():
-    numbers_panel("num_ins", {"By week": periods(False), "By month": periods(True), "By group": by_group,
+    numbers_panel("num_ins", {"By week": periods(False), "By month": periods(True),
+                              "By lead time": by_group("Lead time"), "By deposit": by_group("Deposit type"),
+                              "By channel": by_group("Booking source"), "By country": by_group("Guest country (top 10)"),
+                              "By guest type": by_group("Returning or first-time guest"),
+                              "By customer type": by_group("Customer type"), "By length of stay": by_group("Length of stay"),
                               "By risk band": by_band, "By reason": by_reason},
                   sorted(int(y) for y in d["arrival"].dt.year.dropna().unique()), "HotelSight_risk",
                   label="See all the numbers on this page",
-                  note="Pick a table and an arrival year. By group follows the 'Compare by' choice above. Weeks run "
-                       "Monday to Sunday and are shown by their Monday.")
+                  note="Pick a table and an arrival year. Weeks run Monday to Sunday and are shown by their Monday.")
 
 
 risk_numbers()

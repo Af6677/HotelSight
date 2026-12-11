@@ -23,6 +23,15 @@ FOLLOW_UP_STATUSES = ["To contact", "No answer, try again", "Confirmed, will arr
                       "Guest will cancel"]
 OPEN_STATUSES = FOLLOW_UP_STATUSES[:2]                 # still needs someone to act
 FOLLOW_UP_EXTRA = ["retry_on", "handled_by", "details_json"]
+# Past bookings with known outcomes, scored only to check the model against what really happened. They stay in the
+# prediction history but are not current bookings, so the risk, action and summary views leave them out.
+MODEL_CHECK = "model_check"
+MODEL_CHECK_NAME = "Model check – 200 past bookings with real outcomes"
+
+
+def is_model_check(h: pd.DataFrame) -> pd.Series:
+    """True for rows saved as a model check (older saves of the sample are recognised by their name)."""
+    return (h["source"] == MODEL_CHECK) | h["batch_name"].fillna("").str.startswith(("Sample – ", "Model check – "))
 
 
 def db_path() -> Path:

@@ -38,6 +38,13 @@ def test_formatting_has_no_decimals_from_1000_and_yen_never_has_any():
     assert currency.column_format("MYR") == "RM %.2f" and currency.column_format("JPY") == "JP¥%.0f"
 
 
+def test_amounts_inside_text_keep_their_decimals_and_the_punctuation_after_them():
+    table = {"base": "EUR", "rates": {"EUR": 1.0, "MYR": 2.0}}
+    text = "Average daily rate (EUR): €95.00, booked €1,970,182, €9.8M lost €18.2K."
+    assert currency.convert_text(text, "MYR", table) == \
+        "Average daily rate: RM 190.00, booked RM 3,940,364, RM 19.6M lost RM 36.4K."
+
+
 def test_a_broken_saved_rate_file_falls_back_to_the_shipped_rates(tmp_path):
     (tmp_path / "rates.json").write_text("not json", encoding="utf-8")
     assert currency.load_rates()["date"] == json.loads(currency.SHIPPED.read_text(encoding="utf-8"))["date"]
@@ -71,15 +78,19 @@ def test_overview_amounts_follow_the_chosen_currency(tmp_path, monkeypatch):
     history.save([row], "single", "Single prediction", 0.5, "abc")
     rate = currency.load_rates()["rates"]["MYR"]
 
-    eur = AppTest.from_file(str(APP / "views/home.py"), default_timeout=180).run()
-    assert next(m for m in eur.metric if m.label == "Revenue flagged").value == "€200.00"
+    eur = AppTest.from_file(str(APP / "views/home.py"), default_timeout=180)
+    eur.session_state["ov_mode"] = "Current prediction"
+    eur.run()
+    assert next(m for m in eur.metric if m.label == "Revenue at risk").value == "€200.00"
 
     myr = AppTest.from_file(str(APP / "views/home.py"), default_timeout=180)
     myr.session_state["currency"] = "MYR"
+    myr.session_state["ov_mode"] = "Current prediction"
     myr.run()
     assert not myr.exception, [e.value for e in myr.exception]
-    assert next(m for m in myr.metric if m.label == "Revenue flagged").value == f"RM {200 * rate:,.2f}"
-    assert myr.dataframe[0].value["Stay value"].iloc[0] == pytest.approx(200 * rate)   # converted copy for display
+    assert next(m for m in myr.metric if m.label == "Revenue at risk").value == f"RM {200 * rate:,.2f}"
+    contacts = next(t for t in myr.dataframe if "Stay value" in t.value).value
+    assert contacts["Stay value"].iloc[0] == pytest.approx(200 * rate)                  # converted copy for display
 
 
 def test_reservation_result_follows_the_chosen_currency(tmp_path, monkeypatch):
@@ -103,7 +114,7 @@ def test_batch_revenue_follows_the_chosen_currency_and_downloads_stay_in_euros(t
         at = AppTest.from_file(str(APP / "views/batch.py"), default_timeout=300)
         at.session_state["currency"] = code
         at.run()
-        at.button(key="use_sample").click().run()
+        at.button(key="use_demo").click().run()
         at.button(key="run_batch").click().run()
         assert not at.exception, [e.value for e in at.exception]
         runs[code + "_df"] = at.session_state["batch_result"]["results"]

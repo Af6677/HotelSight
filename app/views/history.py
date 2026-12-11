@@ -1,5 +1,5 @@
 """Prediction history – every saved prediction (find, inspect, export, delete) and how accurate the saved predictions
-turned out to be when the real outcome is known. Risk analysis lives on the Risk outlook page."""
+turned out to be when the real outcome is known. Risk analysis lives on the Expected performance page."""
 import sys as _sys, pathlib as _pl  # make app/common.py importable however the page is launched
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 
@@ -18,13 +18,14 @@ from hotelsight.contract import MODEL_FIELDS, display_value
 countries = get_countries()
 ss = st.session_state
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-SOURCE = {"single": "Single reservation", "batch": "File upload"}
+SOURCE = {"single": "Single reservation", "batch": "File upload", history.MODEL_CHECK: "Model check"}
 off = {"delta_color": "off", "delta_arrow": "off", "border": True}
 
 
 def delete_batch():
     n = history.delete_batch(ss.hist_delete_batch)
     ss.hist_notice = f"Deleted {n:,} saved prediction(s)."
+    ss.hist_confirm_batch = False                  # the next upload needs its own tick
 
 
 def delete_selected(ids):
@@ -39,13 +40,13 @@ def clear_all():
     ss.hist_confirm = False
 
 
-page_header("Records", "Prediction history",
+page_header("Current prediction", "Prediction history",
             "Every saved prediction, newest first, and its accuracy once the real outcome is known.")
-data_stamp()
+data_stamp(include_model_check=True)
 if ss.get("hist_notice"):
     st.success(ss.pop("hist_notice"), icon=":material/check_circle:")
 
-h, data = saved_predictions()
+h, data = saved_predictions(include_model_check=True)
 if h is None:
     st.info("No saved predictions yet. Predictions are saved automatically from **Check a reservation** and "
             "**Upload reservations** (untick *Save to history* to skip it).", icon=":material/history:")
@@ -141,10 +142,14 @@ with tab_records:
     with st.container(key="card_hist_delete"):
         st.html('<div class="hs-card-title">Delete saved predictions</div>')
         c1, c2 = st.columns([2, 1], vertical_alignment="bottom")
-        c1.selectbox("Delete one check or upload", list(batches.index), format_func=batch_label.get,
-                     key="hist_delete_batch")
+        pick = c1.selectbox("Delete one check or upload", list(batches.index), format_func=batch_label.get,
+                            key="hist_delete_batch", on_change=lambda: ss.update(hist_confirm_batch=False))
+        n_pick = int(batches.loc[pick, "n"]) if pick in batches.index else 0
+        c1, c2 = st.columns([2, 1], vertical_alignment="bottom")
+        c1.checkbox(f"I understand this permanently deletes the {n_pick:,} saved prediction{'s' * (n_pick != 1)} of "
+                    "this check or upload", key="hist_confirm_batch")
         c2.button("Delete this upload", on_click=delete_batch, key="hist_delete_btn", width="stretch",
-                  icon=":material/delete:")
+                  disabled=not ss.get("hist_confirm_batch"), icon=":material/delete:")
         c1, c2 = st.columns([2, 1], vertical_alignment="bottom")
         c1.checkbox(f"I understand this permanently deletes all {len(h):,} saved predictions", key="hist_confirm")
         c2.button("Delete all history", on_click=clear_all, key="hist_clear_btn", width="stretch", type="primary",
@@ -186,6 +191,7 @@ with tab_accuracy:
                               "good" if gap < .15 else "risk"):
             long = pd.concat([km.assign(Series="Predicted to cancel", share=km["predicted"]),
                               km.assign(Series="Actually cancelled", share=km["actual"])])
+            long["count"] = (long["share"] * long["n"]).round().astype(int)
             show_chart(base_chart(alt.Chart(long).mark_line(point=True, strokeWidth=2).encode(
                 x=alt.X("yearmonth(month):O", title="Arrival month",
                         axis=alt.Axis(format="%b %Y", formatType="time", labelOverlap="greedy", labelAngle=0)),
@@ -196,12 +202,13 @@ with tab_accuracy:
                 strokeDash=alt.StrokeDash("Series:N", scale=alt.Scale(
                     domain=["Predicted to cancel", "Actually cancelled"], range=[[1, 0], [5, 3]]), legend=None),
                 tooltip=[alt.Tooltip("month:T", title="Arrival month", format="%B %Y"), "Series:N",
-                         alt.Tooltip("share:Q", title="Share", format=".1%"),
-                         alt.Tooltip("n:Q", title="Reservations")]).properties(height=240)))
+                         alt.Tooltip("n:Q", title="Reservations"), alt.Tooltip("count:Q", title="Of these"),
+                         alt.Tooltip("share:Q", title="Share", format=".1%")]).properties(height=200)))
             st.caption("Solid line: predicted. Dashed line: what really happened.")
         kb = known.groupby("risk_band", observed=False).agg(n=("actual", "size"), rate=("actual", "mean"))
         kb = kb.reindex(insights.BAND_LABELS).reset_index().rename(columns={"risk_band": "band", "index": "band"})
         kb = kb.dropna(subset=["rate"])
+        kb["cancelled"] = (kb["rate"] * kb["n"]).round().astype(int)
         band_answer = None
         if len(kb) >= 2:
             band_answer = (f"Of the <b>{kb.iloc[-1]['band'].split(' (')[0].lower()}</b> reservations, "
@@ -213,7 +220,8 @@ with tab_accuracy:
                 y=alt.Y("band:N", sort=insights.BAND_LABELS, title=None),
                 x=alt.X("rate:Q", title="Actually cancelled", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1])),
                 tooltip=[alt.Tooltip("band:N", title="Risk band"), alt.Tooltip("n:Q", title="Reservations"),
-                         alt.Tooltip("rate:Q", title="Actually cancelled", format=".1%")])
+                         alt.Tooltip("cancelled:Q", title="Actually cancelled"),
+                         alt.Tooltip("rate:Q", title="Share actually cancelled", format=".1%")])
             text = bars.mark_text(align="left", dx=4, color=INK, fontSize=12.5, fontWeight=600).encode(
                 text=alt.Text("rate:Q", format=".0%"))
             show_chart(base_chart((bars + text).properties(height=180)))
