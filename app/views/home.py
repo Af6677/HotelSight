@@ -10,7 +10,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import (card_title, data_stamp, DATA_CURRENT, DATA_HISTORY, OUTCOME, base_chart, booking_history, chart_card, convert_euro_text,
+from common import (excel_download, week_axis, card_title, data_stamp, DATA_CURRENT, DATA_HISTORY, OUTCOME, base_chart, booking_history, chart_card, convert_euro_text,
                     currency_code, dash, euros, fx_rates, icon, kpis, money, money_short, money_view, nav_link, page_header, pct,
                     saved_predictions, section, show_chart, to_display)
 from hotelsight import analytics, history, summary
@@ -40,7 +40,7 @@ m = analytics.monthly(d)
 last = m.iloc[-1]
 year_ago = m[m["month"] == last["month"] - pd.DateOffset(years=1)]
 ya = year_ago.iloc[0] if len(year_ago) else None
-h, data = saved_predictions()
+h, data = saved_predictions(apply_follow_ups=True)
 
 
 def vs(now, before, pts=False):
@@ -66,9 +66,10 @@ def booking_summary_view(bs: dict):
                                 "the sidebar. Every sheet prints on A4.")
     k = kpis("ov_sum_glance", ["payments", "event_busy", "money_off", "call"], {1: "coral", 2: "coral"})
     k[0].metric("Booked room revenue", euros(bs["revenue"]),
-                f"{bs['reservations']:,} reservations · {bs['nights']:,.0f} room nights", **off,
-                help=f"Room rate × nights of every reservation on the books. Expected after likely cancellations: "
-                     f"{euros(bs['expected_revenue'])}.")
+                f"{bs['reservations']:,} reservations · {euros(bs['expected_revenue'])} expected", **off,
+                help=f"Room rate × nights of every reservation on the books ({bs['nights']:,.0f} room nights). "
+                     "Expected is what remains after the likely cancellations, so it rises when a flagged guest "
+                     "confirms and falls when a guest cancels.")
     if bs["history_rate"] is not None:
         k[1].metric("Likely to cancel", pct(bs["share_flagged"]),
                     f"{(bs['share_flagged'] - bs['history_rate']) * 100:+.1f} pts vs usual for these months",
@@ -85,13 +86,15 @@ def booking_summary_view(bs: dict):
                 help=f"Flagged guests with no result recorded yet, the same list as Guest follow-up. Overdue: the "
                      f"contact date (7 days before arrival) has passed. {bs['followed_up']:,} of "
                      f"{bs['flagged_total']:,} flagged guests followed up so far.")
+    if note := summary.applied_note(bs["applied"]):
+        st.caption(note)
 
     # ------------------------------------------------------------------ 2. trends: revenue and risk by week
     section("Trends", "Booked room revenue and the share likely to cancel, by arrival week")
     w = bs["weekly"]
     left, right = st.columns(2, gap="medium")
     x = alt.X("yearmonthdate(week):O", title=None,
-              axis=alt.Axis(format="%d %b", formatType="time", labelAngle=0, labelOverlap="greedy"))
+              axis=week_axis(len(w)))
     with left:
         answer = None
         if len(w):
@@ -172,8 +175,27 @@ def history_view():
     """Booking history dataset: the real results of past bookings only. Nothing here comes from saved predictions,
     which have their own view (Current prediction)."""
     # ------------------------------------------------------------------ 1. at a glance: four numbers
-    section("At a glance", f"{last['month']:%B %Y}, the latest month in the dataset, compared with "
-                           f"{last['month'] - pd.DateOffset(years=1):%B %Y}")
+    head_l, head_r = st.columns([3, 1.3], vertical_alignment="bottom")
+    with head_l:
+        section("At a glance", f"{last['month']:%B %Y}, the latest month in the dataset, compared with "
+                               f"{last['month'] - pd.DateOffset(years=1):%B %Y}")
+    with head_r, st.container(horizontal=True, horizontal_alignment="right", key="ov_hist_dl"):
+        code = currency_code()
+        g = analytics.by_group(d, "segment").sort_values("revenue_lost", ascending=False)
+        excel_download("Overview - Historical analysis", {
+            "Monthly results": pd.DataFrame({
+                "Month": m["month"].dt.strftime("%B %Y"), "Bookings": m["bookings"], "Cancelled": m["cancelled"],
+                "Cancellation rate %": m["cancel_rate"] * 100, f"Room revenue ({code})": to_display(m["room_revenue"]),
+                "Room nights sold": m["rooms_sold"], f"ADR ({code})": to_display(m["adr"]),
+                f"Revenue lost ({code})": to_display(m["revenue_lost"]),
+                "Room revenue vs last year %": m["revenue_growth"] * 100}),
+            "Revenue lost by booking source": pd.DataFrame({
+                "Booking source": g["group"], "Bookings": g["bookings"], "Cancellation rate %": g["cancel_rate"] * 100,
+                f"Revenue lost ({code})": to_display(g["revenue_lost"])}),
+            "Key findings": pd.DataFrame([{"Finding": f["title"], "Detail": f["finding"], "Suggested action": f["action"]}
+                                          for f in analytics.findings(d)])},
+            "ov_hist", subtitle=f"Arrivals {d['month'].min():%b %Y} – {d['month'].max():%b %Y}, real outcomes",
+            label="Excel report", width="content")
     k = kpis("ov_glance", ["payments", "event_busy", "money_off", "hotel"])
     k[0].metric("Room revenue", euros(last["room_revenue"]),
                 vs(last["room_revenue"], ya is not None and ya["room_revenue"]), border=True,

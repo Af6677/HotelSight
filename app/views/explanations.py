@@ -3,9 +3,10 @@ import sys as _sys, pathlib as _pl  # make app/common.py importable however the 
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 
 import altair as alt
+import pandas as pd
 import streamlit as st
 
-from common import (card_title, INK, STAY, base_chart, diverging_bars, diverging_legend, friendly, get_countries, kpis, load, nav_link,
+from common import (excel_download, card_title, INK, STAY, base_chart, diverging_bars, diverging_legend, friendly, get_countries, kpis, load, nav_link,
                     page_header, show_chart, takeaway)
 from hotelsight.contract import CATEGORY_LABELS
 
@@ -15,7 +16,33 @@ page_header("The model", "What drives predictions",
             "cancellation. These are associations, not causes.")
 
 imp = load("global_shap")
-pop = st.segmented_control("Test population", ["Repeated records", "One copy per record"], default="Repeated records")
+
+
+def shap_tables() -> dict:
+    """The importance of every input and the effect of each of its values, for the Excel report."""
+    names = get_countries()
+    overall = pd.DataFrame({"Input": imp["input"].map(friendly),
+                            "Average influence, repeated records": imp["mean_abs_shap_repeated"],
+                            "Average influence, one copy per record": imp["mean_abs_shap_one_copy"]})
+    overall = overall.sort_values("Average influence, repeated records", ascending=False)
+    overall.insert(0, "Rank", range(1, len(overall) + 1))
+    by = load("global_shap_by_value").sort_values(["input", "order"])
+    value = [f"{names.get(v, v)} ({v})" if i == "country" else CATEGORY_LABELS.get(i, {}).get(v, v)
+             for i, v in zip(by["input"], by["value"])]
+    effect = pd.DataFrame({"Input": by["input"].map(friendly), "Value": value,
+                           "Average contribution (log-odds)": by["mean_shap"], "Test rows": by["rows"]})
+    return {"Overall importance": overall, "Effect of each value": effect}
+
+
+top_l, top_r = st.columns([3, 1], vertical_alignment="bottom")
+with top_l:
+    pop = st.segmented_control("Test population", ["Repeated records", "One copy per record"],
+                               default="Repeated records")
+with top_r, st.container(horizontal=True, horizontal_alignment="right", key="shap_dl"):
+    excel_download("What drives predictions", shap_tables(), "shap", label="Excel report", amounts=False, width="content",
+                   note="SHAP values of the deployed model on the held-out test rows, in log-odds of cancellation. "
+                        "A positive contribution raises the risk, a negative one lowers it. These are associations, "
+                        "not causes.")
 col = "mean_abs_shap_repeated" if pop != "One copy per record" else "mean_abs_shap_one_copy"
 df = imp[["input", col]].rename(columns={col: "Mean |SHAP|"}).sort_values("Mean |SHAP|", ascending=False)
 df["Input"] = df["input"].map(friendly)

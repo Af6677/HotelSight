@@ -85,7 +85,9 @@ def booking_summary(data: pd.DataFrame, h: pd.DataFrame, history: pd.DataFrame |
                     follow_ups: pd.DataFrame | None = None, today=None) -> dict | None:
     """Everything the Overview's booking summary and the summary report show, in one dictionary."""
     today = pd.Timestamp(today if today is not None else pd.Timestamp.today()).normalize()
-    rows, label, upcoming = on_the_books(data, today)
+    every, label, upcoming = on_the_books(data, today)
+    # a guest who said they will cancel is off the books, but still counts as followed up below
+    rows = every[~every["released"]] if "released" in every else every
     if rows.empty:
         return None
     s = insights.summary(rows)
@@ -154,7 +156,7 @@ def booking_summary(data: pd.DataFrame, h: pd.DataFrame, history: pd.DataFrame |
     out["reasons"] = insights.reasons(rows, top=3)
 
     # who to contact, and how far the team has got: the same queue as Guest follow-up
-    todo = insights.with_follow_ups(insights.schedule(insights.contact_list(rows), today), follow_ups)
+    todo = insights.with_follow_ups(insights.schedule(insights.contact_list(every), today), follow_ups)
     todo = insights.queue(todo, today) if len(todo) else todo.assign(queue=pd.Series(dtype=str), due=pd.NaT)
     todo["done"] = todo["queue"] == "Done"
     open_ = todo[~todo["done"]]
@@ -165,7 +167,26 @@ def booking_summary(data: pd.DataFrame, h: pd.DataFrame, history: pd.DataFrame |
     out["contact_today"] = out["overdue"] + out["due_today"]          # due now: overdue or due today
     out["followed_up"] = int(todo["done"].sum())
     out["flagged_total"] = int(len(todo))
+    out["applied"] = applied_results(every)
     return out
+
+
+def applied_results(rows: pd.DataFrame) -> dict:
+    """How many recorded follow-up results the booking numbers already include, by result."""
+    s = rows["follow_up"] if "follow_up" in rows else pd.Series("", index=rows.index)
+    return {"confirmed": int((s == "Confirmed, will arrive").sum()), "changed": int((s == "Changed the booking").sum()),
+            "cancelled": int((s == "Guest will cancel").sum())}
+
+
+def applied_note(a: dict) -> str:
+    """One plain sentence on the follow-up results included in the numbers, or '' when there are none."""
+    parts = [f"{n} {what}" for n, what in [(a["confirmed"], "confirmed"), (a["changed"], "changed to new dates"),
+                                          (a["cancelled"], "cancelled and taken off the books")] if n]
+    if not parts:
+        return ""
+    return ("Includes the results recorded in Guest follow-up: " + ", ".join(parts[:-1])
+            + (" and " if len(parts) > 1 else "") + parts[-1] + ". Confirmed and changed bookings are no longer "
+            "counted as likely to cancel.")
 
 
 # ------------------------------------------------------------------ downloads

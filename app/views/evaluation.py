@@ -7,7 +7,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import (CANCEL, INK, base_chart, booking_history, chart_card, euros, kpis, load, money_short, nav_link,
+from common import (currency_code, excel_download, to_display, month_axis, night_axis, CANCEL, INK, base_chart, booking_history, chart_card, euros, kpis, load, money_short, nav_link,
                     page_header, pct, show_chart, takeaway)
 from hotelsight import analytics
 from evidence import render_selection, render_sensitivity, render_test
@@ -49,7 +49,7 @@ def render_value():
                         f"Yes. Month by month, the predicted and real cancellation rates stay close (on average "
                         f"<b>{gap * 100:.0f} points</b> apart).", "good"):
             show_chart(base_chart(alt.Chart(long).mark_line(point=True, strokeWidth=2.5).encode(
-                x=alt.X("yearmonth(month):O", title=None, axis=alt.Axis(format="%b %Y", formatType="time", labelOverlap="greedy", labelAngle=0)),
+                x=alt.X("yearmonth(month):O", title=None, axis=month_axis(len(bm))),
                 y=alt.Y("share:Q", title="Share of bookings", axis=alt.Axis(format="%")),
                 color=alt.Color("Series:N", scale=alt.Scale(domain=["Predicted to cancel", "Actually cancelled"],
                                                             range=[CANCEL, INK]),
@@ -63,7 +63,48 @@ def render_value():
                    "would have done, not a guarantee for future bookings.")
 
 
+def model_tables() -> dict:
+    """Every result on this page as plain tables, for the Excel report."""
+    code, t = currency_code(), load("test_metrics")
+    pops = [("Every record", "repeated"), ("One copy per record", "one_copy")]
+    metrics = pd.DataFrame([{"Test population": name, "Test bookings": t[k]["rows"], "F1-score": t[k]["f1"],
+                             "Precision": t[k]["precision"], "Recall": t[k]["recall"], "Accuracy": t[k]["accuracy"],
+                             "ROC AUC": t[k]["roc_auc"], "Threshold": t[k]["threshold"]} for name, k in pops])
+    confusion = pd.DataFrame([{"Test population": name, "Actual": actual, "Predicted to stay": row[0],
+                               "Predicted to cancel": row[1]}
+                              for name, k in pops for actual, row in zip(["Stayed", "Cancelled"],
+                                                                         t[k]["confusion_matrix"])])
+    tables = {"Test results": metrics, "Confusion matrix": confusion,
+              "Model selection": load("validation_comparison").drop(columns=["Settings"], errors="ignore"),
+              "Model selection, one copy": load("validation_comparison_one_copy").drop(columns=["Settings"],
+                                                                                       errors="ignore"),
+              "All 12 configurations": load("trials"), "Sensitivity checks": load("sensitivity"),
+              "Bootstrap differences": load("bootstrap")}
+    for name, one in [("Value in money", True), ("Value in money, every record", False)]:
+        v = analytics.model_value(booking_history(), one_copy=one)
+        if v is None:
+            continue
+        tables[name] = pd.DataFrame([
+            {"Measure": "Test bookings", "Value": v["bookings"]},
+            {"Measure": f"Revenue actually lost ({code})", "Value": float(to_display(v["revenue_lost"]))},
+            {"Measure": f"Warned in advance ({code})", "Value": float(to_display(v["revenue_caught"]))},
+            {"Measure": "Share of lost revenue caught %", "Value": v["share_caught"] * 100},
+            {"Measure": f"False alarms ({code})", "Value": float(to_display(v["false_alarm_revenue"]))},
+            {"Measure": "False alarms (bookings)", "Value": v["false_alarms"]}])
+        if one:
+            bm = v["by_month"]
+            tables["Predicted vs actual by month"] = pd.DataFrame({
+                "Month": bm["month"].dt.strftime("%B %Y"), "Test bookings": bm["bookings"],
+                "Predicted to cancel %": bm["predicted"] * 100, "Actually cancelled %": bm["actual"] * 100})
+    return tables
+
+
 off = {"delta_color": "off", "delta_arrow": "off", "border": True}
+with st.container(horizontal=True, horizontal_alignment="right", key="eval_dl"):
+    excel_download("Model evaluation", model_tables(), "eval", label="Excel report", width="content",
+                   note="Results of the frozen experiment on the sealed test set (seed 42, threshold 0.50). "
+                        "Every record counts identical rows each time; one copy per record counts them once, the "
+                        "more cautious result.")
 tab_test, tab_value, tab_sel, tab_sens = st.tabs(["Test results", "Value in money", "Model selection",
                                                   "Sensitivity checks"])
 with tab_test:

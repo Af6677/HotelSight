@@ -82,6 +82,12 @@ def prepare(h: pd.DataFrame, countries: dict | None = None) -> pd.DataFrame:
     out["week"] = out["arrival"] - pd.to_timedelta(out["arrival"].dt.weekday, unit="D")   # Monday of arrival week
     out["probability"] = h["probability"].astype(float)
     out["flagged"] = h["predicted_cancel"].astype(int)
+    # after history.apply_follow_ups: the model's own flag, the recorded result and the original follow-up key
+    out["model_flagged"] = (h["model_predicted_cancel"] if "model_predicted_cancel" in h else h["predicted_cancel"]).astype(int)
+    out["follow_up"] = h["follow_up"] if "follow_up" in h else ""
+    out["released"] = h["released"].astype(bool) if "released" in h else False
+    if "follow_up_ref" in h:
+        out["follow_up_ref"], out["follow_up_arrival"] = h["follow_up_ref"], h["follow_up_arrival"]
     out["actual"] = pd.to_numeric(h["actual_cancelled"], errors="coerce")
     out["nights"] = pd.to_numeric(h["nights"], errors="coerce")
     out["stay_value"] = pd.to_numeric(h["stay_value"], errors="coerce")
@@ -249,8 +255,9 @@ def with_follow_ups(todo: pd.DataFrame, follow_ups: pd.DataFrame | None) -> pd.D
 
 
 def contact_list(df: pd.DataFrame) -> pd.DataFrame:
-    """Flagged reservations, soonest arrival first and then highest risk, each listed once, with a suggested action."""
-    f = unique_reservations(df[df["flagged"] == 1])
+    """Flagged reservations, soonest arrival first and then highest risk, each listed once, with a suggested action.
+    Uses the model's own flag, so a guest stays on the list (as done) after the team records a result."""
+    f = unique_reservations(df[df["model_flagged" if "model_flagged" in df else "flagged"] == 1])
     f = f.sort_values(["arrival", "probability"], ascending=[True, False], na_position="last")
     return f.assign(action=f["reason"].map(suggested_action))
 
@@ -265,6 +272,8 @@ CONTACT_DAYS_BEFORE = 7                    # reconfirm about a week before arriv
 
 def follow_up_key(df: pd.DataFrame) -> pd.Series:
     """How a flagged booking is identified in the follow-up log: its reference (or saved row id) and arrival date."""
+    if "follow_up_ref" in df:            # the key from before a changed booking moved to its new dates
+        return df["follow_up_ref"].astype(str) + "|" + df["follow_up_arrival"].astype(str)
     ref = df["reference"].where(df["reference"].notna() & (df["reference"].astype(str).str.strip() != ""))
     ref = ref.fillna("#" + df["id"].astype(str)) if "id" in df else ref.fillna("")
     return ref.astype(str) + "|" + df["arrival"].dt.strftime("%Y-%m-%d").fillna("")

@@ -10,7 +10,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import (data_stamp, BAR, CANCEL, INK, base_chart, chart_card, convert_euro_text, dash, friendly, get_countries, kpis, money_view,
+from common import (month_axis, night_axis, data_stamp, BAR, CANCEL, INK, base_chart, chart_card, convert_euro_text, dash, friendly, get_countries, kpis, money_view,
                     page_header, pct, saved_predictions, section, show_chart, takeaway, verdict_colours)
 from hotelsight import batch, history, insights
 from hotelsight.contract import MODEL_FIELDS, display_value
@@ -194,7 +194,7 @@ with tab_accuracy:
             long["count"] = (long["share"] * long["n"]).round().astype(int)
             show_chart(base_chart(alt.Chart(long).mark_line(point=True, strokeWidth=2).encode(
                 x=alt.X("yearmonth(month):O", title="Arrival month",
-                        axis=alt.Axis(format="%b %Y", formatType="time", labelOverlap="greedy", labelAngle=0)),
+                        axis=month_axis(len(km))),
                 y=alt.Y("share:Q", title="Share of reservations", axis=alt.Axis(format="%")),
                 color=alt.Color("Series:N", scale=alt.Scale(domain=["Predicted to cancel", "Actually cancelled"],
                                                             range=[CANCEL, INK]),

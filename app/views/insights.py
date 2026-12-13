@@ -9,11 +9,11 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from common import (BAR, ALL_UPLOADS, base_chart, show_chart, ALL_WEEKS, ALL_YEARS, CANCEL, INK, OUTCOME, PICK_HINT, STAY, chart_card,
+from common import (week_axis, month_axis, night_axis, BAR, ALL_UPLOADS, base_chart, show_chart, ALL_WEEKS, ALL_YEARS, CANCEL, INK, OUTCOME, PICK_HINT, STAY, chart_card,
                     clickable_chart, convert_euro_text, currency_code, dash, data_stamp, details, euros, kpis,
                     money_short, money_view, nav_link, page_header, pct, picked_row, prediction_filters, row_key, saved_predictions,
-                    section, numbers_panel, to_display)
-from hotelsight import analytics, insights
+                    section, numbers_panel, to_display, page_report, page_report_slot, report_rows, findings_rows, month_year_table)
+from hotelsight import analytics, insights, summary
 
 BAND_COLOURS = ["#BCD3EE", "#7FA8D8", "#4A7FBF", "#1F4E8C"]     # one hue: the higher the risk, the darker
 off = {"delta_color": "off", "delta_arrow": "off", "border": True}
@@ -24,13 +24,21 @@ page_header("Current prediction", "Expected performance",
             "revenue. Click any chart for the reservations behind it.")
 data_stamp(current_only=True)
 
-h, data = saved_predictions()
+h, data = saved_predictions(apply_follow_ups=True)
 if data is None:
     st.info("No saved predictions yet. Check a reservation or upload a file first, and the outlook appears here.",
             icon=":material/analytics:")
     st.stop()
+applied = summary.applied_note(summary.applied_results(insights.unique_reservations(data)))
+data = data[~data["released"]]           # guests who said they will cancel are off the books
+if data.empty:
+    st.info("Every saved reservation has been cancelled by the guest, so there is nothing on the books.",
+            icon=":material/analytics:")
+    st.stop()
 
 d, sel, week = prediction_filters(data, "ins")
+if applied:
+    st.caption(applied)
 if sel.empty:
     st.warning("No saved predictions match these filters.", icon=":material/filter_alt_off:")
     st.stop()
@@ -84,8 +92,12 @@ if week != ALL_WEEKS:
 
 # ------------------------------------------------------------------ headline figures
 s = insights.summary(sel)
-section("This selection" if week == ALL_WEEKS else f"Week of {week:%d %b %Y}",
-        "Compared with the previous week" if prev else "Saved predictions in the filters above")
+head_l, head_r = st.columns([3, 1.3], vertical_alignment="bottom")
+with head_l:
+    section("This selection" if week == ALL_WEEKS else f"Week of {week:%d %b %Y}",
+            "Compared with the previous week" if prev else "Saved predictions in the filters above")
+with head_r:
+    report_slot = page_report_slot()          # the Excel report button, filled in at the end of the page
 k = kpis("ins", ["luggage", "event_busy", "payments", "how_to_reg", "bed"], {1: "coral", 2: "coral", 4: "coral"})
 if prev:
     k[0].metric("Arrivals", f"{s['bookings']:,}", f"{s['bookings'] - prev['bookings']:+,} vs previous week",
@@ -114,14 +126,14 @@ tab_find, tab_rev, tab_can, tab_mix, tab_act = st.tabs(
     ["Key findings", "Revenue", "Cancellations", "Channels and guests", "Reasons and actions"])
 
 
-def axis_for(grain):
+def axis_for(grain, months=12):
+    """`months` is the number of bands on the chart: months for the month view, weeks for the week view."""
     if grain == "Month":
         return (alt.X("yearmonth(week):O", title=None, scale=alt.Scale(paddingOuter=1),
-                      axis=alt.Axis(format="%b %Y", formatType="time", labelOverlap="greedy", labelAngle=0)),
+                      axis=month_axis(months)),
                 alt.Tooltip("week:T", title="Month", format="%B %Y"))
     return (alt.X("yearmonthdate(week):O", title="Week of arrival", scale=alt.Scale(paddingOuter=1),
-                  axis=alt.Axis(format="%d %b %Y", formatType="time", labelOverlap="greedy", labelAngle=0,
-                                labelSeparation=10)),
+                  axis=week_axis(months)),
             alt.Tooltip("week:T", title="Week of", format="%d %b %Y"))
 
 
@@ -157,7 +169,7 @@ def over_time(prefix, card, title, views):
         c2.selectbox("Arrival year", years, key=year_key, label_visibility="collapsed",
                      help="Show one arrival year on this chart, or all of them.")
         c3.segmented_control("Period", ["Week", "Month"], default="Week", key=grain_key, label_visibility="collapsed")
-        x, tip = axis_for(grain)
+        x, tip = axis_for(grain, len(w))
         if view == "Share likely to cancel":
             chart = alt.Chart(w).mark_line(point={"size": 70, "filled": True}, color=BAR, strokeWidth=2.5).encode(
                 x=x, y=alt.Y("share_flagged:Q", title="Likely to cancel", axis=alt.Axis(format="%")),
@@ -321,7 +333,7 @@ def revenue_tab():
                               mm.assign(Prediction="Likely to stay", value=mm["stay_d"])])
             chart = alt.Chart(long).mark_bar(cornerRadiusTopLeft=2, cornerRadiusTopRight=2).encode(
                 x=alt.X("yearmonth(week):O", title=None,
-                        axis=alt.Axis(format="%b %Y", formatType="time", labelAngle=0, labelOverlap="greedy")),
+                        axis=month_axis(len(m))),
                 y=alt.Y("value:Q", title=f"Room revenue ({code})", axis=alt.Axis(format="~s")),
                 color=alt.Color("Prediction:N", scale=OUTCOME, legend=alt.Legend(orient="top", title=None)),
                 order=alt.Order("Prediction:N"),
@@ -344,7 +356,7 @@ def revenue_tab():
             show_chart(base_chart(alt.Chart(a.assign(adr_d=to_display(a["expected_adr"]))).mark_line(
                 point={"size": 70, "filled": True}, color=STAY, strokeWidth=2.5).encode(
                 x=alt.X("yearmonth(week):O", title=None,
-                        axis=alt.Axis(format="%b %Y", formatType="time", labelAngle=0, labelOverlap="greedy")),
+                        axis=month_axis(len(a))),
                 y=alt.Y("adr_d:Q", title=f"Expected ADR ({code})"),
                 tooltip=[alt.Tooltip("week:T", title="Month", format="%B %Y"),
                          alt.Tooltip("adr_d:Q", title=f"Expected ADR ({code})", format=",.2f"),
@@ -360,7 +372,7 @@ def revenue_tab():
                             f"The busiest night is <b>{peak['night']:%A %d %B %Y}</b> with <b>{int(peak['rooms'])} "
                             "rooms</b> expected. Plan staff and prices for nights like this."):
                 show_chart(base_chart(alt.Chart(n).mark_area(color=STAY, opacity=.3, line={"color": STAY}).encode(
-                    x=alt.X("night:T", title=None, axis=alt.Axis(format="%d %b %Y", labelOverlap="greedy")),
+                    x=alt.X("night:T", title=None, axis=night_axis(len(n))),
                     y=alt.Y("rooms:Q", title="Rooms expected"),
                     tooltip=[alt.Tooltip("night:T", title="Night", format="%a %d %b %Y"),
                              alt.Tooltip("rooms:Q", title="Rooms expected")]).properties(height=200)))
@@ -556,14 +568,19 @@ def periods(monthly):
             "Arrivals": x["bookings"], "Likely to cancel": x["flagged"], "Likely to cancel %": x["share_flagged"] * 100,
             "Expected arrivals": x["expected_arrivals"], f"Booked revenue ({code})": to_display(x["revenue"]),
             f"Revenue flagged ({code})": to_display(x["revenue_flagged"]),
-            f"Expected ADR ({code})": to_display(x["expected_adr"])})
+            f"Expected revenue ({code})": to_display(x["expected_revenue"]),
+            f"Expected ADR ({code})": to_display(x["expected_adr"]),
+            # hidden in Excel: the room nights behind the expected ADR, so a filtered Total ADR is right
+            "_Expected room nights": (x["expected_revenue"] / x["expected_adr"]).fillna(0.0)})
         total = pd.DataFrame([{t.columns[0]: "Total", "Arrivals": x["bookings"].sum(),
                                "Likely to cancel": x["flagged"].sum(),
                                "Likely to cancel %": x["flagged"].sum() / x["bookings"].sum() * 100,
                                "Expected arrivals": x["expected_arrivals"].sum(),
                                f"Booked revenue ({code})": to_display(x["revenue"].sum()),
                                f"Revenue flagged ({code})": to_display(x["revenue_flagged"].sum()),
-                               f"Expected ADR ({code})": to_display(adr_total)}])
+                               f"Expected revenue ({code})": to_display(x["expected_revenue"].sum()),
+                               f"Expected ADR ({code})": to_display(adr_total),
+                               "_Expected room nights": float(t["_Expected room nights"].sum())}])
         return pd.concat([t, total], ignore_index=True)
     return build
 
@@ -604,7 +621,55 @@ def risk_numbers():
                               "By risk band": by_band, "By reason": by_reason},
                   sorted(int(y) for y in d["arrival"].dt.year.dropna().unique()), "HotelSight_risk",
                   label="See all the numbers on this page",
-                  note="Pick a table and an arrival year. Weeks run Monday to Sunday and are shown by their Monday.")
+                  note="Pick a table and an arrival year. Weeks run Monday to Sunday and are shown by their Monday.",
+                  title="Expected performance",
+                  section={"By week": "Revenue", "By month": "Revenue", "By lead time": "Cancellations",
+                           "By deposit": "Cancellations", "By risk band": "Cancellations",
+                           "By channel": "Channels and guests", "By country": "Channels and guests",
+                           "By guest type": "Channels and guests", "By customer type": "Channels and guests",
+                           "By length of stay": "Channels and guests", "By reason": "Reasons and actions"})
 
 
 risk_numbers()
+
+# ------------------------------------------------------------------ the page's Excel report (needs every tab's tables)
+def revenue_by_year():
+    """One row per arrival year: arrivals, likely cancellations and the booked, flagged and expected revenue."""
+    m = insights.monthly(d)
+    if m.empty:
+        return pd.DataFrame()
+    m = m.assign(Y=m["week"].dt.year, nights=(m["expected_revenue"] / m["expected_adr"]).fillna(0.0))
+    g = m.groupby("Y").agg(bookings=("bookings", "sum"), flagged=("flagged", "sum"),
+                           expected_arrivals=("expected_arrivals", "sum"), revenue=("revenue", "sum"),
+                           revenue_flagged=("revenue_flagged", "sum"), expected_revenue=("expected_revenue", "sum"),
+                           nights=("nights", "sum")).reset_index()
+    out = pd.DataFrame({
+        "Arrival year": g["Y"].astype(int).astype(str), "Arrivals": g["bookings"], "Likely to cancel": g["flagged"],
+        "Likely to cancel %": g["flagged"] / g["bookings"] * 100, "Expected arrivals": g["expected_arrivals"],
+        f"Booked revenue ({code})": to_display(g["revenue"]), f"Revenue flagged ({code})": to_display(g["revenue_flagged"]),
+        f"Expected revenue ({code})": to_display(g["expected_revenue"]),
+        f"Expected ADR ({code})": to_display(g["expected_revenue"] / g["nights"].where(g["nights"] > 0)),
+        "_Expected room nights": g["nights"]})
+    out.attrs["describe"] = ("Booked room revenue of each arrival year, and how much of it is expected to be earned "
+                             "once the reservations likely to cancel are taken out")
+    return out
+
+
+page_report(
+    report_slot, "Expected performance", "ins_report",
+    report_rows([
+        ("Arrivals", s["bookings"], "saved reservations in the filters", "int"),
+        ("Likely to cancel", s["share_flagged"], f"{s['flagged']:,} reservations", "pct"),
+        ("Booked room revenue", s["revenue"], "room rate × nights of every reservation", "money"),
+        ("Revenue flagged", s["revenue_flagged"], "of the reservations likely to cancel, not a forecast of loss", "money"),
+        ("Expected room revenue", s["revenue"] - s["revenue_flagged"], "booked minus flagged", "money"),
+        ("Expected arrivals", s["expected_arrivals"], "booked minus likely to cancel", "int"),
+        ("Room nights at risk", int(s["nights_flagged"]), "nights of the reservations likely to cancel", "int"),
+        *([("Follow-up results", "Included", applied, "text")] if applied else [])]),
+    findings_rows(analytics.findings(expected_view(sel), expected=True)),
+    subtitle=(f"{len(sel):,} reservations arriving {sel['arrival'].min():%d %b %Y} – {sel['arrival'].max():%d %b %Y}"
+              + ("" if week == ALL_WEEKS else f" · week of {week:%d %b %Y}")),
+    note="Predicted outcomes of the saved reservations in the page filters. A reservation counts as likely to cancel "
+         "at a probability of 50% or more. The findings are patterns in the predictions, not proven causes.",
+    years={"Revenue by year": revenue_by_year(),
+           "Revenue by month and year": month_year_table(d["arrival"], d["stay_value"], "Booked room revenue")})

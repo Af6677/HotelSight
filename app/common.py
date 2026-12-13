@@ -7,6 +7,7 @@ import json
 import os
 import random
 import sys
+import threading
 from html import escape
 from pathlib import Path
 
@@ -37,6 +38,44 @@ MUTED = "#55637A"
 SEQ = ["#CDE2FB", "#9EC5F4", "#6DA7EC", "#3987E5", "#256ABF", "#184F95", "#0D366B"]   # one hue, light to dark
 BAR = "#2F6FB5"       # every single-series chart uses this one colour; red and blue only where they carry meaning
 OUTCOME = alt.Scale(domain=["Likely to cancel", "Likely to stay"], range=[CANCEL, STAY])
+
+# Date axes: the month on every tick, the year on a second line only at January and at the first tick, so labels
+# never run into each other when the data covers more than one year.
+_MONTH_YEAR = ("[timeFormat(datum.value, '%b'), "
+               "month(datum.value) == 0 || datum.index == 0 ? timeFormat(datum.value, '%Y') : '']")
+
+
+def month_axis(months: int = 12, **kw) -> alt.Axis:
+    """For a yearmonth(...):O axis, one band per month. Up to 13 months every bar is labelled; with more, only every
+    third (or sixth) month is, with its year under it, so the labels never overlap. Every bar keeps its tick."""
+    step = 1 if months <= 13 else 3 if months <= 40 else 6
+    expr = _MONTH_YEAR if step == 1 else (
+        f"month(datum.value) % {step} == 0 ? [timeFormat(datum.value, '%b'), timeFormat(datum.value, '%Y')] : ''")
+    return alt.Axis(formatType="time", labelExpr=expr, labelAngle=0, labelOverlap=False, labelFontSize=10, **kw)
+
+
+def week_axis(weeks: int = 52, **kw) -> alt.Axis:
+    """For a yearmonthdate(...):O axis, one band per week. Up to 14 weeks each week shows its date; beyond that only
+    the first week of each month is labelled (the month, and the year under January), or of every third or sixth
+    month over long spans, so labels never overlap."""
+    months = weeks / 4.35
+    step = 1 if months <= 13 else 3 if months <= 40 else 6
+    first = f"date(datum.value) <= 7 && month(datum.value) % {step} == 0"
+    year = "month(datum.value) == 0" if step == 1 else "true"
+    expr = (f"{first} ? [timeFormat(datum.value, '%b'), {year} ? timeFormat(datum.value, '%Y') : ''] : ''")
+    if weeks <= 14:                    # a few weeks, such as the 8-week demo: every week fits with its date
+        return alt.Axis(format="%d %b", formatType="time", labelAngle=0, labelOverlap="greedy", **kw)
+    return alt.Axis(formatType="time", labelExpr=expr, labelAngle=0, labelOverlap=False, labelFontSize=10,
+                    labelAlign="left", **kw)
+
+
+def night_axis(nights: int = 365, **kw) -> alt.Axis:
+    """For a daily :T axis: a tick each month for up to about 13 months, otherwise every third (or sixth) month."""
+    months = nights / 30.4
+    step = 1 if months <= 13 else 3 if months <= 40 else 6
+    expr = _MONTH_YEAR if step == 1 else "[timeFormat(datum.value, '%b'), timeFormat(datum.value, '%Y')]"
+    return alt.Axis(tickCount={"interval": "month", "step": step}, labelExpr=expr, labelAngle=0,
+                    labelOverlap=False, labelFontSize=10, labelAlign="left", **kw)
 # Charts use installed fonts only: Vega measures label widths at render time, before a web font such as
 # the page's Inter has loaded, which clips long axis labels and overlaps legend entries.
 FONT = "Segoe UI, Helvetica Neue, Arial, sans-serif"
@@ -662,18 +701,128 @@ def styled(df: pd.DataFrame):
                               for _ in r], axis=1))
 
 
+_EXPORT = threading.local()
+
+
+def exporting() -> bool:
+    """True while numbers_panel builds its Excel workbook, so a table builder draws no controls or captions."""
+    return getattr(_EXPORT, "on", False)
+
+
+def excel_download(title: str, tables: dict, key: str, subtitle: str = "", note: str = "",
+                   label: str = "Download all tables (Excel)", container=None, amounts: bool = True,
+                   width: str = "stretch"):
+    """One button that downloads the given tables as a tidy workbook (hotelsight.excel_tables). amounts: say which
+    currency the money columns are in."""
+    from hotelsight import excel_tables
+    sub = " · ".join(x for x in [subtitle, f"Amounts in {currency_code()}" if amounts else ""] if x)
+    (container or st).download_button(
+        # Built only when clicked: the tables are plain data by now, so the workbook needs nothing from the page.
+        label, lambda: excel_tables.workbook(title, tables, subtitle=sub, note=note),
+        file_name=excel_tables.file_name(title),
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", icon=":material/table_view:",
+        key=f"xlsx_{key}", width=width,
+        help="A Contents sheet first, then one formatted sheet per table, ready to sort, filter and print on A4.")
+
+
+_REPORT = threading.local()
+
+
+def page_report_slot():
+    """Start collecting the tables of this page for its one-workbook Excel report and return the place, at the top
+    of the page, where page_report() puts the button once every tab has run."""
+    _REPORT.sections = {}
+    return st.container(horizontal=True, horizontal_alignment="right", key=f"page_report_{id(_REPORT)}")
+
+
+def page_report(slot, title: str, key: str, summary: pd.DataFrame, findings: pd.DataFrame, subtitle: str = "",
+                note: str = "", years: dict | None = None):
+    """The page's Excel report: a Summary and Key findings first, then the year tables (years: name -> table, put
+    first in the Revenue section), then every numbers-panel table of the page grouped by tab. A table identical to
+    one already in the report is left out. Called at the end of the page, so the tables of every tab are known."""
+    sections = getattr(_REPORT, "sections", None) or {}
+    tables = {"Overview": {"Summary": summary, "Key findings": findings}}
+    if years:
+        tables["Revenue"] = dict(years)
+    kept = []
+    for sec, group in sections.items():
+        for name, t in group.items():
+            if t is None or t.empty or any(t.shape == k.shape and t.equals(k) for k in kept):
+                continue
+            kept.append(t)
+            tables.setdefault(sec, {})[name] = t
+    with slot:
+        excel_download(title, tables, key, subtitle=subtitle, note=note, label="Excel report", width="content")
+    _REPORT.sections = None
+
+
+def report_rows(rows: list) -> pd.DataFrame:
+    """The Summary sheet of a page report from (measure, value, note, kind) rows. kind says how the value is
+    shown: 'money' (euro, converted to the display currency), 'money2' (with cents, for ADR), 'int', 'pct' (a
+    share 0-1), 'nights', 'days' or 'text'. Values stay numbers in Excel, each with its own format."""
+    from hotelsight import excel_tables
+    code = currency_code()
+    fmt = {"money": excel_tables.money_format(code), "money2": excel_tables.money_format(code, 2), "int": "#,##0",
+           "pct": '0.0"%"', "nights": '0.0" nights"', "days": '0" days"', "text": None}
+    values, formats = [], []
+    for _, value, _, kind in rows:
+        if kind in ("money", "money2"):
+            value = float(to_display(value))
+        elif kind == "pct":
+            value = float(value) * 100
+        values.append(value)
+        formats.append(fmt[kind])
+    out = pd.DataFrame({"Measure": [r[0] for r in rows], "Value": pd.Series(values, dtype=object),
+                        "Note": [r[2] for r in rows]})
+    out.attrs["value_formats"] = formats
+    return out
+
+
+def month_year_table(dates: pd.Series, values_eur: pd.Series, label: str) -> pd.DataFrame:
+    """Months down, one money column per year across (amounts converted to the display currency), so a hotel can
+    read the same month year by year. The Excel report adds a Total row that follows its filters."""
+    x = pd.DataFrame({"Y": dates.dt.year, "M": dates.dt.month, "v": values_eur}).dropna(subset=["Y"])
+    if x.empty:
+        return pd.DataFrame()
+    g = x.groupby(["M", "Y"])["v"].sum().unstack("Y").sort_index()
+    out = pd.DataFrame({"Month": [pd.Timestamp(2000, m, 1).strftime("%B") for m in g.index]})
+    for y in g.columns:
+        out[f"{int(y)} ({currency_code()})"] = to_display(g[y]).to_numpy()
+    out.attrs["describe"] = f"{label} for each month of arrival, one column per year. A blank means no arrivals."
+    return out
+
+
+def findings_rows(items: list) -> pd.DataFrame:
+    """The Key findings sheet of a page report, as plain text (the cards use a little HTML for bold)."""
+    import html as _html
+    import re as _re
+    plain = lambda t: _html.unescape(_re.sub(r"<[^>]+>", "", str(t))).strip()      # noqa: E731
+    return pd.DataFrame({"Finding": [plain(i["title"]) for i in items],
+                         "What the data shows": [plain(convert_euro_text(i["finding"])) for i in items],
+                         "Suggested action": [plain(i["action"]) for i in items]})
+
+
 def numbers_panel(key: str, tables: dict, years: list, file_prefix: str,
-                  label: str = "See all the numbers in this tab", note: str = ""):
-    """One tidy place for the numbers behind a page's charts: pick a table and an arrival year, see one clean table.
+                  label: str = "See all the numbers in this tab", note: str = "", title: str = "",
+                  section=None):
+    """One tidy place for the numbers behind a page's charts: pick a table and an arrival year, see one clean table,
+    and download that table (CSV) or every table for the chosen year as one workbook (Excel).
 
     tables maps a table name to build(year) -> DataFrame, where year is None for all years. A builder may draw
-    its own small control first (for example which measure to compare across years)."""
+    its own small control first (for example which measure to compare across years), but not while exporting().
+    section: the tab name (or a dict table name -> tab name) under which these tables go in the page's Excel
+    report (page_report), always for all arrival years in the page filters."""
     names = list(tables)
     with st.expander(label, icon=":material/table_view:"):
         if note:
             st.caption(note)
-        c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
-        name = c1.segmented_control("Table", names, default=names[0], key=f"{key}_table") or names[0]
+        if len(names) > 6:
+            # Too many tables for one row of buttons, so the last ones would be cut off: use a drop-down instead.
+            c1, c2, _ = st.columns([1, 1, 2], vertical_alignment="bottom")
+            name = c1.selectbox("Table", names, key=f"{key}_table")
+        else:
+            c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
+            name = c1.segmented_control("Table", names, default=names[0], key=f"{key}_table") or names[0]
         year = None
         if len(years) > 1:
             pick = c2.selectbox("Arrival year", ["All years"] + [str(y) for y in years], key=f"{key}_year")
@@ -682,11 +831,40 @@ def numbers_panel(key: str, tables: dict, years: list, file_prefix: str,
         if df is None or df.empty:
             st.caption("No bookings for this table and year.")
             return
+        df = df[[c for c in df.columns if not str(c).startswith("_")]]     # helper columns are for Excel only
         st.dataframe(styled(df), hide_index=True, width="stretch", height=min(38 + 35 * len(df), 460))
         tag = name.lower().replace(" ", "_") + ("" if year is None else f"_{year}")
-        st.download_button("Download this table (CSV)", df.to_csv(index=False).encode("utf-8-sig"),
+        sheets = {}
+        _EXPORT.on = True
+        try:
+            for n, build in tables.items():
+                try:
+                    sheets[n] = build(year)
+                except Exception:                    # a table that cannot be built is left out of the workbook
+                    continue
+        finally:
+            _EXPORT.on = False
+        if section is not None and getattr(_REPORT, "sections", None) is not None:
+            every = sheets
+            if year is not None:                     # the page report always holds all years of the page filters
+                every, _EXPORT.on = {}, True
+                try:
+                    for n, build in tables.items():
+                        try:
+                            every[n] = build(None)
+                        except Exception:
+                            continue
+                finally:
+                    _EXPORT.on = False
+            for n, t in every.items():
+                sec = section.get(n, "Other tables") if isinstance(section, dict) else section
+                _REPORT.sections.setdefault(sec, {})[n] = t
+        b1, b2, _ = st.columns([1.3, 1.1, 1.6], vertical_alignment="center")
+        excel_download(title or label, sheets, key,
+                       subtitle="All arrival years" if year is None else f"Arrival year {year}", container=b1)
+        b2.download_button("This table (CSV)", df.to_csv(index=False).encode("utf-8-sig"),
                            file_name=f"{file_prefix}_{tag}.csv", mime="text/csv", icon=":material/download:",
-                           key=f"dl_{key}")
+                           key=f"dl_{key}", width="stretch")
 
 
 def dash(values: pd.Series) -> pd.Series:
@@ -786,17 +964,21 @@ def booking_history() -> pd.DataFrame:
     return analytics.load_bookings()
 
 
-def saved_predictions(include_model_check: bool = False):
+def saved_predictions(include_model_check: bool = False, apply_follow_ups: bool = False):
     """(raw history with stay values, tidy insight frame) for the saved predictions, or (None, None) when empty.
 
     Model checks (past bookings scored against their real outcomes) are left out unless asked for: they are not
-    current bookings, so only the Prediction history shows them."""
+    current bookings, so only the Prediction history shows them. With apply_follow_ups, the results recorded in Guest
+    follow-up are applied (history.apply_follow_ups), so the booking views show what the hotel now knows; the
+    Prediction history and Guest follow-up keep the model's own results."""
     from hotelsight import history, insights
     h = history.load()
     if not include_model_check and len(h):
         h = h[~history.is_model_check(h)].reset_index(drop=True)
     if h.empty:
         return None, None
+    if apply_follow_ups:
+        h = history.apply_follow_ups(h, history.follow_ups())
     h = history.with_stay(h)
     data = insights.prepare(h, get_countries())
     data["reference"], data["batch_id"], data["source"] = h["reference"], h["batch_id"], h["source"]

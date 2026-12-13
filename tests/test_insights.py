@@ -157,7 +157,7 @@ def test_overview_switches_to_current_predicted_bookings(saved):
     at.session_state["ov_mode"] = "Current prediction"
     at.run()
     assert not at.exception, [e.value for e in at.exception]
-    assert "€400.00" in next(m for m in at.metric if m.label == "Booked room revenue").help    # expected revenue
+    assert "€400.00 expected" in next(m for m in at.metric if m.label == "Booked room revenue").delta  # expected revenue
     likely = [m for m in at.metric if m.label == "Likely to cancel"]
     assert likely[0].value == "60.0%" and "vs usual for these months" in likely[0].delta
     history_view = AppTest.from_file(str(APP / "views/home.py"), default_timeout=180).run()
@@ -226,7 +226,7 @@ def test_every_risk_chart_shows_its_numbers(saved):
     assert sum(e.label == "See all the numbers on this page" for e in at.expander) == 1
     for name in ["By week", "By month", "By lead time", "By deposit", "By channel", "By country", "By guest type",
                  "By customer type", "By length of stay", "By risk band", "By reason"]:
-        at.segmented_control(key="num_ins_table").set_value(name).run()
+        at.selectbox(key="num_ins_table").set_value(name).run()
         assert not at.exception, (name, [e.value for e in at.exception])
     assert any("Click a bar to open its details" in c.value for c in at.caption)
 
@@ -405,7 +405,7 @@ def test_every_page_counts_a_twice_saved_booking_once_and_agrees(saved):
         assert not at.exception, [e.value for e in at.exception]
         return next(m for m in at.metric if m.label == label)
     assert card("views/insights.py", "Arrivals").value == "5"                  # not 6
-    assert card("views/insights.py", "Revenue flagged").value == "€600.00"
+    assert card("views/insights.py", "Revenue flagged").value == "€400.00"     # B confirmed, so no longer at risk
     overview = card("views/home.py", "Guests to contact", {"ov_mode": "Current prediction"})
     actions = card("views/actions.py", "Followed up")
     assert overview.value == card("views/actions.py", "Guests to contact").value == "2"

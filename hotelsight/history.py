@@ -154,6 +154,57 @@ def follow_ups() -> pd.DataFrame:
     return df.drop(columns="details_json")
 
 
+def _new_dates(details: dict):
+    """(arrival, departure) from a changed booking's 'New dates' detail, such as '14 Dec 2026 – 16 Dec 2026'."""
+    try:
+        a, d = (pd.Timestamp(x.strip()) for x in str(details.get("New dates", "")).split("–"))
+    except (ValueError, TypeError):
+        return None
+    return (a, d) if d > a else None
+
+
+def apply_follow_ups(h: pd.DataFrame, follow_ups: pd.DataFrame | None) -> pd.DataFrame:
+    """The saved predictions as the hotel now knows them, after the results the team recorded in Guest follow-up.
+
+    Confirmed, will arrive: no longer counted as likely to cancel. Changed the booking: moved to the new dates when
+    they were recorded (nights and lead time follow), and no longer counted as likely to cancel. Guest will cancel:
+    marked released, so the booking views leave it out of the reservations on the books. The model's own result
+    stays in model_predicted_cancel, and follow_up_ref / follow_up_arrival keep the original key, so the follow-up
+    queue still finds the booking. Rows without a recorded result are unchanged."""
+    from .contract import MONTHS, dataset_weekend_nights, tsql_week_number
+    out = h.copy()
+    out["model_predicted_cancel"] = out["predicted_cancel"]
+    ref = out["reference"].where(out["reference"].notna() & (out["reference"].astype(str).str.strip() != ""))
+    out["follow_up_ref"] = ref.fillna("#" + out["id"].astype(str)).astype(str)
+    out["follow_up_arrival"] = out["arrival"].astype(str)
+    out["follow_up"], out["released"] = "", False
+    if follow_ups is None or not len(follow_ups):
+        return out
+    fu = follow_ups.set_index(follow_ups["reference"].astype(str) + "|" + follow_ups["arrival"].astype(str))
+    key = out["follow_up_ref"] + "|" + out["follow_up_arrival"]
+    for i in out.index[key.isin(fu.index)]:
+        r = fu.loc[key[i]]
+        status = r["status"]
+        out.at[i, "follow_up"] = status
+        if status == "Guest will cancel":
+            out.at[i, "released"] = True
+        elif status in ("Confirmed, will arrive", "Changed the booking"):
+            out.at[i, "predicted_cancel"] = 0
+        if status == "Changed the booking" and (dates := _new_dates(r["details"])):
+            new_a, new_d = dates
+            rec = json.loads(out.at[i, "inputs_json"] or "{}")
+            old_a = pd.Timestamp(out.at[i, "arrival"])
+            weekend, week = dataset_weekend_nights(new_a.date(), new_d.date())
+            if rec.get("lead_time") is not None:
+                rec["lead_time"] = max(0, int(rec["lead_time"]) + (new_a - old_a).days)   # booked on the same day
+            rec.update({"stays_in_weekend_nights": weekend, "stays_in_week_nights": week,
+                        "arrival_date_month": MONTHS[new_a.month - 1], "arrival_date_day_of_month": new_a.day,
+                        "arrival_date_week_number": tsql_week_number(new_a.date())})
+            out.at[i, "inputs_json"] = json.dumps(rec)
+            out.at[i, "arrival"] = new_a.strftime("%Y-%m-%d")
+    return out
+
+
 def contact_log(reference: str, arrival: str) -> pd.DataFrame:
     """Every recorded attempt for one booking, newest first."""
     with _connect() as con:

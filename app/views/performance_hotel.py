@@ -6,16 +6,15 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import (data_stamp, BAR, CANCEL, DATA_HISTORY, INK, PICK_HINT, SECOND, SEQ, STAY, base_chart,
+from common import (exporting, month_axis, night_axis, data_stamp, BAR, CANCEL, DATA_HISTORY, INK, PICK_HINT, SECOND, SEQ, STAY, base_chart,
                     booking_history, chart_card, clickable_chart, currency_code, dash, details, euros, get_countries, icon,
                     kpis, money_short, money_view, numbers_panel, PAL, page_header, pct,
                     section, styled,
-                    show_chart, takeaway, to_display)
+                    show_chart, takeaway, to_display, page_report, page_report_slot, report_rows, findings_rows, month_year_table)
 from hotelsight import analytics
 from hotelsight.insights import LEAD_LABELS
 
 ALL = "All"
-MONTH_AXIS = alt.Axis(format="%b %Y", formatType="time", labelOverlap="greedy", labelAngle=0, labelSeparation=12)
 
 
 def bookings() -> pd.DataFrame:
@@ -94,10 +93,14 @@ def change(now, before, kind="pct"):
 
 
 off = {"delta_color": "off", "delta_arrow": "off", "border": True}
-section("Performance summary",
-        "Compared with the same months a year earlier" if prev else
-        "Stayed bookings for revenue, all bookings for cancellations. Pick an arrival year to compare it with "
-        "a year earlier")
+head_l, head_r = st.columns([3, 1.3], vertical_alignment="bottom")
+with head_l:
+    section("Performance summary",
+            "Compared with the same months a year earlier" if prev else
+            "Stayed bookings for revenue, all bookings for cancellations. Pick an arrival year to compare it with "
+            "a year earlier")
+with head_r:
+    report_slot = page_report_slot()          # the Excel report button, filled in at the end of the page
 k = kpis("perf_a", ["payments", "sell", "bed", "event_available"])
 k[0].metric("Room revenue", euros(s["room_revenue"]), change(s["room_revenue"], prev and prev["room_revenue"]),
             border=True, help="Room rate × nights of the bookings that stayed (checked out).")
@@ -165,12 +168,14 @@ def totals(df):
 
 
 def month_rows(df):
-    """One year: a row per month and a Total row, every measure side by side."""
+    """A row per month and a Total row, every measure side by side. Months carry their year when the rows span
+    more than one year (the Excel export of all years)."""
     t = totals(df)
     total = pd.DataFrame([{"month": pd.NaT, **t, "revenue_growth": float("nan")}])
     x = pd.concat([df[list(total.columns)], total], ignore_index=True)
     return pd.DataFrame({
-        "Month": list(df["month"].dt.strftime("%B")) + ["Total"], "Bookings": x["bookings"],
+        "Month": list(df["month"].dt.strftime("%B %Y" if df["month"].dt.year.nunique() > 1 else "%B")) + ["Total"],
+        "Bookings": x["bookings"],
         "Cancelled": x["cancelled"],
         f"{'Cancelled'} %": x["cancel_rate"] * 100, "Rooms sold": x["rooms_sold"],
         f"ADR ({code})": to_display(x["adr"]),
@@ -218,7 +223,7 @@ def months(key, default="Room revenue"):
     """Numbers-panel builder for the monthly charts: all years side by side for one measure, or one year in full."""
     def build(year):
         mdf = analytics.monthly(d)
-        if year is None and mdf["month"].dt.year.nunique() > 1:
+        if year is None and mdf["month"].dt.year.nunique() > 1 and not exporting():   # Excel: every month as a row
             measure = st.segmented_control("Measure", list(MEASURES), default=default,
                                            key=f"num_measure_{key}", label_visibility="collapsed") or default
             st.caption("Months down, years across. A dash means no arrivals in that month in the data"
@@ -399,7 +404,7 @@ def revenue_tab():
                             f"(<b>{money_short(best['room_revenue'])}</b>), <b>{worst['month']:%B %Y}</b> the least "
                             f"({money_short(worst['room_revenue'])})."):
                 rev_pick = clickable_chart(alt.Chart(m).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
-                    x=alt.X("yearmonth(month):O", title=None, axis=MONTH_AXIS),
+                    x=alt.X("yearmonth(month):O", title=None, axis=month_axis(len(m))),
                     y=alt.Y("rev:Q", title=f"{'Room revenue'} ({code})",
                             axis=alt.Axis(format="~s")),
                     color=alt.Color("tag:N", scale=alt.Scale(domain=[BEST, OTHER], range=["#1E40AF", "#93B4EA"]),
@@ -414,7 +419,7 @@ def revenue_tab():
         with right:
             with chart_card("card_perf_adr", "Average daily rate by month", adr_answer):
                 show_chart(base_chart(alt.Chart(m).mark_line(point=True, color=BAR, strokeWidth=2.5).encode(
-                    x=alt.X("yearmonth(month):O", title=None, axis=MONTH_AXIS),
+                    x=alt.X("yearmonth(month):O", title=None, axis=month_axis(len(m))),
                     y=alt.Y("adr_d:Q", title=f"Average price per night ({code})"),
                     tooltip=[alt.Tooltip("month:T", title="Month", format="%B %Y"),
                              alt.Tooltip("adr_d:Q", title=f"Average price per night ({code})", format=",.2f")])
@@ -439,7 +444,7 @@ def revenue_tab():
                             f"The busiest night was <b>{peak['night']:%A %d %B %Y}</b> with <b>{int(peak['rooms'])} "
                             f"rooms</b> {'sold'}. Plan staff and prices for nights like this."):
                 show_chart(base_chart(alt.Chart(nd).mark_area(color=STAY, opacity=.3, line={"color": STAY}).encode(
-                    x=alt.X("night:T", title=None, axis=alt.Axis(format="%b %Y", labelOverlap="greedy")),
+                    x=alt.X("night:T", title=None, axis=night_axis(len(nd))),
                     y=alt.Y("rooms:Q", title="Rooms sold"),
                     tooltip=[alt.Tooltip("night:T", title="Night", format="%a %d %b %Y"),
                              alt.Tooltip("rooms:Q", title="Rooms")]).properties(height=200)))
@@ -454,7 +459,7 @@ def revenue_tab():
                             f"({int(top_pk['bookings']):,}), and <b>{top_pk['cancelled'] / top_pk['bookings']:.0%}</b> "
                             f"of those were {'later cancelled'}."):
                 show_chart(base_chart(alt.Chart(long).mark_bar().encode(
-                    x=alt.X("yearmonth(made):O", title="Month the booking was made", axis=MONTH_AXIS),
+                    x=alt.X("yearmonth(made):O", title="Month the booking was made", axis=month_axis(long["made"].nunique())),
                     y=alt.Y("count:Q", title="Bookings made"),
                     color=alt.Color("Series:N", scale=alt.Scale(domain=[keep_l, lost_l], range=[STAY, CANCEL]),
                                     legend=alt.Legend(orient="top", title=None)),
@@ -521,7 +526,8 @@ def revenue_tab():
     numbers_panel("num_rev", {"By month": months("rev"), "Length of stay": stays, "Booking pickup": pickup,
                               "Busiest nights": busiest},
                   sorted(int(y) for y in d["year"].unique()), "HotelSight",
-                  note="Pick a table and a year. Busiest nights lists the 31 busiest nights, busiest first.")
+                  note="Pick a table and a year. Busiest nights lists the 31 busiest nights, busiest first.",
+                  title="Actual performance - Revenue", section="Revenue")
 
 
 
@@ -543,7 +549,7 @@ def cancellations_tab():
                             f"<b>{low_m['month']:%B %Y}</b> the lowest ({low_m['cancel_rate']:.0%}).", "risk"):
                 can_pick = clickable_chart(alt.Chart(mm).mark_line(point={"size": 70, "filled": True}, color=BAR,
                                                                    strokeWidth=2.5).encode(
-                    x=alt.X("yearmonth(month):O", title=None, axis=MONTH_AXIS),
+                    x=alt.X("yearmonth(month):O", title=None, axis=month_axis(len(mm))),
                     y=alt.Y("cancel_rate:Q", title="Bookings cancelled",
                             axis=alt.Axis(format="%")),
                     tooltip=[alt.Tooltip("month:T", title="Month", format="%B %Y"),
@@ -611,7 +617,8 @@ def cancellations_tab():
     can_tables = {"By month": months("can", "Cancellation rate"), "By lead time": groups("lead_band", "Lead time", order=LEAD_LABELS),
                   "By deposit": groups("deposit", "Deposit")}
     can_tables["Cancellation timing"] = timing
-    numbers_panel("num_can", can_tables, sorted(int(y) for y in d["year"].unique()), "HotelSight")
+    numbers_panel("num_can", can_tables, sorted(int(y) for y in d["year"].unique()), "HotelSight",
+                  title="Actual performance - Cancellations", section="Cancellations")
 
 
 
@@ -733,9 +740,55 @@ def channels_tab():
                               "By guest type": groups("guest", "Guest"),
                               "By customer type": groups("customer", "Customer type")},
                   sorted(int(y) for y in d["year"].unique()), "HotelSight",
-                  note="Countries: the 15 largest, the rest grouped as Other.")
+                  note="Countries: the 15 largest, the rest grouped as Other.",
+                  title="Actual performance - Channels and guests", section="Channels and guests")
 
 
 
 with tab_mix:
     channels_tab()
+
+# ------------------------------------------------------------------ the page's Excel report (needs every tab's tables)
+def revenue_by_year():
+    """One row per arrival year: bookings, cancellations, rooms sold, ADR, room revenue and revenue lost."""
+    rows = []
+    for y in sorted(int(v) for v in d["year"].dropna().unique()):
+        t = analytics.summary(d[d["year"] == y])
+        rows.append({"Arrival year": str(y), "Bookings": t["bookings"], "Cancelled": t["cancelled"],
+                     "Cancelled %": t["cancel_rate"] * 100, "Rooms sold": int(t["rooms_sold"]),
+                     f"ADR ({code})": float(to_display(t["adr"])),
+                     f"Room revenue ({code})": float(to_display(t["room_revenue"])),
+                     f"Revenue lost ({code})": float(to_display(t["revenue_lost"]))})
+    out = pd.DataFrame(rows)
+    out.attrs["describe"] = ("Room revenue of each arrival year. The data runs from July 2015 to August 2017, so "
+                             "2015 and 2017 are part years.")
+    return out
+
+
+_monthly = A("monthly")
+page_report(
+    report_slot, "Actual performance", "perf_report",
+    report_rows([
+        ("Room revenue", s["room_revenue"], change(s["room_revenue"], prev and prev["room_revenue"]) or
+         "room rate × nights of the bookings that stayed", "money"),
+        ("Average daily rate (ADR)", s["adr"], change(s["adr"], prev and prev["adr"]) or
+         "room revenue divided by rooms sold", "money2"),
+        ("Rooms sold", int(s["rooms_sold"]), change(s["rooms_sold"], prev and prev["rooms_sold"]) or
+         "room nights of the bookings that stayed", "int"),
+        ("Bookings", s["bookings"], change(s["bookings"], prev and prev["bookings"]) or
+         "all bookings, including cancelled ones", "int"),
+        ("Cancellation rate", s["cancel_rate"], change(s["cancel_rate"], prev and prev["cancel_rate"], "pts") or
+         "cancelled and no-show bookings as a share of all bookings", "pct"),
+        ("Revenue lost to cancellations", s["revenue_lost"],
+         change(s["revenue_lost"], prev and prev["revenue_lost"]) or "booked room value of cancelled and no-show bookings",
+         "money"),
+        ("Average length of stay", s["avg_stay"], f"no-shows {pct(s['no_show_rate'])}", "nights"),
+        ("Average booking lead time", s["avg_lead"], "booked before arrival", "days")]),
+    findings_rows(A("findings")),
+    subtitle=" · ".join(["Both hotels" if hotel == ALL else hotel, "All years" if year == ALL else str(year),
+                         "All months" if month == ALL else pd.Timestamp(2000, month, 1).strftime("%B")]),
+    note="Real outcomes of the past bookings (July 2015 to August 2017) in the page filters. Room revenue counts the "
+         "bookings that stayed. The findings are patterns in past data, not proven causes.",
+    years={"Revenue by year": revenue_by_year(),
+           "Revenue by month and year": month_year_table(_monthly["month"], _monthly["room_revenue"], "Room revenue")
+           if len(_monthly) else pd.DataFrame()})

@@ -1,0 +1,1001 @@
+booking_reference,hotel,lead_time,arrival_date_year,arrival_date_month,arrival_date_week_number,arrival_date_day_of_month,stays_in_weekend_nights,stays_in_week_nights,adults,children,babies,meal,country,market_segment,is_repeated_guest,previous_cancellations,previous_bookings_not_canceled,deposit_type,agent,company,days_in_waiting_list,customer_type,adr,required_car_parking_spaces,total_of_special_requests
+MY-115,Resort Hotel,29,2027,January,5,30,2,6,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,61.75,0,1
+MY-215,Resort Hotel,113,2027,January,5,28,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,65.19,0,1
+MY-244,Resort Hotel,90,2027,September,40,29,2,5,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient,48.2,0,0
+MY-495,Resort Hotel,99,2027,June,24,12,2,6,3,0,0,BB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,111.3,0,1
+MY-666,Resort Hotel,312,2027,July,29,15,4,10,3,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,40,NULL,0,Contract,64.65,0,1
+MY-776,Resort Hotel,8,2027,July,30,19,0,0,2,0,0,HB,JPN,Offline TA/TO,0,0,0,No Deposit,142,NULL,0,Contract,0.0,0,0
+MY-1160,Resort Hotel,37,2027,August,36,29,1,0,1,0,0,BB,MYS,Groups,0,0,0,No Deposit,NULL,307,0,Transient-Party,91.16,0,0
+MY-1336,Resort Hotel,11,2026,December,52,23,1,4,1,1,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,105.68,0,2
+MY-1718,Resort Hotel,111,2027,June,24,7,3,6,2,0,0,HB,KOR,Offline TA/TO,0,0,0,No Deposit,40,NULL,0,Contract,53.8,0,0
+MY-1730,Resort Hotel,8,2027,February,6,4,0,2,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,59.89,0,0
+MY-1819,Resort Hotel,65,2027,May,19,8,2,1,2,0,0,HB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,68.37,0,2
+MY-1857,Resort Hotel,131,2027,November,47,15,4,10,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,142,NULL,0,Contract,42.73,0,0
+MY-2173,Resort Hotel,1,2027,June,27,30,0,1,1,0,0,BB,SGP,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,24.91,0,0
+MY-2298,Resort Hotel,77,2027,January,2,7,0,2,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Contract,29.68,1,1
+MY-2527,Resort Hotel,40,2027,June,27,28,2,5,3,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,115,NULL,0,Contract,60.06,0,1
+MY-2585,Resort Hotel,24,2027,January,5,29,1,2,2,0,0,BB,CHN,Online TA,0,0,0,No Deposit,240,NULL,0,Transient-Party,40.28,0,2
+MY-2733,Resort Hotel,2,2027,September,38,13,1,1,1,0,0,BB,SGP,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,19.92,0,1
+MY-3043,Resort Hotel,41,2027,November,48,23,0,2,1,0,0,BB,MYS,Corporate,0,0,0,No Deposit,281,NULL,0,Transient-Party,21.2,0,0
+MY-3359,Resort Hotel,45,2027,December,49,4,2,1,2,0,0,Undefined,CHN,Groups,0,0,0,No Deposit,38,NULL,0,Transient-Party,36.04,0,0
+MY-3377,Resort Hotel,45,2027,July,31,27,0,3,2,0,0,Undefined,MYS,Groups,0,0,0,No Deposit,38,NULL,0,Transient-Party,36.04,0,0
+MY-3502,Resort Hotel,39,2027,October,44,25,1,2,2,0,0,BB,USA,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,24.59,0,1
+MY-4142,Resort Hotel,53,2027,April,18,26,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,51.94,0,0
+MY-4276,Resort Hotel,40,2027,February,6,4,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,25.44,0,2
+MY-4318,Resort Hotel,0,2027,June,25,17,0,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,25.44,0,0
+MY-4336,Resort Hotel,162,2027,May,22,23,6,15,2,0,0,HB,MYS,Groups,0,0,0,Non Refund,96,NULL,0,Transient,43.46,0,0
+MY-4543,Resort Hotel,136,2027,August,33,11,0,3,1,0,0,Undefined,MYS,Offline TA/TO,0,0,0,No Deposit,387,NULL,0,Transient-Party,0.0,0,0
+MY-4600,Resort Hotel,136,2027,December,50,10,1,2,2,0,0,Undefined,MYS,Offline TA/TO,0,0,0,No Deposit,387,NULL,0,Transient,44.52,0,0
+MY-4665,Resort Hotel,60,2027,March,13,23,2,5,2,0,0,BB,CHN,Online TA,0,0,0,No Deposit,242,NULL,0,Transient,37.16,0,1
+MY-5243,Resort Hotel,83,2027,October,43,20,2,5,2,0,0,BB,AUS,Groups,0,0,0,Non Refund,71,NULL,0,Transient,30.74,0,0
+MY-5250,Resort Hotel,83,2027,February,6,1,2,5,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,71,NULL,0,Transient,24.38,0,0
+MY-5301,Resort Hotel,143,2027,April,17,18,2,2,2,0,0,FB,MYS,Groups,0,0,0,Non Refund,68,NULL,0,Transient,44.52,0,0
+MY-5307,Resort Hotel,143,2027,September,39,25,2,2,2,0,0,FB,MYS,Groups,0,0,0,Non Refund,68,NULL,0,Transient,44.52,0,0
+MY-5420,Resort Hotel,14,2027,March,11,13,0,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,34.45,0,0
+MY-5443,Resort Hotel,108,2027,August,33,14,2,2,2,0,0,HB,GBR,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,44.52,0,0
+MY-5584,Resort Hotel,127,2027,May,22,29,2,5,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,27.67,0,1
+MY-5638,Resort Hotel,49,2027,June,25,17,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,34.45,0,0
+MY-5652,Resort Hotel,59,2027,November,47,20,1,1,2,0,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,15,NULL,0,Transient,21.94,0,0
+MY-5672,Resort Hotel,202,2027,October,41,6,2,4,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,8,NULL,0,Transient,21.17,0,0
+MY-5679,Resort Hotel,203,2027,October,42,14,0,2,2,0,0,BB,GBR,Groups,0,0,0,No Deposit,248,NULL,0,Transient-Party,24.38,0,0
+MY-5687,Resort Hotel,203,2027,June,27,30,0,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,248,NULL,0,Transient-Party,24.38,0,0
+MY-5691,Resort Hotel,203,2027,December,50,5,2,0,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,248,NULL,0,Transient-Party,24.38,0,0
+MY-5828,Resort Hotel,211,2027,December,50,5,2,0,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,298,NULL,0,Transient-Party,45.05,0,0
+MY-5939,Resort Hotel,201,2027,January,6,31,4,7,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient-Party,24.9,0,2
+MY-5964,Resort Hotel,37,2027,February,9,25,2,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,50.88,0,0
+MY-6169,Resort Hotel,7,2027,April,15,4,1,0,1,0,0,HB,GBR,Groups,0,0,0,Non Refund,NULL,20,0,Transient,30.74,0,0
+MY-6231,Resort Hotel,5,2027,July,27,2,2,3,1,0,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,168,NULL,0,Transient,34.56,0,0
+MY-6543,Resort Hotel,247,2027,October,41,8,2,5,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,143,NULL,0,Transient,52.26,0,0
+MY-6556,Resort Hotel,228,2027,June,24,7,2,5,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,77.91,1,1
+MY-6915,Resort Hotel,276,2027,December,50,6,1,4,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,75.53,1,0
+MY-7041,Resort Hotel,181,2027,April,17,20,2,10,2,0,0,BB,PHL,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,84.8,0,2
+MY-7049,Resort Hotel,200,2027,November,47,15,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,57.24,0,0
+MY-7107,Resort Hotel,306,2027,July,29,16,2,5,2,0,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,314,NULL,0,Transient,72.84,0,0
+MY-7163,Resort Hotel,48,2027,September,36,1,2,5,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,102.82,0,0
+MY-7396,Resort Hotel,290,2027,March,11,8,1,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,83.48,0,2
+MY-7679,Resort Hotel,86,2027,July,29,16,2,2,2,0,0,HB,THA,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,122.43,0,0
+MY-7680,Resort Hotel,86,2027,October,40,1,2,2,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,122.43,0,0
+MY-7745,Resort Hotel,43,2027,October,45,31,2,1,2,0,0,HB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,126.72,1,0
+MY-7824,Resort Hotel,123,2027,October,44,24,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,100.59,0,0
+MY-8051,Resort Hotel,145,2027,November,49,30,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,73.67,0,2
+MY-8150,Resort Hotel,229,2027,January,5,28,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,60.42,0,1
+MY-8205,Resort Hotel,255,2027,September,39,22,2,5,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,156,NULL,0,Transient,34.44,0,1
+MY-8260,Resort Hotel,244,2027,June,23,1,2,5,2,0,0,BB,THA,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,42.4,0,1
+MY-8357,Resort Hotel,197,2027,August,34,19,0,3,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,48.81,0,0
+MY-8558,Resort Hotel,383,2027,March,13,23,0,3,1,0,0,BB,MYS,Groups,0,0,0,No Deposit,315,NULL,0,Transient-Party,22.26,0,0
+MY-8725,Resort Hotel,339,2026,December,51,18,2,5,2,0,0,BB,IDN,Groups,0,0,0,Refundable,273,NULL,150,Transient-Party,42.83,0,0
+MY-8782,Resort Hotel,149,2027,January,3,12,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,130.39,0,1
+MY-8893,Resort Hotel,116,2027,December,49,2,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,30.74,0,0
+MY-8978,Resort Hotel,178,2027,November,45,4,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,37.5,0,0
+MY-9020,Resort Hotel,59,2027,April,14,2,2,2,2,0,0,HB,GBR,Online TA,0,0,0,No Deposit,242,NULL,0,Transient,63.6,0,2
+MY-9390,Resort Hotel,11,2027,May,21,18,0,1,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,22.79,0,0
+MY-9656,Resort Hotel,57,2027,March,11,10,1,4,2,0,0,BB,CHN,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,29.68,0,4
+MY-9676,Resort Hotel,79,2027,February,6,4,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,20.03,0,1
+MY-9910,Resort Hotel,86,2027,October,43,21,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,22.26,0,1
+MY-10445,Resort Hotel,25,2027,August,34,15,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,36.04,0,0
+MY-10453,Resort Hotel,86,2027,January,2,9,2,1,2,0,0,Undefined,MYS,Groups,0,0,0,Non Refund,67,NULL,0,Transient,24.38,0,0
+MY-10539,Resort Hotel,24,2027,February,9,24,0,1,1,0,0,BB,IDN,Groups,0,0,0,No Deposit,66,NULL,0,Transient-Party,19.92,0,0
+MY-10571,Resort Hotel,144,2027,July,28,6,4,14,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,440,NULL,0,Transient-Party,32.86,0,0
+MY-10574,Resort Hotel,144,2027,November,45,6,6,12,2,0,0,HB,AUS,Groups,0,0,0,No Deposit,440,NULL,0,Transient-Party,32.86,0,0
+MY-10594,Resort Hotel,27,2027,December,50,10,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,36.04,0,0
+MY-10646,Resort Hotel,186,2027,March,10,2,2,8,1,0,0,HB,MYS,Groups,0,0,0,No Deposit,273,NULL,0,Transient-Party,25.44,0,0
+MY-10732,Resort Hotel,50,2027,July,30,23,2,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,31.8,0,1
+MY-10835,Resort Hotel,223,2026,December,52,25,2,4,2,0,0,HB,SAU,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,50.88,0,2
+MY-11068,Resort Hotel,131,2027,February,8,14,2,5,2,0,0,HB,KOR,Groups,0,0,0,No Deposit,493,NULL,0,Transient-Party,42.4,0,0
+MY-11112,Resort Hotel,72,2027,February,9,24,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,31.8,0,1
+MY-11157,Resort Hotel,253,2027,May,21,22,2,5,1,0,0,BB,MYS,Groups,0,0,0,No Deposit,273,NULL,0,Transient-Party,22.26,0,0
+MY-11203,Resort Hotel,215,2027,April,16,17,2,2,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,43.88,0,2
+MY-11802,Resort Hotel,14,2027,September,36,3,0,2,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,48.34,0,2
+MY-11817,Resort Hotel,411,2027,June,23,1,1,5,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,37.68,0,0
+MY-11906,Resort Hotel,323,2027,April,16,15,2,5,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,38.16,0,0
+MY-12090,Resort Hotel,210,2027,November,46,7,2,5,2,0,0,FB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient,61.06,0,0
+MY-12342,Resort Hotel,109,2027,July,31,28,0,3,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,106.0,0,0
+MY-12436,Resort Hotel,263,2027,August,35,23,1,4,2,0,0,BB,THA,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,61.34,0,0
+MY-12570,Resort Hotel,335,2027,September,37,10,4,10,2,2,0,BB,IDN,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,102.06,0,0
+MY-12595,Resort Hotel,210,2027,April,16,15,2,3,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,87.98,0,1
+MY-12606,Resort Hotel,179,2027,November,45,2,0,5,2,0,0,HB,SGP,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,90.1,0,1
+MY-12611,Resort Hotel,51,2026,December,51,19,2,1,3,0,0,BB,SGP,Direct,0,0,0,No Deposit,250,NULL,0,Transient,127.73,0,0
+MY-12709,Resort Hotel,31,2027,April,14,3,1,1,1,0,0,BB,CHN,Online TA,0,0,0,No Deposit,242,NULL,0,Transient,106.0,0,1
+MY-12793,Resort Hotel,118,2027,February,7,9,0,5,2,2,0,BB,JPN,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,106.0,0,0
+MY-12955,Resort Hotel,272,2026,December,51,14,2,5,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,315,NULL,0,Contract,83.0,0,0
+MY-12998,Resort Hotel,193,2027,December,50,10,0,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,81.49,0,1
+MY-13337,Resort Hotel,184,2027,January,3,14,2,5,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,140.07,0,0
+MY-13340,Resort Hotel,338,2027,May,22,29,4,6,2,2,0,HB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,122.75,0,2
+MY-13341,Resort Hotel,289,2027,October,41,7,2,8,1,0,0,BB,CHN,Offline TA/TO,0,0,0,No Deposit,40,NULL,0,Contract,55.57,0,1
+MY-13924,Resort Hotel,1,2027,August,34,21,1,1,1,0,0,BB,GBR,Corporate,0,0,4,No Deposit,NULL,103,0,Transient,66.78,0,0
+MY-14109,Resort Hotel,237,2027,October,43,20,4,10,2,0,0,BB,IDN,Offline TA/TO,0,0,0,No Deposit,243,NULL,0,Contract,28.54,0,2
+MY-14175,Resort Hotel,7,2027,January,1,1,0,1,1,0,0,BB,MYS,Corporate,0,0,6,No Deposit,NULL,457,0,Transient,19.92,0,0
+MY-14307,Resort Hotel,4,2027,June,24,11,0,2,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,20.14,0,0
+MY-14384,Resort Hotel,2,2026,December,52,25,0,1,2,0,0,BB,MYS,Online TA,0,2,2,No Deposit,240,NULL,0,Transient-Party,22.79,0,1
+MY-14404,Resort Hotel,101,2027,February,8,20,2,1,2,2,0,HB,PHL,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,68.9,0,0
+MY-14484,Resort Hotel,0,2027,October,42,16,1,1,1,0,0,BB,MYS,Direct,0,0,4,No Deposit,NULL,NULL,0,Transient,28.09,0,0
+MY-14542,Resort Hotel,0,2027,January,2,8,0,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,36.57,1,0
+MY-14576,Resort Hotel,5,2027,July,29,14,0,1,1,0,0,BB,MYS,Corporate,0,0,0,No Deposit,NULL,154,0,Transient,19.92,0,0
+MY-14630,Resort Hotel,212,2026,December,52,20,4,10,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,243,NULL,0,Contract,37.03,0,0
+MY-14839,Resort Hotel,222,2027,April,15,4,2,4,2,0,0,FB,AUS,Groups,0,25,0,Non Refund,252,NULL,0,Transient,26.47,0,0
+MY-14855,Resort Hotel,222,2027,November,47,17,2,4,2,0,0,FB,MYS,Groups,0,25,0,Non Refund,252,NULL,0,Transient,26.47,0,0
+MY-15225,Resort Hotel,241,2027,April,15,7,2,8,2,0,0,BB,MYS,Offline TA/TO,1,0,1,No Deposit,243,NULL,0,Contract,37.74,0,3
+MY-15295,Resort Hotel,325,2027,April,15,4,2,5,2,0,0,BB,MYS,Online TA,1,0,1,No Deposit,147,NULL,0,Transient,39.18,0,3
+MY-15466,Resort Hotel,2,2027,January,3,14,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,78.27,1,0
+MY-15631,Resort Hotel,74,2027,September,39,20,1,1,3,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,134,NULL,0,Transient,76.56,0,1
+MY-15967,Resort Hotel,129,2027,February,7,13,2,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient-Party,66.78,0,1
+MY-16025,Resort Hotel,67,2027,June,24,12,4,6,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,110.35,0,1
+MY-16034,Resort Hotel,94,2026,December,52,21,1,3,2,0,1,HB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,109.18,1,1
+MY-16114,Resort Hotel,164,2026,December,52,21,1,4,2,1,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,78.97,0,1
+MY-16370,Resort Hotel,22,2027,October,42,14,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,90.67,1,1
+MY-16411,Resort Hotel,288,2026,December,51,15,0,4,2,0,0,BB,MYS,Online TA,0,1,0,No Deposit,240,NULL,0,Transient-Party,58.67,0,0
+MY-16512,Resort Hotel,0,2027,May,23,31,1,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,65.19,1,0
+MY-16631,Resort Hotel,52,2027,May,21,17,2,5,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,142,NULL,0,Transient,52.09,0,0
+MY-16966,Resort Hotel,258,2027,January,5,28,0,2,1,0,0,HB,MYS,Groups,0,0,0,No Deposit,245,NULL,0,Transient-Party,31.72,0,0
+MY-16985,Resort Hotel,52,2027,August,32,4,0,3,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,68.37,0,1
+MY-16992,Resort Hotel,146,2027,September,37,8,2,8,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,243,NULL,0,Contract,35.06,0,0
+MY-17277,Resort Hotel,272,2027,December,50,6,1,2,2,0,0,HB,JPN,Offline TA/TO,0,0,0,No Deposit,256,NULL,0,Transient-Party,38.69,0,0
+MY-17310,Resort Hotel,28,2027,February,9,22,2,5,1,0,0,BB,MYS,Offline TA/TO,1,0,1,No Deposit,69,NULL,0,Transient,19.92,0,0
+MY-17379,Resort Hotel,182,2027,November,47,14,2,5,1,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,2,NULL,0,Transient,22.9,0,0
+MY-17479,Resort Hotel,16,2027,January,2,4,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,32.6,0,1
+MY-17639,Resort Hotel,7,2027,February,6,2,0,3,2,0,0,BB,IND,Groups,0,0,0,No Deposit,NULL,223,0,Transient-Party,23.58,0,0
+MY-17699,Resort Hotel,283,2027,July,30,18,2,5,2,0,0,BB,GBR,Groups,0,0,0,No Deposit,273,NULL,0,Transient-Party,41.11,0,0
+MY-17806,Resort Hotel,0,2027,October,44,24,2,1,1,0,0,BB,SGP,Corporate,0,0,0,No Deposit,NULL,92,0,Transient,21.2,0,0
+MY-17924,Resort Hotel,1,2027,November,45,4,0,1,1,0,0,BB,MYS,Direct,1,0,4,No Deposit,NULL,NULL,0,Transient,23.85,1,0
+MY-18454,Resort Hotel,2,2027,September,37,8,0,2,2,0,0,BB,CHN,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,25.44,0,1
+MY-18461,Resort Hotel,0,2026,December,52,22,0,1,2,0,0,BB,SGP,Direct,1,0,1,No Deposit,NULL,NULL,0,Transient,20.14,0,0
+MY-18666,Resort Hotel,2,2027,May,20,13,0,2,1,0,0,BB,MYS,Corporate,1,0,5,No Deposit,NULL,94,0,Transient-Party,19.92,0,0
+MY-18667,Resort Hotel,4,2027,October,40,2,0,1,1,0,0,BB,MYS,Corporate,1,0,6,No Deposit,NULL,94,0,Transient,71.55,0,0
+MY-18930,Resort Hotel,19,2027,June,26,23,0,2,1,0,0,BB,MYS,Groups,0,0,0,No Deposit,NULL,343,0,Transient-Party,19.92,0,0
+MY-18991,Resort Hotel,5,2027,February,8,20,0,1,2,0,0,BB,CHN,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,32.01,1,1
+MY-19530,Resort Hotel,93,2027,August,34,17,2,5,2,0,0,BB,SGP,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,21.47,0,1
+MY-19545,Resort Hotel,20,2027,January,3,15,2,2,2,0,0,BB,CHN,Direct,0,0,0,No Deposit,250,NULL,0,Transient,33.92,0,1
+MY-19607,Resort Hotel,24,2027,August,35,23,0,0,2,0,0,HB,IDN,Offline TA/TO,0,0,0,No Deposit,171,NULL,0,Transient-Party,0.0,0,1
+MY-19755,Resort Hotel,112,2026,December,51,19,2,1,2,0,0,Undefined,MYS,Groups,0,0,0,No Deposit,NULL,NULL,0,Transient-Party,119.08,0,0
+MY-19894,Resort Hotel,5,2027,April,17,23,2,2,2,0,0,HB,CHN,Groups,0,0,0,No Deposit,NULL,174,0,Transient-Party,36.04,0,0
+MY-19898,Resort Hotel,0,2027,March,14,29,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,25.44,0,2
+MY-19906,Resort Hotel,5,2027,November,47,20,2,2,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,NULL,174,0,Transient-Party,36.04,0,0
+MY-20073,Resort Hotel,1,2027,September,36,3,0,1,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,43.46,1,2
+MY-20672,Resort Hotel,2,2027,August,33,8,1,0,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient-Party,30.74,0,0
+MY-20714,Resort Hotel,0,2027,June,24,10,0,3,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,34.09,0,0
+MY-20838,Resort Hotel,23,2027,March,13,27,2,3,2,0,0,Undefined,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,52.36,1,1
+MY-20919,Resort Hotel,1,2027,October,43,19,0,1,1,0,0,BB,MYS,Online TA,1,0,6,No Deposit,240,NULL,0,Transient,39.75,1,2
+MY-21041,Resort Hotel,5,2027,November,48,22,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,34.45,0,1
+MY-21114,Resort Hotel,0,2027,March,10,2,0,2,1,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,22.79,1,0
+MY-21158,Resort Hotel,17,2027,March,11,11,0,2,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,23.85,1,0
+MY-21284,Resort Hotel,1,2027,April,15,6,0,1,1,0,0,BB,IDN,Offline TA/TO,0,0,0,No Deposit,15,NULL,0,Transient,19.92,1,0
+MY-21374,Resort Hotel,10,2027,June,23,4,2,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,242,NULL,0,Transient-Party,25.44,0,1
+MY-21514,Resort Hotel,83,2027,March,12,16,0,3,2,0,0,BB,CHN,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,33.14,0,1
+MY-21520,Resort Hotel,19,2027,May,20,9,2,5,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,314,NULL,0,Transient,19.92,0,0
+MY-21645,Resort Hotel,5,2027,December,49,4,2,3,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,NULL,NULL,0,Transient-Party,42.93,0,0
+MY-21795,Resort Hotel,0,2027,April,18,25,1,0,1,0,0,BB,SGP,Corporate,1,0,1,No Deposit,NULL,400,0,Transient,31.0,0,0
+MY-22249,Resort Hotel,4,2027,November,47,20,2,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,31.63,0,1
+MY-22375,Resort Hotel,31,2027,June,25,14,1,4,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,42.93,1,0
+MY-22433,Resort Hotel,126,2027,April,16,16,0,2,2,0,0,BB,SAU,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,30.74,1,2
+MY-22747,Resort Hotel,68,2027,November,47,18,0,1,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,59.89,0,0
+MY-22855,Resort Hotel,1,2027,May,21,20,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,29.08,0,0
+MY-23172,Resort Hotel,249,2027,September,39,20,2,5,2,0,0,BB,MYS,Groups,0,0,3,No Deposit,273,NULL,0,Transient-Party,31.99,0,0
+MY-23210,Resort Hotel,1,2027,April,15,6,0,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,34.45,0,0
+MY-23223,Resort Hotel,12,2027,December,50,11,2,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,34.62,1,1
+MY-23248,Resort Hotel,0,2027,September,37,10,0,2,2,0,0,BB,CHN,Direct,1,0,0,No Deposit,NULL,NULL,0,Transient,48.23,1,0
+MY-23506,Resort Hotel,2,2027,October,44,28,0,2,2,0,0,BB,CHN,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,34.45,0,1
+MY-23640,Resort Hotel,0,2026,December,53,27,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,34.45,0,1
+MY-23808,Resort Hotel,33,2027,January,4,21,0,2,1,0,0,BB,GBR,Corporate,1,0,8,No Deposit,NULL,154,0,Transient,71.55,0,0
+MY-23893,Resort Hotel,101,2027,January,2,6,2,5,2,0,0,BB,IDN,Offline TA/TO,0,0,0,No Deposit,253,NULL,0,Transient,27.3,0,0
+MY-24114,Resort Hotel,38,2027,June,26,24,2,6,2,0,0,HB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,82.15,0,0
+MY-24219,Resort Hotel,236,2027,May,20,9,2,1,1,0,0,BB,MYS,Groups,0,0,0,No Deposit,315,NULL,0,Transient-Party,25.44,1,0
+MY-24230,Resort Hotel,236,2027,December,49,4,2,1,1,0,0,BB,MYS,Groups,0,0,0,No Deposit,315,NULL,0,Transient-Party,22.26,0,0
+MY-24342,Resort Hotel,18,2027,March,11,12,0,0,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,0.0,0,0
+MY-24489,Resort Hotel,36,2027,February,7,12,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,47.17,1,1
+MY-24872,Resort Hotel,143,2027,October,42,16,0,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,0.0,0,1
+MY-25138,Resort Hotel,2,2027,April,14,1,0,1,1,0,0,BB,AUS,Corporate,1,0,3,No Deposit,NULL,154,0,Transient,19.92,0,0
+MY-25324,Resort Hotel,114,2027,September,37,9,2,8,2,0,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,314,NULL,0,Transient,51.9,0,1
+MY-25369,Resort Hotel,146,2027,March,14,28,4,7,2,0,0,BB,IDN,Offline TA/TO,0,0,0,No Deposit,8,NULL,0,Transient,42.94,0,0
+MY-25640,Resort Hotel,169,2027,June,27,29,4,10,2,1,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,314,NULL,0,Transient,55.13,0,3
+MY-25652,Resort Hotel,0,2027,January,3,11,1,0,3,0,0,BB,CHN,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,84.27,0,1
+MY-25687,Resort Hotel,85,2027,August,33,10,0,4,2,1,0,FB,MYS,Offline TA/TO,0,0,0,No Deposit,5,NULL,0,Transient-Party,79.76,1,0
+MY-25830,Resort Hotel,167,2027,November,46,11,3,8,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,40,NULL,0,Contract,31.69,0,0
+MY-25916,Resort Hotel,132,2027,August,34,21,2,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,91.16,0,1
+MY-25951,Resort Hotel,134,2027,October,44,28,2,3,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,74.2,0,1
+MY-26042,Resort Hotel,274,2027,September,39,23,4,10,2,0,0,HB,CHN,Offline TA/TO,1,0,1,No Deposit,40,NULL,0,Contract,80.3,0,1
+MY-26079,Resort Hotel,179,2027,July,28,7,2,9,2,0,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,40,NULL,0,Transient-Party,56.47,0,3
+MY-26156,Resort Hotel,129,2027,November,47,15,2,5,3,0,0,BB,CHN,Offline TA/TO,0,0,0,No Deposit,253,NULL,0,Transient,85.65,0,0
+MY-26475,Resort Hotel,19,2027,June,23,5,2,2,2,0,0,Undefined,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,152.69,0,3
+MY-26553,Resort Hotel,179,2027,February,6,5,2,2,2,0,0,BB,GBR,Offline TA/TO,0,0,0,No Deposit,96,NULL,0,Transient-Party,55.92,0,1
+MY-26579,Resort Hotel,56,2027,July,27,3,2,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,105.47,0,2
+MY-26765,Resort Hotel,9,2027,July,31,28,0,3,2,0,0,BB,AUS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,120.31,0,1
+MY-26801,Resort Hotel,72,2027,February,8,15,1,1,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,109.74,1,0
+MY-26804,Resort Hotel,10,2027,February,6,3,2,4,1,1,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,128.43,0,1
+MY-26961,Resort Hotel,42,2027,August,33,11,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,196,NULL,0,Transient-Party,124.55,0,0
+MY-26975,Resort Hotel,83,2027,May,22,23,2,4,2,0,0,BB,MYS,Online TA,1,0,0,No Deposit,240,NULL,0,Transient,121.9,0,2
+MY-27050,Resort Hotel,154,2027,June,24,6,2,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient-Party,123.38,0,1
+MY-27110,Resort Hotel,54,2027,September,39,25,1,1,2,2,0,BB,AUS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,147.87,1,0
+MY-27244,Resort Hotel,82,2027,August,34,19,4,10,2,2,0,BB,MYS,Direct,1,0,1,No Deposit,250,NULL,0,Transient,168.54,1,3
+MY-27274,Resort Hotel,67,2027,November,45,3,0,2,2,1,0,BB,MYS,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,95.15,0,2
+MY-27313,Resort Hotel,214,2027,February,7,11,2,8,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,109.29,0,2
+MY-27346,Resort Hotel,12,2027,September,38,15,0,3,3,0,0,HB,MYS,Online TA,0,0,0,No Deposit,339,NULL,0,Transient,125.93,0,0
+MY-27401,Resort Hotel,7,2027,June,27,27,2,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient-Party,118.19,1,1
+MY-27482,Resort Hotel,98,2026,December,52,25,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,105.79,0,1
+MY-27606,Resort Hotel,6,2027,January,2,7,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,84.27,0,2
+MY-27617,Resort Hotel,9,2027,April,17,22,0,3,2,1,0,BB,AUS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,117.13,1,0
+MY-27665,Resort Hotel,170,2027,August,32,2,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,81.62,0,0
+MY-27749,Resort Hotel,231,2027,February,7,10,2,5,3,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,196,NULL,0,Transient,53.9,0,1
+MY-27773,Resort Hotel,240,2027,June,27,29,2,5,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,143,NULL,0,Transient,31.69,0,0
+MY-27827,Resort Hotel,139,2027,December,50,11,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,80.03,1,2
+MY-27897,Resort Hotel,339,2027,February,6,2,0,2,1,0,0,BB,SAU,Groups,0,0,2,No Deposit,NULL,223,0,Transient-Party,31.8,0,0
+MY-28009,Resort Hotel,336,2027,February,6,3,0,3,1,0,0,BB,MYS,Groups,0,0,0,No Deposit,NULL,223,0,Transient-Party,33.92,0,0
+MY-28114,Resort Hotel,39,2027,November,49,29,1,2,2,0,0,BB,PHL,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,55.48,0,1
+MY-28204,Resort Hotel,336,2027,March,11,11,2,8,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,NULL,223,0,Transient,38.48,0,0
+MY-28323,Resort Hotel,13,2027,October,44,27,0,1,1,0,0,BB,MYS,Direct,0,0,0,No Deposit,72,NULL,0,Transient,34.45,1,0
+MY-28405,Resort Hotel,255,2027,April,17,22,0,3,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,NULL,NULL,0,Transient,67.67,0,2
+MY-28613,Resort Hotel,45,2027,September,38,14,2,5,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,81.62,0,1
+MY-28677,Resort Hotel,81,2027,January,2,4,1,1,2,0,0,BB,SGP,Groups,0,0,0,No Deposit,NULL,NULL,0,Transient-Party,38.69,1,0
+MY-28691,Resort Hotel,383,2027,July,31,31,2,1,1,0,0,BB,MYS,Groups,0,0,0,No Deposit,315,NULL,0,Transient-Party,22.26,0,0
+MY-29306,Resort Hotel,80,2027,October,44,25,1,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,NULL,NULL,0,Transient-Party,60.95,1,0
+MY-29440,Resort Hotel,10,2027,April,16,15,0,3,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,58.83,1,1
+MY-29491,Resort Hotel,44,2027,August,32,1,2,5,3,0,0,HB,AUS,Offline TA/TO,0,0,0,No Deposit,69,NULL,0,Transient,68.61,0,0
+MY-29503,Resort Hotel,17,2027,March,10,1,1,1,2,0,0,BB,IDN,Corporate,0,0,0,No Deposit,NULL,317,0,Transient-Party,33.39,0,0
+MY-29571,Resort Hotel,5,2027,February,7,9,0,2,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient-Party,20.14,0,2
+MY-29629,Resort Hotel,121,2026,December,51,13,3,5,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,37.34,0,2
+MY-29751,Resort Hotel,99,2027,June,24,12,0,1,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,20.03,0,1
+MY-29902,Resort Hotel,26,2027,June,26,20,2,2,2,0,0,BB,SAU,Direct,0,0,0,No Deposit,250,NULL,0,Transient,24.26,0,0
+MY-30230,Resort Hotel,19,2027,January,3,10,2,5,2,0,0,Undefined,MYS,Offline TA/TO,0,0,0,No Deposit,464,NULL,0,Transient,34.98,0,0
+MY-30318,Resort Hotel,40,2027,March,10,5,2,4,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,339,NULL,0,Transient,27.48,0,0
+MY-30377,Resort Hotel,15,2027,July,30,23,1,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,314,NULL,0,Transient,21.41,0,0
+MY-30518,Resort Hotel,58,2027,April,17,24,2,5,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,20.03,0,2
+MY-30522,Resort Hotel,24,2027,March,11,7,4,9,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,171,NULL,0,Transient,28.62,0,0
+MY-30542,Resort Hotel,11,2026,December,51,15,0,1,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,36.06,0,1
+MY-30617,Resort Hotel,4,2026,December,53,27,2,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,242,NULL,0,Transient,25.44,0,1
+MY-30725,Resort Hotel,5,2027,August,32,2,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,28.62,1,0
+MY-30745,Resort Hotel,40,2027,January,4,23,0,1,2,0,0,BB,IDN,Direct,0,0,0,No Deposit,250,NULL,0,Group,72.72,1,2
+MY-30946,Resort Hotel,16,2027,October,42,16,0,1,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient-Party,34.45,0,0
+MY-31052,Resort Hotel,51,2027,July,27,3,1,1,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,41.34,0,2
+MY-31074,Resort Hotel,0,2027,March,12,14,0,0,2,0,0,BB,MYS,Direct,1,0,0,No Deposit,NULL,NULL,0,Transient,0.0,0,0
+MY-31088,Resort Hotel,33,2027,August,32,1,0,0,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,0.0,0,2
+MY-31174,Resort Hotel,26,2027,February,7,9,1,5,2,0,0,HB,AUS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,50.35,0,2
+MY-31275,Resort Hotel,2,2027,April,15,10,1,1,1,0,0,BB,JPN,Offline TA/TO,1,0,1,No Deposit,146,NULL,0,Group,20.14,1,0
+MY-31433,Resort Hotel,164,2027,June,24,11,2,3,1,0,0,Undefined,MYS,Online TA,0,0,0,No Deposit,314,NULL,0,Transient,28.96,0,0
+MY-31638,Resort Hotel,157,2027,August,32,4,2,5,2,0,0,HB,GBR,Offline TA/TO,0,0,0,No Deposit,171,NULL,0,Transient,43.62,1,0
+MY-32041,Resort Hotel,74,2027,February,6,1,1,0,2,0,0,BB,JPN,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,20.16,0,1
+MY-32273,Resort Hotel,0,2027,April,17,20,0,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,25.44,0,1
+MY-32295,Resort Hotel,1,2027,January,3,15,0,1,2,0,0,BB,IDN,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,23.85,0,0
+MY-32315,Resort Hotel,0,2027,January,5,29,0,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,35.51,1,0
+MY-32465,Resort Hotel,0,2027,March,10,4,0,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,40.28,0,0
+MY-32598,Resort Hotel,0,2027,April,15,6,0,4,1,0,0,BB,MYS,Direct,1,0,0,No Deposit,NULL,NULL,0,Transient,22.79,0,2
+MY-32659,Resort Hotel,5,2027,November,46,8,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,25.44,0,1
+MY-32696,Resort Hotel,1,2027,May,19,5,0,2,1,0,0,BB,SGP,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,38.16,1,1
+MY-33285,Resort Hotel,0,2027,January,4,21,0,1,3,1,0,BB,CHN,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,0.0,0,0
+MY-33442,Resort Hotel,115,2027,November,46,10,2,5,2,2,0,HB,JPN,Online TA,0,0,0,No Deposit,314,NULL,0,Transient,41.26,0,0
+MY-33498,Resort Hotel,22,2027,July,28,8,0,2,2,0,0,Undefined,MYS,Groups,0,0,0,No Deposit,68,NULL,0,Transient-Party,31.8,0,0
+MY-33499,Resort Hotel,22,2027,January,5,24,2,0,2,0,0,Undefined,MYS,Groups,0,0,0,No Deposit,68,NULL,0,Transient-Party,31.8,0,0
+MY-33667,Resort Hotel,119,2027,January,3,12,2,5,3,1,0,HB,GBR,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,71.55,0,1
+MY-33681,Resort Hotel,91,2027,January,3,13,0,3,2,0,0,BB,AUS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,27.56,0,1
+MY-33795,Resort Hotel,7,2027,November,46,9,0,3,1,0,0,BB,IND,Groups,0,0,0,No Deposit,NULL,223,0,Transient-Party,19.92,0,0
+MY-33964,Resort Hotel,5,2027,July,28,5,1,0,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,468,NULL,0,Transient,25.44,0,0
+MY-33980,Resort Hotel,145,2027,August,34,17,2,9,2,0,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,40,NULL,0,Contract,19.92,0,0
+MY-34036,Resort Hotel,29,2027,November,49,28,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,58.3,0,1
+MY-34294,Resort Hotel,2,2027,May,19,8,1,1,2,0,0,HB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,54.06,0,0
+MY-34302,Resort Hotel,1,2027,November,46,8,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,43.46,1,1
+MY-34422,Resort Hotel,0,2027,May,19,8,0,1,1,0,0,HB,IDN,Corporate,0,0,0,No Deposit,NULL,59,0,Transient,42.93,0,0
+MY-34512,Resort Hotel,241,2027,August,35,24,2,5,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,273,NULL,0,Transient-Party,22.05,0,0
+MY-34764,Resort Hotel,150,2027,October,41,9,2,5,2,0,0,BB,SGP,Direct,0,0,0,No Deposit,250,NULL,0,Transient,22.25,0,1
+MY-34933,Resort Hotel,152,2027,January,2,6,0,4,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,NULL,223,0,Transient-Party,28.22,1,0
+MY-35152,Resort Hotel,108,2027,September,37,6,1,4,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,40,NULL,0,Contract,37.31,0,0
+MY-35344,Resort Hotel,192,2027,October,40,2,1,1,2,0,0,BB,IND,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,42.93,0,1
+MY-35465,Resort Hotel,177,2027,November,49,30,2,5,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,53.11,1,0
+MY-35538,Resort Hotel,203,2027,August,34,18,0,2,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,502,NULL,0,Transient-Party,47.7,0,1
+MY-35597,Resort Hotel,31,2027,June,24,8,1,5,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,298,NULL,0,Transient-Party,49.29,0,0
+MY-35615,Resort Hotel,31,2027,February,6,3,2,4,2,0,0,HB,KOR,Groups,0,0,0,No Deposit,298,NULL,0,Transient-Party,49.29,0,0
+MY-35738,Resort Hotel,30,2027,September,38,18,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient-Party,48.76,1,0
+MY-36123,Resort Hotel,272,2027,May,23,31,3,7,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,40,NULL,0,Contract,37.6,0,1
+MY-36268,Resort Hotel,156,2027,October,40,2,2,5,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,434,NULL,0,Transient-Party,48.76,0,0
+MY-36507,Resort Hotel,97,2026,December,53,30,2,5,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,45.36,0,0
+MY-36562,Resort Hotel,11,2027,April,16,17,2,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,38.52,0,1
+MY-36844,Resort Hotel,300,2027,September,40,30,2,6,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,NULL,223,99,Transient-Party,33.29,0,0
+MY-37194,Resort Hotel,289,2027,July,30,23,2,5,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,8,NULL,0,Transient,32.39,0,0
+MY-37384,Resort Hotel,169,2027,August,36,31,0,1,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,251,NULL,0,Transient,42.4,0,0
+MY-37486,Resort Hotel,101,2027,July,29,15,2,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,63.6,0,1
+MY-37553,Resort Hotel,224,2027,October,40,1,2,5,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,243,NULL,0,Contract,51.09,0,1
+MY-37598,Resort Hotel,1,2027,October,42,11,1,1,2,0,0,BB,GBR,Online TA,0,0,0,No Deposit,306,NULL,0,Transient,49.19,0,0
+MY-37617,Resort Hotel,137,2027,September,38,15,2,5,2,0,0,HB,JPN,Online TA,0,0,0,No Deposit,196,NULL,0,Transient,61.11,0,0
+MY-37689,Resort Hotel,124,2027,August,33,11,2,4,1,0,0,BB,KOR,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,62.03,0,2
+MY-37747,Resort Hotel,327,2027,March,12,20,2,1,2,0,0,BB,CHN,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,39.35,0,2
+MY-37813,Resort Hotel,2,2027,January,2,9,0,1,1,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,34.45,1,0
+MY-38045,Resort Hotel,6,2027,September,40,26,2,3,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,87.13,0,1
+MY-38238,Resort Hotel,316,2027,April,17,19,2,5,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,242,NULL,0,Transient,69.74,0,1
+MY-38501,Resort Hotel,102,2027,March,11,13,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,118.19,0,1
+MY-38793,Resort Hotel,165,2026,December,51,14,3,5,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,106.0,0,1
+MY-38875,Resort Hotel,266,2027,February,6,1,1,3,2,0,0,BB,CHN,Offline TA/TO,0,0,0,No Deposit,436,NULL,0,Transient-Party,68.32,0,1
+MY-38905,Resort Hotel,22,2026,December,52,25,0,2,3,0,0,BB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,171.72,0,2
+MY-38910,Resort Hotel,201,2027,May,19,4,4,10,2,0,1,BB,MYS,Offline TA/TO,0,0,0,No Deposit,177,NULL,0,Transient,59.73,0,2
+MY-38940,Resort Hotel,229,2027,March,14,30,0,4,3,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,410,NULL,0,Transient,83.36,0,1
+MY-39172,Resort Hotel,32,2027,June,24,12,2,3,2,0,0,HB,SGP,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,146.28,0,2
+MY-39201,Resort Hotel,229,2027,July,28,9,2,5,2,1,0,BB,MYS,Direct,0,0,0,No Deposit,250,NULL,0,Transient,89.72,0,0
+MY-39278,Resort Hotel,25,2027,March,13,27,2,5,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,40,NULL,0,Group,64.4,0,2
+MY-39294,Resort Hotel,27,2027,June,26,25,0,1,2,0,0,BB,SGP,Online TA,0,0,0,No Deposit,241,NULL,0,Transient,96.04,1,2
+MY-39335,Resort Hotel,5,2027,July,30,21,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,111.3,0,1
+MY-39349,Resort Hotel,0,2027,August,33,14,0,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,95.4,0,0
+MY-39360,Resort Hotel,0,2027,July,30,20,0,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,85.38,0,1
+MY-39451,Resort Hotel,15,2026,December,52,25,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,240,NULL,0,Transient,111.3,0,2
+MY-39533,Resort Hotel,60,2027,March,11,10,2,8,2,0,0,BB,AUS,Offline TA/TO,0,0,0,No Deposit,40,NULL,0,Contract,72.61,0,0
+MY-39613,Resort Hotel,199,2027,September,40,28,2,6,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient,59.6,0,0
+MY-39695,Resort Hotel,210,2027,July,31,27,2,5,2,2,0,HB,CHN,Direct,0,0,0,No Deposit,250,NULL,0,Transient,147.89,0,1
+MY-39701,Resort Hotel,0,2027,March,14,30,0,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,129.32,1,0
+MY-39891,Resort Hotel,66,2027,April,17,22,2,5,3,0,0,FB,MYS,Online TA,0,0,0,No Deposit,468,NULL,0,Transient,146.52,0,0
+MY-39990,Resort Hotel,61,2027,November,47,16,2,5,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,243,NULL,0,Transient,72.61,0,2
+MY-40108,City Hotel,76,2027,September,37,6,1,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,40.54,0,1
+MY-40166,City Hotel,96,2027,April,18,28,0,3,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,17,NULL,0,Transient-Party,50.08,0,0
+MY-40402,City Hotel,84,2027,March,14,28,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,8,NULL,0,Transient,40.54,0,2
+MY-40536,City Hotel,0,2027,January,5,28,0,0,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,0.0,0,0
+MY-40592,City Hotel,117,2027,September,40,29,0,3,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,17,NULL,0,Transient-Party,50.08,0,0
+MY-40617,City Hotel,28,2027,July,31,30,2,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-40659,City Hotel,0,2027,May,20,13,0,1,1,0,0,BB,GBR,Complementary,0,0,0,No Deposit,NULL,45,0,Transient,0.0,0,0
+MY-40723,City Hotel,12,2027,August,35,22,2,1,2,0,0,BB,MYS,Corporate,0,0,0,No Deposit,NULL,38,0,Transient-Party,34.45,0,0
+MY-41288,City Hotel,39,2027,July,27,2,0,2,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient-Party,53.8,0,0
+MY-41360,City Hotel,16,2027,June,26,24,0,2,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,17,NULL,0,Transient-Party,55.12,0,0
+MY-41542,City Hotel,1,2027,August,34,15,1,0,1,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,60.42,0,0
+MY-41609,City Hotel,0,2027,September,38,17,0,2,2,1,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,51.41,0,3
+MY-41670,City Hotel,3,2027,June,25,19,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,56.18,0,2
+MY-41858,City Hotel,4,2027,May,20,11,0,4,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-41948,City Hotel,17,2027,March,12,16,0,5,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,55.65,0,2
+MY-42030,City Hotel,12,2027,April,14,2,0,1,1,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,41.87,0,0
+MY-42309,City Hotel,1,2027,December,49,4,2,1,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,3,NULL,0,Transient-Party,0.0,0,0
+MY-42457,City Hotel,55,2027,February,8,18,0,2,2,0,0,BB,IDN,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,39.75,0,0
+MY-42482,City Hotel,55,2027,January,3,16,1,1,2,0,0,BB,IND,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,39.75,0,0
+MY-42496,City Hotel,55,2027,July,31,25,2,0,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,39.75,0,0
+MY-42498,City Hotel,55,2027,April,15,10,1,1,2,0,0,BB,SGP,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,39.75,0,0
+MY-42519,City Hotel,55,2027,January,3,16,1,1,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,39.75,0,0
+MY-42583,City Hotel,5,2027,June,27,30,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,11,NULL,0,Transient,39.88,0,0
+MY-42642,City Hotel,0,2027,September,37,11,0,1,2,0,0,BB,GBR,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,60.42,0,0
+MY-42677,City Hotel,69,2026,December,52,23,0,2,2,0,0,BB,IDN,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-42680,City Hotel,86,2027,June,24,8,0,2,2,0,0,BB,KOR,Corporate,0,0,0,No Deposit,NULL,68,0,Transient-Party,53.0,0,0
+MY-42704,City Hotel,86,2027,February,7,7,2,0,1,0,0,BB,THA,Corporate,0,0,0,No Deposit,NULL,68,0,Transient-Party,47.7,0,0
+MY-42715,City Hotel,69,2027,July,28,10,1,1,2,0,0,BB,JPN,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-42727,City Hotel,69,2027,September,40,29,0,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-42736,City Hotel,69,2027,October,40,1,0,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-42741,City Hotel,69,2027,September,39,24,0,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-42748,City Hotel,86,2027,March,14,30,0,3,2,0,0,BB,MYS,Corporate,0,0,0,No Deposit,NULL,68,0,Transient-Party,53.0,0,0
+MY-42778,City Hotel,44,2027,August,32,1,2,0,2,0,0,HB,SGP,Groups,0,0,0,Non Refund,41,NULL,0,Transient,66.78,0,0
+MY-42780,City Hotel,44,2027,August,32,6,0,2,2,0,0,HB,MYS,Groups,0,0,0,Non Refund,41,NULL,0,Transient,66.78,0,0
+MY-42787,City Hotel,44,2027,November,45,6,1,1,2,0,0,HB,MYS,Groups,0,0,0,Non Refund,41,NULL,0,Transient,66.78,0,0
+MY-42951,City Hotel,3,2027,August,35,23,1,1,2,0,0,BB,IDN,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,53.0,0,0
+MY-42952,City Hotel,72,2027,September,38,14,0,2,1,0,0,HB,MYS,Groups,0,0,0,No Deposit,30,NULL,0,Transient-Party,51.94,0,0
+MY-43018,City Hotel,92,2027,January,4,17,2,2,2,1,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,22,NULL,0,Transient,47.46,0,0
+MY-43609,City Hotel,60,2027,March,14,31,0,2,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,20,NULL,0,Transient-Party,0.0,0,0
+MY-43862,City Hotel,192,2027,April,18,26,1,4,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient-Party,54.06,0,0
+MY-44024,City Hotel,68,2027,August,32,4,0,2,2,0,0,BB,IDN,Offline TA/TO,0,0,0,No Deposit,20,NULL,0,Transient-Party,25.44,0,0
+MY-44072,City Hotel,92,2027,October,44,25,1,0,2,0,0,BB,SGP,Groups,0,0,0,Non Refund,1,NULL,0,Transient,90.1,0,0
+MY-44587,City Hotel,210,2027,April,16,15,1,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,12,NULL,0,Transient-Party,38.56,0,0
+MY-44596,City Hotel,210,2027,June,24,11,2,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,12,NULL,0,Transient-Party,38.56,0,0
+MY-44597,City Hotel,210,2027,September,37,11,2,2,2,0,0,HB,THA,Offline TA/TO,0,0,0,No Deposit,12,NULL,0,Transient-Party,45.58,0,0
+MY-44862,City Hotel,36,2027,February,9,21,2,1,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,26,NULL,0,Transient-Party,59.36,0,0
+MY-45121,City Hotel,84,2027,May,19,2,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,8,NULL,0,Transient,47.3,0,2
+MY-45193,City Hotel,73,2027,February,9,22,1,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,47.3,0,2
+MY-45255,City Hotel,81,2027,February,6,6,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,47.3,0,2
+MY-45269,City Hotel,69,2027,August,35,22,2,1,2,0,0,BB,CHN,Groups,0,0,0,No Deposit,37,NULL,58,Transient-Party,45.41,0,0
+MY-45291,City Hotel,69,2027,October,44,28,0,3,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,37,NULL,58,Transient-Party,45.41,0,0
+MY-45311,City Hotel,69,2027,February,6,5,1,2,2,0,0,BB,SAU,Groups,0,0,0,No Deposit,37,NULL,58,Transient-Party,45.41,0,0
+MY-45321,City Hotel,69,2027,August,34,21,2,1,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,37,NULL,58,Transient-Party,45.41,0,0
+MY-45330,City Hotel,69,2027,August,35,22,2,1,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,37,NULL,58,Transient-Party,45.41,0,0
+MY-45345,City Hotel,132,2027,September,37,10,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,47.3,0,1
+MY-45352,City Hotel,61,2027,August,35,25,0,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient,38.29,0,1
+MY-45358,City Hotel,35,2027,July,28,4,2,0,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient,40.54,0,1
+MY-45556,City Hotel,123,2027,January,5,24,2,1,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,31.8,0,0
+MY-45566,City Hotel,123,2027,September,39,23,0,3,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,31.8,0,0
+MY-45800,City Hotel,98,2027,February,9,21,2,1,1,0,0,BB,MYS,Groups,0,0,0,No Deposit,37,NULL,0,Transient-Party,37.1,0,0
+MY-45987,City Hotel,134,2027,May,22,25,0,4,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,3,NULL,91,Transient,34.45,0,0
+MY-46129,City Hotel,100,2027,November,48,24,0,3,2,0,0,BB,GBR,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,38.29,0,2
+MY-46191,City Hotel,10,2027,July,28,6,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,46.11,0,0
+MY-46201,City Hotel,115,2027,March,14,28,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,38.29,0,1
+MY-46430,City Hotel,19,2027,January,2,4,1,2,2,2,0,BB,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,103.18,1,0
+MY-46605,City Hotel,12,2027,March,12,16,0,3,1,0,0,BB,GBR,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,33.59,0,0
+MY-46910,City Hotel,22,2027,July,27,3,6,14,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,37.74,0,0
+MY-47054,City Hotel,32,2027,October,43,18,1,2,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,38.64,0,0
+MY-47263,City Hotel,38,2027,October,41,5,0,3,2,0,0,BB,SGP,Direct,0,0,0,No Deposit,14,NULL,0,Transient-Party,35.78,0,0
+MY-47266,City Hotel,11,2027,February,10,28,9,20,1,0,0,BB,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,54.79,0,0
+MY-47334,City Hotel,44,2027,August,35,26,0,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,44,NULL,3,Transient,39.75,0,0
+MY-47352,City Hotel,44,2027,August,32,6,1,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,44,NULL,3,Transient,39.75,0,0
+MY-47454,City Hotel,37,2027,October,40,1,1,2,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,37.05,0,0
+MY-47588,City Hotel,1,2027,June,24,12,2,1,1,0,0,BB,IDN,Offline TA/TO,0,0,0,No Deposit,134,NULL,0,Transient-Party,31.8,0,0
+MY-47594,City Hotel,54,2027,June,24,11,0,1,2,0,0,SC,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,46.38,1,0
+MY-47611,City Hotel,1,2027,May,20,14,1,2,1,0,0,BB,GBR,Offline TA/TO,0,0,0,No Deposit,134,NULL,0,Transient-Party,31.8,0,0
+MY-47613,City Hotel,1,2027,October,44,29,1,2,1,0,0,BB,CHN,Offline TA/TO,0,0,0,No Deposit,134,NULL,0,Transient-Party,31.8,0,0
+MY-47615,City Hotel,1,2027,June,26,21,1,2,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,134,NULL,0,Transient-Party,31.8,0,0
+MY-47619,City Hotel,1,2027,January,4,21,0,3,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,134,NULL,0,Transient-Party,31.8,0,0
+MY-47629,City Hotel,1,2027,June,25,14,1,2,1,0,0,BB,GBR,Offline TA/TO,0,0,0,No Deposit,134,NULL,0,Transient-Party,31.8,0,0
+MY-47630,City Hotel,1,2027,October,44,27,0,3,1,0,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,134,NULL,0,Transient-Party,31.8,0,0
+MY-47665,City Hotel,1,2027,October,42,13,0,3,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,134,NULL,0,Transient-Party,31.8,0,0
+MY-47687,City Hotel,1,2027,April,18,27,0,3,1,0,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,134,NULL,0,Transient-Party,31.8,0,0
+MY-47850,City Hotel,60,2027,October,44,29,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,44.76,0,0
+MY-48016,City Hotel,70,2027,January,3,15,1,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,41.5,0,0
+MY-48075,City Hotel,106,2027,September,37,11,4,7,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,8,NULL,0,Transient,58.71,0,0
+MY-48094,City Hotel,73,2027,July,31,26,1,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,41.9,0,1
+MY-48140,City Hotel,80,2026,December,51,16,0,4,2,0,0,BB,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,42.57,0,1
+MY-48448,City Hotel,88,2027,May,22,27,1,3,2,0,0,BB,KOR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,47.01,0,0
+MY-48617,City Hotel,89,2027,April,18,30,1,2,2,0,0,BB,THA,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,51.04,0,1
+MY-48618,City Hotel,8,2027,May,21,17,1,2,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,98.41,0,0
+MY-48761,City Hotel,112,2027,March,12,17,0,2,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,1,NULL,0,Transient,33.92,0,0
+MY-48794,City Hotel,79,2027,October,43,19,1,5,2,0,0,BB,JPN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,43.7,0,0
+MY-48909,City Hotel,53,2027,October,41,9,0,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,65.35,0,0
+MY-48977,City Hotel,79,2027,February,6,1,1,5,2,0,0,BB,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,50.46,0,0
+MY-49209,City Hotel,73,2027,September,38,16,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,56.76,0,0
+MY-49345,City Hotel,37,2027,July,31,25,2,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,55.81,0,0
+MY-49390,City Hotel,29,2027,February,8,18,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,58.91,0,0
+MY-49698,City Hotel,79,2027,May,20,12,0,3,2,0,0,SC,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,46.9,0,0
+MY-49865,City Hotel,270,2027,March,13,24,0,4,2,0,0,BB,AUS,Offline TA/TO,0,0,0,No Deposit,21,NULL,187,Transient-Party,33.28,0,0
+MY-49866,City Hotel,270,2027,June,26,23,0,4,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,21,NULL,187,Transient-Party,33.28,0,0
+MY-49875,City Hotel,270,2027,January,5,29,2,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,21,NULL,187,Transient-Party,33.28,0,0
+MY-50051,City Hotel,142,2027,June,24,12,2,3,1,0,0,BB,MYS,Groups,0,0,0,Non Refund,37,NULL,0,Transient,47.17,0,0
+MY-50099,City Hotel,66,2027,January,5,24,2,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,55.81,0,0
+MY-50293,City Hotel,295,2027,January,5,30,1,1,2,0,0,BB,THA,Groups,0,0,0,Non Refund,1,NULL,0,Transient,32.86,0,0
+MY-50393,City Hotel,37,2027,October,43,18,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,67.26,0,0
+MY-50429,City Hotel,32,2027,June,25,17,0,3,2,2,0,BB,IND,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,105.42,0,0
+MY-50597,City Hotel,128,2027,March,13,27,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,55.22,0,0
+MY-51334,City Hotel,40,2027,October,43,22,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,74.41,0,0
+MY-51445,City Hotel,198,2027,April,16,14,0,1,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,98,Transient-Party,34.45,0,0
+MY-51988,City Hotel,133,2027,February,7,13,2,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,62.62,0,0
+MY-52332,City Hotel,49,2027,November,45,5,1,2,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,79.66,0,0
+MY-52408,City Hotel,163,2026,December,51,17,1,3,1,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,171,NULL,0,Transient,53.0,0,0
+MY-52412,City Hotel,163,2027,November,48,21,2,2,1,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,171,NULL,0,Transient,53.0,0,0
+MY-52661,City Hotel,130,2027,January,2,6,0,2,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,84.43,0,0
+MY-52844,City Hotel,27,2027,October,40,2,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,56.76,0,0
+MY-52856,City Hotel,28,2027,May,22,29,2,1,2,0,0,BB,GBR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,54.51,0,0
+MY-52870,City Hotel,82,2027,January,5,27,0,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,75.84,0,0
+MY-53469,City Hotel,28,2027,December,49,2,0,1,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,77.91,0,2
+MY-53660,City Hotel,24,2027,May,21,17,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,87.98,0,0
+MY-53700,City Hotel,101,2026,December,53,29,1,5,1,0,0,BB,MYS,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,74.2,0,0
+MY-53703,City Hotel,101,2027,September,36,1,2,4,1,0,0,BB,IND,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,74.2,0,0
+MY-53707,City Hotel,101,2027,December,50,8,2,4,1,0,0,BB,MYS,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,74.2,0,0
+MY-53776,City Hotel,165,2027,February,7,7,2,4,2,0,0,BB,AUS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,47.57,0,0
+MY-53836,City Hotel,113,2027,June,26,26,2,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,192,NULL,0,Transient,45.05,0,0
+MY-53839,City Hotel,113,2027,November,47,16,0,4,2,0,0,BB,USA,Offline TA/TO,0,0,0,Non Refund,192,NULL,0,Transient,45.05,0,0
+MY-53997,City Hotel,98,2027,January,5,25,1,5,2,1,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,69.17,0,0
+MY-54199,City Hotel,165,2027,September,40,26,2,0,2,0,0,SC,KOR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,50.08,0,0
+MY-54278,City Hotel,151,2027,May,20,14,0,2,2,0,0,BB,CHN,Offline TA/TO,0,0,0,No Deposit,85,NULL,0,Transient-Party,43.7,0,1
+MY-54373,City Hotel,89,2027,January,1,1,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,67.73,0,1
+MY-54451,City Hotel,124,2027,February,9,26,1,2,2,0,0,BB,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,62.96,0,1
+MY-54453,City Hotel,124,2027,October,43,21,0,3,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,62.96,0,1
+MY-54523,City Hotel,109,2027,August,36,29,4,5,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,3,NULL,0,Transient,38.29,0,0
+MY-54568,City Hotel,125,2027,October,45,31,2,0,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,16,NULL,0,Transient-Party,38.29,0,0
+MY-54667,City Hotel,205,2027,June,27,28,1,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,48.2,0,0
+MY-54743,City Hotel,174,2027,January,5,30,2,1,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient-Party,59.36,0,1
+MY-54774,City Hotel,24,2027,March,13,27,1,1,3,0,0,BB,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,99.11,0,0
+MY-54894,City Hotel,25,2027,March,14,31,0,1,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,95.93,0,3
+MY-55027,City Hotel,91,2027,March,12,15,1,0,2,1,0,BB,GBR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,72.03,0,0
+MY-55162,City Hotel,122,2027,January,3,11,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,60.58,0,1
+MY-55316,City Hotel,405,2027,October,44,24,2,0,2,0,0,BB,CHN,Groups,0,0,0,Non Refund,1,NULL,0,Transient,34.45,0,0
+MY-55438,City Hotel,188,2027,January,3,16,1,1,2,0,0,BB,USA,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,55.81,0,0
+MY-55481,City Hotel,207,2027,September,38,17,3,7,2,0,0,SC,GBR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,43.25,0,0
+MY-55544,City Hotel,21,2027,August,36,30,2,5,2,0,0,BB,IND,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,72.98,0,1
+MY-55558,City Hotel,14,2027,May,21,20,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,72.08,0,0
+MY-55633,City Hotel,405,2027,July,31,28,0,2,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,1,NULL,0,Transient,32.86,0,0
+MY-55647,City Hotel,405,2027,May,20,9,2,0,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,1,NULL,0,Transient,32.86,0,0
+MY-55679,City Hotel,71,2027,June,26,22,0,1,2,1,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,80.61,0,0
+MY-55790,City Hotel,196,2027,September,37,7,0,2,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,73.94,0,0
+MY-55890,City Hotel,10,2027,May,22,29,0,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,74.2,0,3
+MY-55941,City Hotel,412,2027,December,49,1,0,2,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,1,NULL,0,Transient,32.86,0,0
+MY-55951,City Hotel,412,2027,October,42,14,0,2,2,0,0,BB,KOR,Groups,0,0,0,Non Refund,1,NULL,0,Transient,32.86,0,0
+MY-56000,City Hotel,9,2027,January,3,10,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,80.39,0,1
+MY-56021,City Hotel,90,2027,November,46,7,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,72.03,0,0
+MY-56199,City Hotel,419,2027,February,7,8,1,1,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,1,NULL,0,Transient,32.86,0,0
+MY-56304,City Hotel,244,2027,February,9,27,0,1,2,0,0,SC,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,45.32,0,1
+MY-56383,City Hotel,62,2027,April,17,23,2,2,1,0,0,BB,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,52.23,0,1
+MY-57095,City Hotel,48,2027,October,41,6,0,4,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,79.18,0,0
+MY-57638,City Hotel,37,2027,June,25,15,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,70.41,0,1
+MY-57658,City Hotel,134,2027,September,38,14,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,72.98,0,2
+MY-57755,City Hotel,267,2027,January,2,7,0,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,26,NULL,0,Transient,50.35,0,0
+MY-57836,City Hotel,179,2027,September,37,11,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,57.72,0,2
+MY-58059,City Hotel,275,2027,January,1,1,2,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,44,NULL,0,Transient,47.7,0,0
+MY-58069,City Hotel,275,2027,March,11,12,2,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,44,NULL,0,Transient,47.7,0,0
+MY-58343,City Hotel,181,2027,March,10,2,0,1,1,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,41.59,0,0
+MY-58737,City Hotel,32,2027,October,42,12,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,85.5,0,0
+MY-58779,City Hotel,258,2027,May,19,2,1,0,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,31,NULL,0,Transient,58.3,0,0
+MY-58793,City Hotel,258,2027,September,39,19,1,0,2,0,0,BB,THA,Offline TA/TO,0,0,0,Non Refund,31,NULL,0,Transient,58.3,0,0
+MY-59042,City Hotel,88,2027,September,37,8,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,70.12,0,1
+MY-59243,City Hotel,52,2027,August,35,22,2,3,2,1,0,BB,MYS,Online TA,0,0,0,No Deposit,83,NULL,0,Transient,76.98,0,0
+MY-59330,City Hotel,475,2027,July,30,23,0,2,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,1,NULL,0,Transient,32.86,0,0
+MY-59378,City Hotel,240,2027,October,44,24,2,2,2,0,0,SC,AUS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,42.8,0,0
+MY-59473,City Hotel,247,2026,December,52,23,0,3,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,37,NULL,0,Transient,58.3,0,0
+MY-59528,City Hotel,247,2027,August,33,12,0,3,2,0,0,BB,IDN,Groups,0,0,0,Non Refund,37,NULL,0,Transient,58.3,0,0
+MY-59559,City Hotel,287,2026,December,53,29,0,3,2,0,0,BB,IND,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,55.81,0,1
+MY-60425,City Hotel,489,2027,July,31,29,0,2,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,1,NULL,0,Transient,33.28,0,0
+MY-60462,City Hotel,300,2027,May,22,26,0,2,2,0,0,BB,JPN,Groups,0,0,0,Non Refund,1,NULL,0,Transient,34.45,0,0
+MY-60550,City Hotel,9,2027,December,49,2,0,3,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,50.35,0,0
+MY-60668,City Hotel,301,2027,October,44,27,0,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,20,NULL,0,Transient,27.56,0,0
+MY-60670,City Hotel,301,2027,January,2,3,2,0,2,0,0,BB,SGP,Offline TA/TO,0,0,0,Non Refund,20,NULL,0,Transient,27.56,0,0
+MY-60678,City Hotel,301,2027,November,46,11,0,2,2,0,0,BB,CHN,Offline TA/TO,0,0,0,Non Refund,20,NULL,0,Transient,27.56,0,0
+MY-60687,City Hotel,301,2027,February,8,17,0,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,20,NULL,0,Transient,27.56,0,0
+MY-60739,City Hotel,45,2027,April,17,24,1,1,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,45.79,0,0
+MY-60836,City Hotel,31,2027,June,26,25,2,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,41.27,0,2
+MY-60936,City Hotel,2,2027,November,45,1,1,1,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,52.74,0,0
+MY-61260,City Hotel,280,2027,April,16,17,2,1,2,1,0,BB,USA,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,50.08,0,2
+MY-61331,City Hotel,517,2027,November,47,16,0,2,2,0,0,BB,GBR,Groups,0,0,0,Non Refund,1,NULL,0,Transient,33.28,0,0
+MY-61341,City Hotel,203,2027,March,14,31,0,3,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,59.63,0,0
+MY-61573,City Hotel,56,2027,May,20,10,1,3,2,0,0,SC,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,35.68,0,0
+MY-61679,City Hotel,20,2027,November,47,16,0,4,2,0,0,SC,GBR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,39.64,0,1
+MY-61801,City Hotel,78,2027,September,37,10,2,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,55.97,0,0
+MY-61960,City Hotel,305,2027,August,34,17,0,3,2,0,0,SC,USA,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,42.14,0,2
+MY-61995,City Hotel,8,2027,April,17,24,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,66.67,0,1
+MY-62187,City Hotel,76,2026,December,51,16,2,9,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,69.38,0,3
+MY-62245,City Hotel,9,2027,February,6,6,9,21,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,50.29,0,0
+MY-62377,City Hotel,552,2027,April,15,6,0,2,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,1,NULL,0,Transient,32.86,0,0
+MY-62387,City Hotel,552,2027,July,28,10,1,1,2,0,0,BB,SGP,Groups,0,0,0,Non Refund,1,NULL,0,Transient,32.86,0,0
+MY-63250,City Hotel,23,2027,October,44,26,0,2,1,0,0,SC,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,46.64,0,0
+MY-63521,City Hotel,72,2027,January,3,13,0,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,41.98,0,1
+MY-64013,City Hotel,17,2027,January,2,3,2,1,1,0,0,BB,MYS,Groups,0,0,0,No Deposit,30,NULL,0,Transient-Party,39.75,0,0
+MY-64318,City Hotel,82,2027,August,33,11,1,4,2,1,0,BB,JPN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,57.66,0,1
+MY-64473,City Hotel,56,2027,March,11,10,0,3,2,0,0,BB,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,51.52,0,0
+MY-64538,City Hotel,12,2027,October,41,3,2,0,2,0,0,SC,SAU,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,46.64,0,0
+MY-64615,City Hotel,33,2027,July,29,12,1,3,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,44.36,0,0
+MY-64659,City Hotel,28,2027,November,46,11,1,3,3,0,0,BB,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,70.06,0,0
+MY-64799,City Hotel,27,2027,May,22,26,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,67.84,0,0
+MY-64863,City Hotel,93,2027,May,22,25,0,1,2,0,0,SC,GBR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,41.98,0,2
+MY-64888,City Hotel,231,2027,September,39,22,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,45.05,0,0
+MY-64932,City Hotel,136,2027,January,5,24,2,1,2,0,0,BB,AUS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,49.61,0,1
+MY-65013,City Hotel,20,2027,February,10,28,2,0,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient-Party,51.94,0,0
+MY-65081,City Hotel,102,2027,November,45,6,2,2,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,71.18,0,2
+MY-65414,City Hotel,129,2027,February,6,2,0,2,2,0,0,BB,THA,Groups,0,0,0,Non Refund,58,NULL,0,Transient,53.0,0,0
+MY-65819,City Hotel,66,2027,October,44,25,1,1,2,0,0,BB,SGP,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,53.0,0,0
+MY-65843,City Hotel,66,2027,August,35,24,0,2,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,53.0,0,0
+MY-65995,City Hotel,219,2027,November,49,30,0,4,2,2,0,BB,SAU,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,109.23,0,0
+MY-66090,City Hotel,48,2027,March,13,21,2,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,76.32,0,0
+MY-66490,City Hotel,130,2027,July,29,17,1,1,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,286,NULL,0,Transient,50.35,0,0
+MY-66968,City Hotel,110,2026,December,53,28,1,4,2,1,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,53.42,0,0
+MY-67001,City Hotel,316,2027,August,34,15,2,1,2,0,0,BB,IND,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,58.19,0,0
+MY-67016,City Hotel,111,2027,January,1,1,2,2,2,0,0,BB,SGP,Offline TA/TO,0,0,0,Non Refund,31,NULL,0,Transient,63.6,0,0
+MY-67077,City Hotel,284,2027,April,18,27,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,58.19,0,2
+MY-67141,City Hotel,8,2027,April,15,10,0,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,95.4,0,1
+MY-67233,City Hotel,171,2027,February,8,17,1,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,62.01,0,2
+MY-67629,City Hotel,148,2027,June,27,28,1,2,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,93.02,0,0
+MY-67858,City Hotel,18,2027,March,14,29,1,3,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,30,NULL,0,Transient,67.58,0,0
+MY-67875,City Hotel,62,2027,January,3,14,2,5,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,57,NULL,0,Transient,120.95,0,0
+MY-68046,City Hotel,221,2027,September,36,1,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,73.46,0,1
+MY-68097,City Hotel,334,2027,February,8,19,2,4,3,0,0,BB,GBR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,75.37,0,1
+MY-68194,City Hotel,30,2027,April,15,10,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,100.7,0,1
+MY-68242,City Hotel,164,2027,April,15,8,0,3,1,0,0,BB,MYS,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,84.8,0,0
+MY-68243,City Hotel,164,2027,August,34,21,2,1,1,0,0,BB,MYS,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,84.8,0,0
+MY-68254,City Hotel,164,2027,September,36,2,0,3,1,0,0,BB,KOR,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,84.8,0,0
+MY-68307,City Hotel,164,2027,June,25,13,2,1,1,0,0,BB,MYS,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,84.8,0,0
+MY-68443,City Hotel,96,2027,January,3,10,1,0,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,52.47,0,0
+MY-68602,City Hotel,105,2027,May,22,25,0,2,1,0,0,BB,JPN,Offline TA/TO,0,0,0,Non Refund,NULL,NULL,0,Transient,84.8,0,0
+MY-68627,City Hotel,105,2027,August,35,26,0,2,1,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,NULL,NULL,0,Transient,84.8,0,0
+MY-68886,City Hotel,26,2027,November,49,30,0,2,2,0,0,BB,THA,Offline TA/TO,0,0,0,Non Refund,3,NULL,0,Transient,67.84,0,0
+MY-68889,City Hotel,18,2027,November,48,27,1,1,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,315,NULL,0,Transient-Party,63.6,0,0
+MY-68896,City Hotel,159,2027,February,7,11,0,3,1,0,0,BB,GBR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,66.78,0,0
+MY-68972,City Hotel,68,2027,March,11,13,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,90.63,0,0
+MY-69074,City Hotel,249,2027,June,24,8,0,3,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,116.07,0,2
+MY-69179,City Hotel,35,2027,March,12,16,0,3,2,0,0,SC,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,84.8,0,1
+MY-69181,City Hotel,168,2027,February,7,9,0,3,2,0,0,BB,USA,Groups,0,0,0,Non Refund,NULL,43,0,Transient,74.2,0,0
+MY-69330,City Hotel,186,2027,March,10,3,0,2,2,0,0,BB,IND,Groups,0,0,0,Non Refund,19,NULL,0,Transient,68.9,0,0
+MY-69352,City Hotel,186,2027,November,47,19,0,2,2,0,0,BB,IDN,Groups,0,0,0,Non Refund,19,NULL,0,Transient,68.9,0,0
+MY-69374,City Hotel,186,2027,August,35,27,0,2,2,0,0,BB,JPN,Groups,0,0,0,Non Refund,19,NULL,0,Transient,68.9,0,0
+MY-69383,City Hotel,186,2027,June,24,8,0,2,2,0,0,BB,USA,Groups,0,0,0,Non Refund,19,NULL,0,Transient,68.9,0,0
+MY-69400,City Hotel,186,2027,July,27,3,1,1,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,19,NULL,0,Transient,68.9,0,0
+MY-69403,City Hotel,186,2027,April,16,12,1,1,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,19,NULL,0,Transient,68.9,0,0
+MY-69473,City Hotel,192,2027,June,27,30,0,4,2,0,0,BB,THA,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,78.47,0,0
+MY-69685,City Hotel,292,2027,February,7,12,2,5,2,1,0,HB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,89.44,0,1
+MY-69781,City Hotel,27,2027,January,2,4,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,100.7,0,2
+MY-70093,City Hotel,219,2027,July,29,17,2,1,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,20,NULL,0,Transient,55.65,0,0
+MY-70100,City Hotel,219,2027,July,28,4,2,1,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,20,NULL,0,Transient,55.65,0,0
+MY-70103,City Hotel,219,2027,May,19,7,1,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,20,NULL,0,Transient,55.65,0,0
+MY-70125,City Hotel,69,2027,May,22,28,0,2,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,66.78,0,0
+MY-70208,City Hotel,139,2027,January,5,28,0,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,20,NULL,0,Transient,58.3,0,0
+MY-70539,City Hotel,48,2027,October,43,17,2,5,2,2,0,BB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,132.5,0,0
+MY-70562,City Hotel,120,2026,December,52,24,1,3,1,0,0,BB,IND,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,63.0,0,1
+MY-71199,City Hotel,71,2027,June,23,4,1,2,2,0,0,SC,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,63.6,0,0
+MY-71372,City Hotel,212,2027,May,19,4,2,8,3,0,0,BB,KOR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,83.92,0,0
+MY-71480,City Hotel,175,2027,September,39,22,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,62.49,0,0
+MY-71489,City Hotel,46,2027,July,29,13,0,3,2,0,0,SC,IDN,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,75.79,0,1
+MY-71687,City Hotel,121,2027,February,8,19,1,2,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,62.01,0,0
+MY-71917,City Hotel,476,2027,June,25,19,2,1,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,229,NULL,0,Transient-Party,59.72,0,0
+MY-71923,City Hotel,476,2027,July,30,19,1,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,229,NULL,0,Transient-Party,59.72,0,0
+MY-71966,City Hotel,288,2027,November,45,5,1,2,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,56.76,0,1
+MY-72001,City Hotel,56,2027,June,26,20,2,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,68.9,0,1
+MY-72100,City Hotel,52,2027,November,46,9,2,8,2,0,0,SC,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,67.2,0,1
+MY-72176,City Hotel,240,2027,April,16,15,0,3,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,58.3,0,0
+MY-72185,City Hotel,240,2027,November,47,18,0,3,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,58.3,0,0
+MY-72224,City Hotel,17,2027,November,48,21,1,0,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,51.94,0,1
+MY-72372,City Hotel,153,2027,September,40,30,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,88.25,0,0
+MY-72480,City Hotel,490,2027,October,43,19,0,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,Non Refund,229,NULL,0,Transient,47.7,0,0
+MY-72578,City Hotel,79,2027,June,23,4,2,3,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,65.72,0,0
+MY-72595,City Hotel,493,2027,November,47,19,0,1,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,229,NULL,0,Transient,47.7,0,0
+MY-72598,City Hotel,493,2027,June,26,21,1,0,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,229,NULL,0,Transient,47.7,0,0
+MY-72600,City Hotel,493,2027,July,29,16,0,1,2,0,0,BB,SGP,Groups,0,0,0,Non Refund,229,NULL,0,Transient,47.7,0,0
+MY-72775,City Hotel,265,2027,May,19,6,2,7,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,47.22,0,0
+MY-73337,City Hotel,0,2027,July,29,12,1,0,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Group,168.54,0,0
+MY-73358,City Hotel,162,2027,May,19,7,0,2,2,0,0,BB,MYS,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,74.2,0,0
+MY-73363,City Hotel,162,2027,July,28,8,0,2,2,0,0,BB,KOR,Groups,0,0,0,Non Refund,NULL,NULL,0,Transient,74.2,0,0
+MY-73368,City Hotel,103,2026,December,53,28,1,2,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,59.63,0,0
+MY-73431,City Hotel,151,2027,January,2,5,0,4,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,62.94,0,0
+MY-73510,City Hotel,301,2027,September,40,29,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,61.53,0,2
+MY-73524,City Hotel,39,2027,October,43,21,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,90.1,0,3
+MY-73595,City Hotel,14,2027,March,11,12,0,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,47.17,0,1
+MY-73728,City Hotel,258,2026,December,52,20,2,0,2,0,0,BB,MYS,Groups,1,1,0,No Deposit,1,NULL,0,Transient-Party,33.28,0,0
+MY-73733,City Hotel,258,2026,December,52,23,0,2,2,0,0,BB,MYS,Groups,1,1,0,No Deposit,1,NULL,0,Transient-Party,33.28,0,0
+MY-73845,City Hotel,307,2027,September,39,22,0,2,2,0,0,BB,MYS,Groups,1,1,0,No Deposit,1,NULL,0,Transient-Party,33.28,0,0
+MY-73875,City Hotel,314,2027,May,23,31,1,1,2,0,0,BB,MYS,Groups,1,1,0,No Deposit,1,NULL,0,Transient-Party,33.28,0,0
+MY-73979,City Hotel,286,2027,March,12,20,1,1,2,0,0,BB,MYS,Groups,0,1,0,Non Refund,1,NULL,0,Contract,32.86,0,0
+MY-73984,City Hotel,286,2027,August,36,31,0,2,2,0,0,BB,MYS,Groups,0,1,0,Non Refund,1,NULL,0,Contract,32.86,0,0
+MY-73994,City Hotel,286,2027,June,26,20,2,0,2,0,0,BB,MYS,Groups,0,1,0,Non Refund,1,NULL,0,Contract,32.86,0,0
+MY-74264,City Hotel,267,2027,May,21,20,0,3,2,0,0,BB,MYS,Groups,0,1,0,No Deposit,1,NULL,0,Transient-Party,33.28,0,0
+MY-74294,City Hotel,309,2027,January,3,15,1,2,2,0,0,BB,MYS,Groups,0,1,0,No Deposit,1,NULL,0,Transient-Party,33.28,0,0
+MY-74611,City Hotel,360,2027,April,17,24,1,1,2,0,0,BB,MYS,Groups,0,1,0,Non Refund,1,NULL,0,Contract,32.86,0,0
+MY-74615,City Hotel,360,2027,September,39,19,2,0,2,0,0,BB,MYS,Groups,0,1,0,Non Refund,1,NULL,0,Contract,32.86,0,0
+MY-74701,City Hotel,0,2027,August,33,9,1,0,1,0,0,BB,AUS,Complementary,1,0,3,No Deposit,NULL,NULL,0,Transient,0.0,0,0
+MY-74740,City Hotel,329,2027,June,23,2,1,4,2,0,0,BB,SGP,Offline TA/TO,0,1,0,Non Refund,5,NULL,0,Transient,47.7,0,0
+MY-74742,City Hotel,329,2027,February,7,10,1,4,2,0,0,BB,MYS,Offline TA/TO,0,1,0,Non Refund,5,NULL,0,Transient,47.7,0,0
+MY-74753,City Hotel,185,2027,August,32,2,1,1,2,1,0,HB,MYS,Offline TA/TO,0,1,0,No Deposit,6,NULL,0,Transient,49.34,0,0
+MY-74854,City Hotel,335,2026,December,51,17,0,1,1,0,0,BB,MYS,Offline TA/TO,0,1,0,Non Refund,5,NULL,0,Transient,29.15,0,0
+MY-74855,City Hotel,335,2027,December,50,6,1,0,1,0,0,BB,MYS,Offline TA/TO,0,1,0,Non Refund,5,NULL,0,Transient,29.15,0,0
+MY-75097,City Hotel,283,2027,July,29,16,0,2,2,0,0,BB,MYS,Groups,0,1,0,Non Refund,1,NULL,0,Transient-Party,32.86,0,0
+MY-75098,City Hotel,283,2027,August,36,30,1,1,2,0,0,BB,SGP,Groups,0,1,0,Non Refund,1,NULL,0,Transient-Party,32.86,0,0
+MY-75155,City Hotel,278,2027,June,26,24,0,2,2,0,0,BB,MYS,Groups,0,1,0,Non Refund,1,NULL,0,Transient-Party,32.86,0,0
+MY-75422,City Hotel,327,2027,April,17,18,2,0,2,0,0,BB,MYS,Groups,0,1,0,Non Refund,1,NULL,0,Transient-Party,32.86,0,0
+MY-75425,City Hotel,327,2027,October,44,24,2,0,2,0,0,BB,SGP,Groups,0,1,0,Non Refund,1,NULL,0,Transient-Party,32.86,0,0
+MY-75433,City Hotel,327,2026,December,52,20,2,0,2,0,0,BB,MYS,Groups,0,1,0,Non Refund,1,NULL,0,Transient-Party,32.86,0,0
+MY-75681,City Hotel,295,2027,May,20,13,1,3,2,0,0,BB,MYS,Groups,0,1,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-75764,City Hotel,312,2027,September,37,5,2,2,1,0,0,BB,GBR,Groups,0,1,0,No Deposit,1,NULL,0,Transient-Party,31.8,0,0
+MY-75877,City Hotel,351,2027,September,39,25,2,2,2,0,0,BB,MYS,Groups,0,1,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-75878,City Hotel,351,2027,March,11,13,2,2,2,0,0,BB,MYS,Groups,0,1,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-76489,City Hotel,414,2026,December,51,19,2,1,2,0,0,BB,MYS,Groups,0,1,0,Non Refund,1,NULL,0,Transient,32.86,0,0
+MY-76631,City Hotel,3,2027,December,49,4,0,1,1,0,0,BB,MYS,Complementary,0,0,0,No Deposit,NULL,NULL,0,Transient,0.0,0,1
+MY-76737,City Hotel,109,2026,December,52,22,0,2,1,0,0,BB,USA,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,36.04,0,2
+MY-76753,City Hotel,0,2027,October,40,2,2,2,2,0,0,BB,SAU,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,39.75,0,0
+MY-77025,City Hotel,14,2027,July,30,18,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,55.65,0,2
+MY-77204,City Hotel,28,2026,December,51,13,2,0,2,0,0,BB,IDN,Online TA,0,1,0,No Deposit,9,NULL,0,Contract,60.05,0,1
+MY-77234,City Hotel,69,2027,March,10,5,2,2,2,0,0,HB,SGP,Offline TA/TO,0,1,0,No Deposit,28,NULL,0,Transient,51.94,0,0
+MY-77320,City Hotel,1,2027,February,8,17,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,87.18,0,1
+MY-77352,City Hotel,191,2027,January,2,6,0,2,2,0,0,BB,MYS,Groups,1,13,1,No Deposit,NULL,NULL,31,Transient-Party,19.92,0,0
+MY-77498,City Hotel,263,2027,July,29,16,0,1,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,21,NULL,0,Transient-Party,35.51,0,0
+MY-77503,City Hotel,263,2027,January,5,28,0,1,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,21,NULL,0,Transient-Party,35.51,0,0
+MY-77712,City Hotel,3,2027,April,16,13,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,76.85,0,1
+MY-77845,City Hotel,19,2027,April,18,28,0,1,1,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,90.1,0,0
+MY-78102,City Hotel,16,2026,December,52,25,1,2,2,0,0,BB,AUS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,65.36,0,1
+MY-78111,City Hotel,1,2027,April,16,14,0,2,1,0,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,19,NULL,0,Transient-Party,53.0,0,0
+MY-78487,City Hotel,22,2027,July,30,23,2,2,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,60.95,0,2
+MY-78926,City Hotel,26,2027,July,28,6,0,5,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,39.75,0,0
+MY-79117,City Hotel,6,2027,June,27,28,1,1,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,63.6,0,2
+MY-79621,City Hotel,6,2027,November,45,1,1,2,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,37,NULL,6,Transient-Party,56.71,0,0
+MY-79835,City Hotel,34,2027,February,9,24,0,2,1,0,0,BB,MYS,Offline TA/TO,0,1,0,Non Refund,19,NULL,0,Transient,47.7,0,0
+MY-79859,City Hotel,34,2027,April,18,25,2,0,1,0,0,BB,THA,Offline TA/TO,0,1,0,Non Refund,19,NULL,0,Transient,47.7,0,0
+MY-79947,City Hotel,29,2027,August,34,15,2,2,2,2,0,BB,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,79.74,0,3
+MY-80073,City Hotel,55,2027,February,8,18,0,1,1,0,0,BB,KOR,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,39.11,0,2
+MY-80226,City Hotel,15,2027,April,14,3,2,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,48.2,0,0
+MY-80385,City Hotel,34,2027,July,29,11,2,0,1,0,0,BB,SGP,Offline TA/TO,0,1,0,Non Refund,19,NULL,0,Transient,47.7,0,0
+MY-80405,City Hotel,34,2027,August,36,29,2,0,1,0,0,BB,MYS,Offline TA/TO,0,1,0,Non Refund,19,NULL,0,Transient,47.7,0,0
+MY-80412,City Hotel,34,2026,December,51,13,2,0,1,0,0,BB,MYS,Offline TA/TO,0,1,0,Non Refund,19,NULL,0,Transient,47.7,0,0
+MY-80413,City Hotel,34,2027,May,19,4,0,2,1,0,0,BB,MYS,Offline TA/TO,0,1,0,Non Refund,19,NULL,0,Transient,47.7,0,0
+MY-80429,City Hotel,34,2027,May,19,2,2,0,1,0,0,BB,MYS,Offline TA/TO,0,1,0,Non Refund,19,NULL,0,Transient,47.7,0,0
+MY-80431,City Hotel,34,2027,April,15,8,0,2,1,0,0,BB,MYS,Offline TA/TO,0,1,0,Non Refund,19,NULL,0,Transient,47.7,0,0
+MY-80448,City Hotel,34,2027,April,15,7,0,2,1,0,0,BB,MYS,Offline TA/TO,0,1,0,Non Refund,19,NULL,0,Transient,47.7,0,0
+MY-80465,City Hotel,34,2027,October,42,15,0,2,1,0,0,BB,MYS,Offline TA/TO,0,1,0,Non Refund,19,NULL,0,Transient,47.7,0,0
+MY-80467,City Hotel,34,2027,May,19,3,1,1,1,0,0,BB,SGP,Offline TA/TO,0,1,0,Non Refund,19,NULL,0,Transient,47.7,0,0
+MY-80525,City Hotel,22,2027,July,30,20,0,1,1,0,0,BB,MYS,Corporate,0,0,0,No Deposit,NULL,127,0,Transient-Party,32.86,0,0
+MY-80578,City Hotel,0,2026,December,53,31,0,3,2,0,0,BB,MYS,Corporate,0,0,0,No Deposit,NULL,40,0,Transient,39.75,0,0
+MY-80725,City Hotel,67,2027,September,38,18,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,41.98,0,1
+MY-81090,City Hotel,0,2027,July,27,2,0,1,1,0,0,HB,MYS,Complementary,0,0,0,No Deposit,NULL,NULL,0,Transient,0.0,1,1
+MY-81140,City Hotel,68,2027,April,18,26,1,3,1,0,0,BB,THA,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,31.8,0,1
+MY-81391,City Hotel,6,2027,July,31,28,0,1,1,0,0,BB,SAU,Corporate,1,1,7,No Deposit,NULL,91,0,Transient,42.4,0,3
+MY-81492,City Hotel,0,2027,September,38,15,0,1,1,0,0,BB,MYS,Complementary,1,0,9,No Deposit,NULL,NULL,0,Transient,0.0,0,0
+MY-81520,City Hotel,2,2027,September,37,11,3,6,1,0,0,BB,AUS,Corporate,0,0,0,No Deposit,NULL,149,0,Transient-Party,48.59,0,0
+MY-81561,City Hotel,223,2027,October,43,21,0,2,2,0,0,HB,AUS,Groups,0,1,0,Non Refund,133,NULL,40,Transient,71.55,0,0
+MY-81812,City Hotel,211,2027,November,48,26,1,2,2,0,0,HB,MYS,Offline TA/TO,0,1,0,Non Refund,3,NULL,46,Transient,60.95,0,0
+MY-81816,City Hotel,211,2027,September,38,16,0,3,2,0,0,HB,MYS,Offline TA/TO,0,1,0,Non Refund,3,NULL,46,Transient,60.95,0,0
+MY-81820,City Hotel,211,2027,April,17,21,0,3,2,0,0,HB,SGP,Offline TA/TO,0,1,0,Non Refund,3,NULL,46,Transient,60.95,0,0
+MY-82086,City Hotel,13,2027,September,38,15,2,5,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,27,NULL,0,Transient,21.2,0,0
+MY-82132,City Hotel,99,2027,August,33,8,1,0,2,0,0,BB,IND,Corporate,0,1,0,No Deposit,NULL,67,0,Transient-Party,42.4,0,0
+MY-82134,City Hotel,99,2027,April,15,10,0,1,2,0,0,BB,MYS,Corporate,0,1,0,No Deposit,NULL,67,0,Transient-Party,42.4,0,0
+MY-82149,City Hotel,99,2027,May,21,22,0,1,2,0,0,BB,IDN,Corporate,0,1,0,No Deposit,NULL,67,0,Transient-Party,42.4,0,0
+MY-82158,City Hotel,99,2026,December,51,16,0,1,2,0,0,BB,SGP,Corporate,0,1,0,No Deposit,NULL,67,0,Transient-Party,42.4,0,0
+MY-82178,City Hotel,99,2027,March,10,1,1,0,2,0,0,BB,MYS,Corporate,0,1,0,No Deposit,NULL,67,0,Transient-Party,42.4,0,0
+MY-82186,City Hotel,99,2027,January,5,30,0,1,2,0,0,BB,AUS,Corporate,0,1,0,No Deposit,NULL,67,0,Transient-Party,42.4,0,0
+MY-82207,City Hotel,95,2027,November,45,1,1,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,40.54,0,2
+MY-82532,City Hotel,72,2027,November,47,14,2,4,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,67.96,0,2
+MY-82553,City Hotel,41,2027,September,37,10,1,2,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,63.07,0,0
+MY-82650,City Hotel,150,2027,March,13,24,0,4,0,2,0,BB,MYS,Online TA,0,1,0,No Deposit,8,NULL,0,Transient-Party,19.92,0,1
+MY-83317,City Hotel,59,2027,November,48,21,1,0,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,87,NULL,0,Transient-Party,42.4,0,0
+MY-83593,City Hotel,58,2027,March,11,9,0,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,31.8,0,0
+MY-83640,City Hotel,28,2027,October,41,8,2,2,2,0,0,BB,THA,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,44.86,0,0
+MY-83666,City Hotel,19,2027,September,38,17,0,1,1,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,42.4,0,0
+MY-83675,City Hotel,59,2027,November,46,11,1,3,2,0,0,BB,THA,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-83696,City Hotel,59,2027,September,37,6,1,3,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-83700,City Hotel,59,2027,January,5,28,1,3,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,32.86,0,0
+MY-84183,City Hotel,12,2026,December,51,17,1,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,45.05,0,0
+MY-84390,City Hotel,41,2026,December,51,18,1,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,37.91,0,1
+MY-84400,City Hotel,5,2027,December,49,2,0,2,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,11,NULL,0,Transient,37.55,0,0
+MY-84505,City Hotel,1,2027,February,9,23,0,2,1,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,44.26,0,1
+MY-84545,City Hotel,0,2027,October,42,15,0,2,2,0,0,BB,AUS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,0.0,0,0
+MY-84587,City Hotel,90,2027,May,20,12,0,3,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,40.81,0,0
+MY-84711,City Hotel,0,2027,October,43,21,0,1,1,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,47.17,0,0
+MY-84863,City Hotel,1,2027,August,34,20,0,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,37.1,0,1
+MY-84865,City Hotel,54,2027,January,2,5,0,4,2,0,0,SC,CHN,Online TA,0,0,0,No Deposit,11,NULL,0,Transient,26.2,0,0
+MY-84876,City Hotel,31,2027,May,21,21,0,2,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,38.74,0,0
+MY-85199,City Hotel,73,2027,August,33,13,1,2,1,0,0,BB,IDN,Corporate,0,0,13,Non Refund,NULL,51,0,Transient-Party,56.18,0,0
+MY-85267,City Hotel,30,2027,June,25,17,1,3,2,0,0,BB,JPN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,49.24,1,1
+MY-85322,City Hotel,42,2027,February,6,4,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,43.41,0,0
+MY-85415,City Hotel,44,2027,September,38,16,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,42.79,0,1
+MY-85594,City Hotel,4,2027,August,35,22,1,0,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,118,NULL,0,Transient,34.13,0,0
+MY-85676,City Hotel,115,2027,January,2,7,0,2,1,0,0,HB,JPN,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,37.1,0,0
+MY-86104,City Hotel,73,2027,February,9,21,2,1,2,0,0,BB,IDN,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient,28.29,0,1
+MY-86149,City Hotel,81,2027,August,34,16,1,2,2,0,0,BB,CHN,Offline TA/TO,0,0,0,No Deposit,3,NULL,4,Transient-Party,34.45,0,0
+MY-86222,City Hotel,122,2027,January,5,26,0,3,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,26,NULL,0,Transient-Party,56.71,0,1
+MY-86237,City Hotel,122,2026,December,53,30,0,3,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,26,NULL,0,Transient-Party,56.71,0,1
+MY-86565,City Hotel,1,2027,April,18,25,2,0,2,0,0,SC,GBR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,47.17,0,1
+MY-86795,City Hotel,85,2027,March,11,13,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,50.62,1,1
+MY-86799,City Hotel,58,2027,April,17,22,0,2,2,0,0,BB,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,55.81,0,1
+MY-86863,City Hotel,3,2027,September,36,1,0,1,1,0,0,HB,MYS,Complementary,0,0,0,No Deposit,NULL,45,0,Transient,0.0,0,0
+MY-87009,City Hotel,9,2027,March,10,5,0,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,69.43,0,1
+MY-87097,City Hotel,38,2027,August,34,18,0,3,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,54.86,1,0
+MY-87100,City Hotel,49,2027,July,29,14,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,59.47,0,1
+MY-87104,City Hotel,40,2027,May,20,9,2,1,2,0,0,BB,SGP,Online TA,0,0,0,No Deposit,8,NULL,0,Transient,55.81,0,1
+MY-87446,City Hotel,52,2027,January,4,23,1,1,2,0,0,SC,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,45.32,0,0
+MY-87550,City Hotel,95,2027,March,14,30,0,2,1,0,0,HB,MYS,Groups,0,0,0,No Deposit,35,NULL,0,Transient-Party,39.22,0,0
+MY-87621,City Hotel,15,2027,April,18,27,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,52.47,0,1
+MY-87681,City Hotel,166,2027,October,42,10,2,1,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,7,NULL,0,Group,39.01,0,2
+MY-87726,City Hotel,42,2026,December,51,13,2,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,55.04,0,1
+MY-88555,City Hotel,77,2027,March,13,23,0,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,61.53,0,1
+MY-88580,City Hotel,19,2027,September,37,10,0,1,1,0,0,BB,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,71.55,0,0
+MY-88663,City Hotel,0,2026,December,52,24,0,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,47.17,0,0
+MY-88718,City Hotel,66,2027,July,29,11,2,4,2,0,0,SC,MYS,Offline TA/TO,0,0,0,No Deposit,138,NULL,0,Transient,45.05,0,0
+MY-88862,City Hotel,90,2027,March,11,13,2,3,1,0,0,HB,GBR,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,47.7,0,0
+MY-88883,City Hotel,9,2027,May,23,31,1,3,2,0,0,HB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,94.87,0,1
+MY-88917,City Hotel,37,2026,December,52,20,1,0,1,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,61.53,0,0
+MY-89003,City Hotel,13,2027,March,11,10,0,2,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,98.58,1,2
+MY-89071,City Hotel,117,2027,October,41,4,1,3,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,52.71,0,1
+MY-89170,City Hotel,52,2027,November,48,27,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,67.26,0,0
+MY-89244,City Hotel,121,2027,January,5,26,0,5,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,11,NULL,0,Transient,39.51,0,0
+MY-89279,City Hotel,0,2027,November,45,2,0,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,89.2,0,0
+MY-89317,City Hotel,32,2027,December,49,2,0,2,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,66.3,1,1
+MY-89369,City Hotel,0,2027,August,32,6,0,1,1,0,0,BB,MYS,Offline TA/TO,1,2,14,No Deposit,94,NULL,0,Transient,34.45,0,3
+MY-89383,City Hotel,198,2027,February,10,28,1,0,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,98,Transient-Party,34.45,0,0
+MY-89386,City Hotel,198,2027,August,33,8,1,0,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,98,Transient-Party,34.45,0,0
+MY-89408,City Hotel,198,2027,April,14,3,0,1,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,98,Transient-Party,34.45,0,0
+MY-89413,City Hotel,4,2027,April,16,15,0,2,2,2,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,101.76,0,0
+MY-89617,City Hotel,11,2027,July,29,14,4,11,1,0,0,BB,THA,Aviation,0,0,0,No Deposit,NULL,153,0,Transient,50.35,0,0
+MY-89920,City Hotel,217,2027,February,6,3,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Contract,47.75,0,2
+MY-89964,City Hotel,12,2027,April,15,4,2,0,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,51.42,0,1
+MY-90197,City Hotel,1,2027,November,48,21,2,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,59.02,0,1
+MY-90295,City Hotel,0,2027,April,18,30,0,1,2,0,0,SC,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,73.67,0,0
+MY-90478,City Hotel,220,2027,July,31,30,1,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,0,Transient-Party,38.86,0,1
+MY-90594,City Hotel,118,2027,January,4,19,0,3,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,191,NULL,0,Transient-Party,58.3,0,0
+MY-91129,City Hotel,256,2027,September,36,1,0,2,1,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient-Party,47.7,0,0
+MY-91158,City Hotel,102,2027,May,19,3,1,4,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,79.58,0,0
+MY-91482,City Hotel,36,2027,July,30,19,1,2,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,57.72,0,1
+MY-91512,City Hotel,57,2026,December,52,22,0,3,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,36.36,0,1
+MY-92063,City Hotel,1,2027,February,8,17,0,1,2,0,0,BB,IDN,Corporate,1,0,3,No Deposit,NULL,180,0,Transient,34.45,0,1
+MY-92098,City Hotel,71,2027,March,10,4,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,45.71,0,1
+MY-92133,City Hotel,2,2027,January,5,28,0,1,1,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,67.31,0,0
+MY-92186,City Hotel,124,2027,November,46,9,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,55.81,0,1
+MY-92370,City Hotel,3,2027,June,25,15,0,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,78.97,0,0
+MY-92410,City Hotel,8,2027,March,13,25,2,4,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,108.12,0,1
+MY-92584,City Hotel,201,2027,March,11,12,1,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,83,NULL,0,Transient,38.2,0,0
+MY-92630,City Hotel,133,2027,March,13,21,2,2,2,0,0,BB,THA,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,63.97,0,2
+MY-92896,City Hotel,3,2027,March,11,11,0,2,2,1,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,91.96,0,2
+MY-93109,City Hotel,162,2027,August,34,17,0,3,2,0,0,BB,CHN,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient-Party,59.36,0,1
+MY-93265,City Hotel,135,2027,June,27,29,2,5,2,1,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,60.82,0,2
+MY-93269,City Hotel,120,2027,October,44,30,1,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,50.08,0,0
+MY-93272,City Hotel,32,2027,October,41,8,0,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,39,NULL,0,Transient-Party,55.65,0,1
+MY-93371,City Hotel,92,2027,March,14,30,0,4,3,0,0,BB,AUS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,72.98,0,0
+MY-93770,City Hotel,153,2027,April,15,9,2,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,57.48,0,1
+MY-93796,City Hotel,68,2027,April,18,28,0,4,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,72.98,0,2
+MY-93887,City Hotel,159,2027,October,42,12,0,5,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,68.93,0,2
+MY-94010,City Hotel,75,2027,August,36,30,2,5,2,1,0,BB,JPN,Direct,0,0,0,No Deposit,14,NULL,0,Transient,56.98,0,0
+MY-94084,City Hotel,54,2027,May,22,24,1,5,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,89.2,0,2
+MY-94295,City Hotel,1,2027,September,40,27,1,0,1,0,0,BB,PHL,Corporate,1,1,4,No Deposit,NULL,40,0,Transient,35.51,1,1
+MY-94466,City Hotel,122,2027,July,31,28,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,62.96,0,1
+MY-94550,City Hotel,206,2027,July,30,24,0,1,2,2,0,BB,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,89.2,0,1
+MY-94556,City Hotel,84,2027,September,37,5,2,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,67.26,1,1
+MY-94636,City Hotel,110,2027,February,8,16,1,5,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,68.53,1,1
+MY-94900,City Hotel,71,2027,August,33,8,2,1,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,27,NULL,0,Transient-Party,38.29,0,1
+MY-94931,City Hotel,141,2027,February,8,16,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,60.58,0,1
+MY-95199,City Hotel,101,2027,January,4,17,3,5,2,1,0,BB,MYS,Online TA,0,0,0,No Deposit,8,NULL,0,Transient,78.92,0,1
+MY-95255,City Hotel,0,2027,September,38,14,0,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,73.14,0,0
+MY-95321,City Hotel,145,2026,December,53,27,2,1,0,2,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,56.35,0,0
+MY-95468,City Hotel,320,2027,August,35,27,0,2,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient-Party,60.95,0,1
+MY-95474,City Hotel,320,2027,February,10,28,2,0,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient-Party,60.95,0,1
+MY-95501,City Hotel,20,2027,November,45,4,0,1,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,127.2,1,1
+MY-95503,City Hotel,320,2026,December,52,26,1,1,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient-Party,60.95,0,1
+MY-95538,City Hotel,320,2027,September,39,22,0,2,2,0,0,HB,SGP,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient-Party,60.95,0,1
+MY-95616,City Hotel,45,2027,November,46,11,0,1,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,110.19,0,2
+MY-95944,City Hotel,47,2027,May,20,15,2,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,138,NULL,0,Transient,45.05,0,0
+MY-95998,City Hotel,171,2027,December,49,4,0,1,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,68.21,0,2
+MY-96340,City Hotel,52,2027,January,5,30,2,4,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,79.98,0,0
+MY-96463,City Hotel,30,2027,October,43,22,0,2,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,81.09,0,2
+MY-96518,City Hotel,78,2027,November,45,2,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,79.18,0,1
+MY-96564,City Hotel,40,2027,March,10,6,2,2,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,168,NULL,0,Transient,60.02,0,0
+MY-96628,City Hotel,46,2027,August,35,23,1,2,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,75.37,0,0
+MY-96644,City Hotel,14,2027,September,37,10,2,2,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,111.3,0,1
+MY-96652,City Hotel,32,2027,July,28,10,2,1,2,0,0,BB,KOR,Online TA,0,0,0,No Deposit,83,NULL,0,Transient,61.82,0,0
+MY-96699,City Hotel,50,2026,December,53,27,2,4,2,0,0,SC,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,66.03,0,0
+MY-96769,City Hotel,56,2027,August,34,18,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,62.25,0,1
+MY-96928,City Hotel,169,2027,January,3,12,0,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,85,NULL,0,Transient,42.8,0,0
+MY-97186,City Hotel,23,2027,May,19,2,2,0,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,10,NULL,0,Transient,44.89,0,0
+MY-97312,City Hotel,346,2027,March,12,20,1,1,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient-Party,60.95,0,1
+MY-97435,City Hotel,147,2027,April,16,16,2,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,67.26,0,1
+MY-97482,City Hotel,115,2027,December,50,9,1,3,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,62.96,0,0
+MY-97488,City Hotel,0,2027,July,28,10,0,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,152,NULL,0,Transient,78.22,0,0
+MY-97501,City Hotel,33,2027,April,16,16,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,62.18,1,2
+MY-97588,City Hotel,22,2027,June,24,6,2,1,2,0,0,SC,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,73.67,0,3
+MY-97592,City Hotel,22,2027,August,36,29,2,0,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,126.67,0,2
+MY-97716,City Hotel,3,2027,August,35,28,0,1,1,0,0,BB,MYS,Corporate,0,0,0,No Deposit,NULL,307,0,Transient-Party,73.74,0,0
+MY-97821,City Hotel,1,2027,September,40,30,0,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,69.4,0,1
+MY-97872,City Hotel,3,2027,November,47,18,1,3,1,0,0,BB,MYS,Aviation,0,0,0,No Deposit,NULL,153,0,Transient,58.3,0,0
+MY-97929,City Hotel,249,2027,November,45,3,0,4,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,53.61,0,0
+MY-97972,City Hotel,0,2027,October,43,17,1,0,2,0,1,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,132.5,0,0
+MY-98019,City Hotel,299,2027,July,30,24,2,5,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,8,NULL,0,Transient,53.16,0,0
+MY-98079,City Hotel,296,2027,May,19,3,1,3,2,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,26,NULL,0,Transient-Party,62.01,0,1
+MY-98158,City Hotel,276,2027,May,19,2,2,1,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,178,Transient-Party,61.65,0,0
+MY-98384,City Hotel,17,2027,April,18,27,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,71.55,0,1
+MY-98427,City Hotel,116,2027,May,22,26,1,4,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,66.3,0,2
+MY-98468,City Hotel,22,2027,November,47,15,1,3,2,0,0,BB,SGP,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,50.28,0,1
+MY-98581,City Hotel,328,2027,August,33,10,0,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,1,NULL,38,Transient-Party,34.45,0,1
+MY-98717,City Hotel,179,2027,May,19,5,0,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,57.72,0,1
+MY-98758,City Hotel,210,2027,September,40,27,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,44.44,0,1
+MY-98809,City Hotel,52,2027,September,40,30,1,3,2,0,0,BB,KOR,Online TA,0,0,0,No Deposit,NULL,NULL,0,Transient,64.87,0,1
+MY-98890,City Hotel,116,2027,February,6,5,2,5,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,59.94,0,1
+MY-98986,City Hotel,29,2027,January,3,15,0,2,2,0,0,BB,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,88.11,0,3
+MY-99110,City Hotel,85,2027,May,21,21,2,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient-Party,45.05,0,1
+MY-99156,City Hotel,5,2027,May,22,26,0,3,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,79.5,0,0
+MY-99193,City Hotel,102,2026,December,53,30,0,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,57.24,0,1
+MY-99241,City Hotel,12,2027,June,25,18,0,1,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,NULL,NULL,0,Transient-Party,68.9,0,0
+MY-99260,City Hotel,228,2027,July,30,18,2,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,61.27,0,2
+MY-99271,City Hotel,133,2027,October,41,3,1,0,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,80.14,0,3
+MY-99331,City Hotel,60,2027,July,29,13,0,1,2,0,0,BB,AUS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,67.73,1,1
+MY-99353,City Hotel,19,2027,October,44,28,0,3,1,0,0,BB,CHN,Direct,0,0,0,No Deposit,14,NULL,0,Transient,84.27,0,0
+MY-99431,City Hotel,181,2027,May,22,25,0,2,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,234,NULL,0,Transient-Party,63.6,0,0
+MY-99712,City Hotel,377,2027,February,6,6,1,1,1,0,0,HB,MYS,Offline TA/TO,0,0,0,No Deposit,6,NULL,0,Transient-Party,47.7,0,0
+MY-99757,City Hotel,335,2027,September,36,3,2,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,56,NULL,0,Transient-Party,47.7,0,1
+MY-99842,City Hotel,4,2027,July,31,25,2,1,1,0,0,BB,SAU,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,75.96,0,2
+MY-99872,City Hotel,73,2027,June,24,6,1,0,2,0,0,BB,MYS,Offline TA/TO,0,0,1,No Deposit,21,NULL,0,Transient-Party,38.69,0,0
+MY-99935,City Hotel,57,2027,July,31,30,2,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,67.84,0,1
+MY-100496,City Hotel,0,2027,March,10,2,0,0,1,0,0,BB,MYS,Online TA,1,0,0,No Deposit,9,NULL,0,Transient,0.0,0,2
+MY-100536,City Hotel,157,2027,February,6,6,2,5,2,0,0,BB,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,54.52,0,2
+MY-100552,City Hotel,3,2027,April,16,12,1,3,2,0,0,BB,IDN,Direct,0,0,0,No Deposit,14,NULL,0,Transient,73.14,0,0
+MY-100608,City Hotel,23,2027,October,42,12,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,76.85,0,2
+MY-100613,City Hotel,32,2027,October,41,6,1,4,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,57.77,0,1
+MY-100631,City Hotel,86,2027,July,27,2,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,55.33,0,1
+MY-100672,City Hotel,0,2027,March,13,21,0,0,2,0,0,BB,MYS,Offline TA/TO,1,0,0,No Deposit,28,NULL,0,Transient,0.0,0,1
+MY-100725,City Hotel,206,2027,November,49,28,2,2,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,58.19,0,3
+MY-100771,City Hotel,117,2027,December,49,2,1,3,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,65.35,0,2
+MY-101020,City Hotel,22,2027,February,8,18,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,58.83,1,2
+MY-101443,City Hotel,11,2027,August,34,20,2,2,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,8,NULL,0,Transient,86.72,0,1
+MY-101456,City Hotel,100,2027,June,26,22,0,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,41.98,0,1
+MY-101462,City Hotel,46,2027,October,44,24,2,0,3,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,55.65,0,0
+MY-101612,City Hotel,5,2027,April,15,9,0,1,1,0,0,BB,MYS,Corporate,0,0,0,No Deposit,NULL,40,0,Transient,34.45,0,0
+MY-101851,City Hotel,16,2027,June,24,7,1,2,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,355,NULL,0,Transient-Party,39.75,0,0
+MY-101889,City Hotel,46,2027,August,32,3,0,2,2,2,0,BB,KOR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,83.0,0,0
+MY-102117,City Hotel,215,2027,August,32,6,0,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,NULL,233,0,Transient,45.05,0,0
+MY-102239,City Hotel,7,2027,July,30,22,0,1,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,83,NULL,0,Transient,39.86,0,0
+MY-102316,City Hotel,0,2027,March,12,18,0,1,1,0,0,BB,MYS,Corporate,0,0,0,No Deposit,NULL,197,0,Transient-Party,35.51,0,0
+MY-102388,City Hotel,42,2027,June,25,17,0,2,2,0,0,BB,JPN,Online TA,0,0,0,No Deposit,83,NULL,0,Transient,39.69,0,0
+MY-102495,City Hotel,5,2027,November,46,10,0,1,1,0,0,BB,AUS,Corporate,1,0,3,No Deposit,NULL,219,0,Transient,47.17,0,2
+MY-102541,City Hotel,41,2027,April,15,10,2,2,2,0,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,36.04,0,0
+MY-102685,City Hotel,69,2027,March,10,6,2,1,2,0,0,BB,GBR,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,39.75,0,1
+MY-102970,City Hotel,4,2027,June,25,14,1,0,1,0,0,BB,IDN,Direct,0,0,0,No Deposit,14,NULL,0,Transient,55.65,0,0
+MY-103044,City Hotel,157,2027,May,23,30,2,1,2,0,0,BB,SGP,Offline TA/TO,0,0,0,No Deposit,83,NULL,0,Transient-Party,36.04,0,0
+MY-103328,City Hotel,61,2027,April,18,27,0,1,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,85,NULL,0,Transient,41.45,0,0
+MY-103412,City Hotel,11,2027,December,50,11,2,2,2,1,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,54.64,0,1
+MY-103421,City Hotel,54,2027,November,45,2,0,3,3,0,0,BB,IDN,Offline TA/TO,0,0,0,No Deposit,22,NULL,0,Transient,51.99,0,1
+MY-103509,City Hotel,7,2027,January,4,20,0,2,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,47.44,0,0
+MY-103780,City Hotel,36,2027,May,22,29,2,2,2,0,0,BB,IND,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,89.43,0,0
+MY-104014,City Hotel,12,2027,August,32,3,0,2,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,8,NULL,0,Transient,69.96,0,1
+MY-104016,City Hotel,77,2027,June,23,3,0,3,3,0,0,BB,AUS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,74.09,0,0
+MY-104205,City Hotel,1,2027,December,49,1,1,4,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,44.41,0,1
+MY-104260,City Hotel,107,2027,March,12,17,0,3,2,0,0,BB,KOR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,54.38,0,0
+MY-104461,City Hotel,233,2027,November,47,16,0,3,1,0,0,BB,PHL,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,40.54,0,1
+MY-104471,City Hotel,3,2027,March,12,15,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,57.24,0,2
+MY-104883,City Hotel,10,2027,October,44,29,0,2,1,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,77,NULL,0,Transient-Party,34.45,0,0
+MY-104899,City Hotel,19,2027,November,48,25,0,2,1,0,0,BB,PHL,Online TA,0,0,0,No Deposit,195,NULL,0,Transient,46.64,0,0
+MY-105611,City Hotel,1,2027,March,12,16,0,2,2,0,0,SC,IND,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,46.64,0,0
+MY-105905,City Hotel,11,2027,April,15,6,0,4,2,0,0,SC,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,44.41,0,0
+MY-106125,City Hotel,43,2027,January,4,18,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,51.94,0,2
+MY-106133,City Hotel,17,2027,October,44,25,1,2,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,85,NULL,0,Transient,42.4,0,0
+MY-106140,City Hotel,1,2027,February,7,11,0,2,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,62.54,0,1
+MY-106241,City Hotel,10,2027,July,29,17,2,2,2,0,0,BB,KOR,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,42.4,0,0
+MY-106632,City Hotel,8,2027,April,16,12,1,0,2,1,0,BB,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,67.84,0,0
+MY-106822,City Hotel,13,2027,December,49,4,2,1,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,22,NULL,0,Transient,47.7,0,0
+MY-106838,City Hotel,0,2027,August,32,5,0,1,1,0,0,BB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,56.71,0,0
+MY-107092,City Hotel,137,2027,February,7,10,0,2,1,0,0,BB,GBR,Groups,0,0,0,No Deposit,37,NULL,0,Transient-Party,34.45,0,0
+MY-107303,City Hotel,85,2027,September,38,18,2,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,41.98,0,2
+MY-107366,City Hotel,7,2027,November,47,20,2,4,2,0,0,BB,AUS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,72.68,0,0
+MY-107384,City Hotel,87,2027,July,28,7,0,3,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,32.32,0,1
+MY-107466,City Hotel,66,2027,September,39,20,1,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,154,NULL,0,Transient-Party,42.4,0,1
+MY-107522,City Hotel,6,2027,August,36,31,0,1,1,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,51.94,0,1
+MY-107717,City Hotel,41,2027,July,28,7,0,4,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,66.67,0,2
+MY-107860,City Hotel,150,2027,October,40,2,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,54.38,0,3
+MY-108027,City Hotel,41,2027,August,35,28,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,85,NULL,0,Transient,39.75,0,0
+MY-108036,City Hotel,151,2027,February,8,16,0,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,37,NULL,0,Transient-Party,50.35,0,1
+MY-108056,City Hotel,151,2027,September,36,1,0,2,2,0,0,BB,MYS,Groups,0,0,0,No Deposit,37,NULL,0,Transient-Party,50.35,0,0
+MY-108085,City Hotel,1,2027,July,28,4,1,0,1,0,0,BB,IDN,Online TA,1,0,1,No Deposit,9,NULL,0,Group,68.9,0,1
+MY-108185,City Hotel,50,2027,May,22,25,0,2,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,41.5,0,1
+MY-108227,City Hotel,38,2027,July,30,19,1,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,40.93,0,1
+MY-108386,City Hotel,50,2027,July,31,31,1,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,61.06,1,3
+MY-108419,City Hotel,0,2027,January,5,27,0,1,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,57.24,0,0
+MY-108711,City Hotel,0,2027,March,10,6,1,1,2,0,0,SC,CHN,Online TA,0,0,0,No Deposit,152,NULL,0,Transient,30.98,0,0
+MY-108886,City Hotel,51,2027,September,39,20,1,2,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,68.05,0,1
+MY-109049,City Hotel,1,2026,December,52,20,1,0,1,0,0,BB,IDN,Offline TA/TO,0,0,0,No Deposit,103,NULL,0,Transient,58.3,0,0
+MY-109253,City Hotel,119,2027,January,4,23,2,3,1,0,0,BB,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,58.19,0,0
+MY-109388,City Hotel,43,2027,August,34,16,1,2,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,91.2,0,2
+MY-109459,City Hotel,77,2027,February,9,22,1,3,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,85.86,0,1
+MY-109460,City Hotel,96,2027,June,23,3,0,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,47.22,0,0
+MY-109724,City Hotel,143,2027,September,40,28,0,4,2,1,0,HB,AUS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,100.4,0,2
+MY-109863,City Hotel,177,2027,November,46,7,2,1,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,2,NULL,0,Transient-Party,55.82,0,1
+MY-109876,City Hotel,41,2027,October,41,9,2,4,3,0,0,BB,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,99.11,0,0
+MY-109931,City Hotel,104,2027,March,12,19,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,75.84,0,1
+MY-110185,City Hotel,133,2027,April,15,8,1,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,390,NULL,0,Transient-Party,65.72,0,0
+MY-110209,City Hotel,102,2027,October,41,6,1,4,2,0,0,SC,MYS,Offline TA/TO,0,0,0,No Deposit,85,NULL,0,Transient,42.45,0,0
+MY-110232,City Hotel,94,2027,September,39,23,0,3,3,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,60.95,0,0
+MY-110429,City Hotel,68,2027,December,50,7,2,5,2,0,0,HB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,84.91,0,2
+MY-110619,City Hotel,28,2027,September,37,7,0,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,60.95,0,3
+MY-110721,City Hotel,28,2027,November,45,4,1,3,3,0,0,SC,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,82.15,0,2
+MY-110761,City Hotel,0,2027,May,19,8,1,1,3,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,71.55,0,0
+MY-110915,City Hotel,1,2027,November,49,29,1,1,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,70.49,0,1
+MY-110971,City Hotel,36,2027,April,16,11,2,0,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,71.07,0,0
+MY-111088,City Hotel,9,2027,February,7,8,1,4,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,79.5,0,1
+MY-111202,City Hotel,170,2027,June,27,30,0,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,69.17,0,1
+MY-111407,City Hotel,0,2027,February,7,11,0,2,2,0,0,BB,SGP,Direct,0,0,0,No Deposit,14,NULL,0,Transient,73.94,0,1
+MY-111537,City Hotel,115,2026,December,53,28,1,5,2,0,0,BB,GBR,Offline TA/TO,0,0,0,No Deposit,27,NULL,0,Transient,47.22,0,0
+MY-111645,City Hotel,120,2027,March,10,6,2,1,2,0,0,BB,CHN,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,47.22,0,0
+MY-111646,City Hotel,120,2027,April,18,28,0,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,28,NULL,0,Transient,47.22,0,0
+MY-111761,City Hotel,10,2027,April,17,23,0,2,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,79.5,0,2
+MY-111899,City Hotel,11,2026,December,51,19,0,1,1,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,79.5,0,2
+MY-112258,City Hotel,12,2027,January,5,24,2,0,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,27,NULL,0,Transient,63.07,0,1
+MY-112480,City Hotel,23,2027,January,5,25,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,88.78,0,2
+MY-112714,City Hotel,122,2027,February,6,5,0,2,1,0,0,BB,IDN,Groups,0,0,0,No Deposit,12,NULL,0,Transient-Party,55.12,0,0
+MY-112903,City Hotel,201,2027,September,38,17,2,4,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,66.3,0,3
+MY-113370,City Hotel,150,2026,December,51,19,2,2,2,0,0,BB,KOR,Direct,0,0,0,No Deposit,14,NULL,0,Transient-Party,66.78,0,0
+MY-113434,City Hotel,22,2027,April,15,10,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,90.1,0,1
+MY-113474,City Hotel,33,2027,November,47,17,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,84.27,0,1
+MY-113505,City Hotel,104,2027,April,17,24,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,354,NULL,0,Transient-Party,73.88,0,0
+MY-113557,City Hotel,100,2027,April,17,23,2,3,2,0,0,SC,THA,Online TA,0,0,0,No Deposit,85,NULL,0,Transient,53.42,0,1
+MY-113703,City Hotel,40,2027,September,37,8,0,2,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,84.8,0,1
+MY-113737,City Hotel,2,2027,July,31,28,0,1,3,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,124.02,0,2
+MY-113876,City Hotel,16,2027,March,11,11,0,1,2,0,0,HB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,88.51,0,0
+MY-113968,City Hotel,137,2027,May,22,27,0,3,2,1,0,BB,IDN,Offline TA/TO,0,0,0,No Deposit,22,NULL,0,Transient,51.99,0,0
+MY-114136,City Hotel,153,2027,June,24,10,1,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,72.74,0,1
+MY-114552,City Hotel,0,2027,September,37,9,0,2,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,79.5,0,0
+MY-114698,City Hotel,173,2027,May,20,13,1,3,2,0,0,BB,KOR,Direct,0,0,0,No Deposit,14,NULL,0,Transient,74.2,0,0
+MY-114703,City Hotel,44,2027,October,40,2,2,5,2,0,0,BB,THA,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,59.84,0,1
+MY-114844,City Hotel,1,2027,May,21,18,0,1,1,0,0,BB,MYS,Corporate,0,0,0,No Deposit,NULL,491,0,Transient,58.3,0,1
+MY-115223,City Hotel,165,2027,May,18,1,2,1,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,58.51,0,1
+MY-115614,City Hotel,34,2027,April,16,12,1,5,1,0,0,BB,JPN,Direct,0,0,0,No Deposit,14,NULL,0,Transient,68.21,0,1
+MY-115832,City Hotel,92,2027,June,26,25,2,2,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,63.6,0,2
+MY-115873,City Hotel,145,2027,June,23,4,1,2,2,0,0,SC,GBR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,47.22,0,1
+MY-115929,City Hotel,2,2027,January,4,17,1,0,1,0,0,BB,GBR,Corporate,0,0,0,No Deposit,NULL,40,0,Transient,34.45,0,0
+MY-116008,City Hotel,23,2027,May,20,9,2,1,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,77.74,0,2
+MY-116032,City Hotel,414,2027,March,13,26,0,2,2,0,0,HB,SGP,Groups,0,0,0,No Deposit,6,NULL,0,Transient-Party,64.87,0,1
+MY-116088,City Hotel,414,2027,June,24,11,0,2,2,0,0,HB,SGP,Groups,0,0,0,No Deposit,6,NULL,0,Transient-Party,64.87,0,1
+MY-116093,City Hotel,414,2027,March,10,4,0,2,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,6,NULL,0,Transient-Party,64.87,0,1
+MY-116101,City Hotel,414,2027,October,44,28,0,2,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,6,NULL,0,Transient-Party,64.87,0,1
+MY-116151,City Hotel,414,2027,April,15,4,2,0,2,0,0,HB,MYS,Groups,0,0,0,No Deposit,6,NULL,0,Transient-Party,64.87,0,1
+MY-116193,City Hotel,214,2027,June,25,18,1,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,52.95,0,1
+MY-116433,City Hotel,253,2027,April,15,10,2,1,2,0,1,SC,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,47.22,0,2
+MY-116572,City Hotel,17,2027,July,28,10,1,1,3,0,0,SC,MYS,Online TA,0,0,0,No Deposit,423,NULL,0,Transient,58.66,0,0
+MY-116613,City Hotel,160,2027,July,28,10,2,5,2,0,0,BB,SGP,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,41.53,0,1
+MY-116669,City Hotel,148,2027,April,18,29,2,3,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,64.01,0,1
+MY-116785,City Hotel,0,2027,April,16,13,0,1,1,0,0,SC,CHN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,63.6,0,1
+MY-116793,City Hotel,31,2027,August,34,21,1,1,2,0,0,BB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,90.1,0,1
+MY-116855,City Hotel,67,2027,April,15,10,1,1,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,64.98,0,0
+MY-116872,City Hotel,11,2027,May,22,28,2,3,2,0,0,SC,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,65.3,0,1
+MY-117011,City Hotel,350,2027,October,42,11,1,4,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,47.22,0,2
+MY-117165,City Hotel,183,2026,December,52,21,1,0,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,69.17,0,0
+MY-117233,City Hotel,153,2026,December,51,17,1,3,2,0,0,BB,MYS,Offline TA/TO,0,0,0,No Deposit,16,NULL,0,Transient,42.45,0,0
+MY-117242,City Hotel,83,2027,June,23,3,1,3,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,116.6,0,1
+MY-117369,City Hotel,0,2026,December,51,14,1,1,2,1,0,BB,MYS,Direct,0,0,0,No Deposit,NULL,NULL,0,Transient,94.87,1,0
+MY-117389,City Hotel,150,2027,July,28,4,1,0,2,2,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient-Party,124.55,0,0
+MY-117412,City Hotel,121,2027,January,1,2,2,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,49.46,0,1
+MY-117471,City Hotel,64,2027,February,9,27,1,1,2,0,0,SC,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,68.9,0,1
+MY-117574,City Hotel,86,2027,October,44,24,2,1,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,103.35,0,2
+MY-117585,City Hotel,12,2027,June,25,19,0,1,3,0,0,BB,AUS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,137.8,0,1
+MY-117595,City Hotel,280,2027,July,31,31,2,2,2,0,0,BB,MYS,Direct,0,0,0,No Deposit,14,NULL,0,Transient,45.91,0,1
+MY-117792,City Hotel,148,2027,February,9,24,0,3,2,1,0,BB,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,78.7,0,1
+MY-117799,City Hotel,103,2027,September,36,3,2,2,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,52.74,0,1
+MY-117836,City Hotel,137,2027,February,7,11,2,4,2,0,0,SC,THA,Offline TA/TO,0,0,0,No Deposit,168,NULL,0,Transient,37.68,0,0
+MY-117995,City Hotel,286,2027,November,48,26,3,7,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,7,NULL,0,Transient,41.53,0,1
+MY-118010,City Hotel,112,2027,January,3,10,2,1,2,0,0,BB,SGP,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,82.15,0,0
+MY-118019,City Hotel,190,2027,March,10,2,1,5,3,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,93.02,0,0
+MY-118112,City Hotel,156,2027,November,46,10,0,3,2,1,0,BB,IDN,Online TA,0,0,0,No Deposit,83,NULL,0,Transient,55.33,0,0
+MY-118137,City Hotel,23,2027,November,46,12,1,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,100.7,0,0
+MY-118138,City Hotel,54,2027,February,9,26,2,2,3,0,0,BB,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,111.3,0,1
+MY-118279,City Hotel,101,2027,March,11,11,0,2,3,0,0,BB,THA,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,119.25,0,2
+MY-118293,City Hotel,120,2027,December,49,3,0,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,85,NULL,0,Transient,51.99,1,0
+MY-118367,City Hotel,175,2027,June,25,19,2,2,2,0,0,BB,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,69.17,0,0
+MY-118494,City Hotel,9,2027,August,35,22,2,1,2,0,0,SC,IDN,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,86.03,0,1
+MY-118591,City Hotel,116,2027,August,34,17,0,2,1,0,0,BB,IND,Offline TA/TO,0,0,0,No Deposit,98,NULL,0,Transient-Party,66.25,0,0
+MY-118842,City Hotel,70,2027,July,29,16,0,2,3,0,0,BB,GBR,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,105.47,0,2
+MY-118989,City Hotel,1,2027,September,40,29,0,1,2,0,0,SC,MYS,Online TA,0,0,0,No Deposit,9,NULL,0,Transient,42.45,0,1
