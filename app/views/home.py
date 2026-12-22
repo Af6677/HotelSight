@@ -10,7 +10,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import (excel_download, week_axis, card_title, data_stamp, DATA_CURRENT, DATA_HISTORY, OUTCOME, base_chart, booking_history, chart_card, convert_euro_text,
+from common import (ALL_MONTHS, ALL_PROPERTIES, ALL_YEARS, history_filters, month_name, prediction_filters,
+                    excel_download, week_axis, card_title, data_stamp, DATA_CURRENT, DATA_HISTORY, OUTCOME, base_chart, booking_history, chart_card, convert_euro_text,
                     currency_code, dash, euros, fx_rates, icon, kpis, money, money_short, money_view, nav_link, page_header, pct,
                     saved_predictions, section, show_chart, to_display)
 from hotelsight import analytics, history, summary
@@ -34,13 +35,17 @@ mode = st.segmented_control("Data", [DATA_HISTORY, DATA_CURRENT], default=DATA_H
                                  "you checked or uploaded, with the model's predicted results.") or DATA_HISTORY
 data_stamp(mode=mode)
 
-# ------------------------------------------------------------------ data
-d = booking_history()
-m = analytics.monthly(d)
-last = m.iloc[-1]
-year_ago = m[m["month"] == last["month"] - pd.DateOffset(years=1)]
-ya = year_ago.iloc[0] if len(year_ago) else None
+# ------------------------------------------------------------------ data and filters
+# Every number, chart, table and the Excel report below are worked out from the rows in the filter bar.
 h, data = saved_predictions(apply_follow_ups=True)
+if mode == DATA_HISTORY:
+    d_all = booking_history()
+    # first view: the latest month of the dataset, compared with the same month a year earlier
+    d, d_h, hotel, year, month = history_filters(d_all, "ov", default_latest=True)
+    m_h = analytics.monthly(d_h)                     # every month of the property, so "vs last year" is right
+    m = m_h[m_h["month"].isin(d["month"].unique())].reset_index(drop=True)
+elif data is not None:
+    _, sel, _ = prediction_filters(data, "ov")
 
 
 def vs(now, before, pts=False):
@@ -171,14 +176,38 @@ def booking_summary_view(bs: dict):
                "forecast. Each reservation is counted once, even if it was saved more than once.")
 
 
+def period_label() -> str:
+    """The filters in words, e.g. 'August 2017 · City Hotel'."""
+    when = (f"{month_name(month)} {year}" if month != ALL_MONTHS and year != ALL_YEARS else
+            f"{month_name(month)}, every year" if month != ALL_MONTHS else
+            str(year) if year != ALL_YEARS else f"{d['month'].min():%b %Y} – {d['month'].max():%b %Y}")
+    return f"{when} · {'Both hotels' if hotel == ALL_PROPERTIES else hotel}"
+
+
 def history_view():
-    """Booking history dataset: the real results of past bookings only. Nothing here comes from saved predictions,
-    which have their own view (Current prediction)."""
+    """Booking history dataset: the real results of past bookings only, for the rows in the filter bar. Nothing here
+    comes from saved predictions, which have their own view (Current prediction)."""
+    if d.empty:
+        st.warning("There are no bookings for this property and period. Try another month or year.",
+                   icon=":material/filter_alt_off:")
+        return
+    s = analytics.summary(d)
+    # the same months a year earlier, for a fair comparison (only when a year is chosen)
+    prev = None
+    if year != ALL_YEARS:
+        months = set(d["arrival"].dt.month.unique())
+        p = d_h[(d_h["arrival"].dt.year == year - 1) & d_h["arrival"].dt.month.isin(months)]
+        # compare only when the year before has every one of these months (the data start in July 2015), so a
+        # full year is never compared with half a year
+        prev = analytics.summary(p) if len(p) and set(p["arrival"].dt.month.unique()) == months else None
+    before = lambda k: prev[k] if prev else None          # noqa: E731
+
     # ------------------------------------------------------------------ 1. at a glance: four numbers
     head_l, head_r = st.columns([3, 1.3], vertical_alignment="bottom")
     with head_l:
-        section("At a glance", f"{last['month']:%B %Y}, the latest month in the dataset, compared with "
-                               f"{last['month'] - pd.DateOffset(years=1):%B %Y}")
+        section("At a glance", period_label() + (", compared with the same months a year earlier" if prev else
+                                                 ", no comparison because the dataset does not have these months a "
+                                                 "year earlier" if year != ALL_YEARS else ""))
     with head_r, st.container(horizontal=True, horizontal_alignment="right", key="ov_hist_dl"):
         code = currency_code()
         g = analytics.by_group(d, "segment").sort_values("revenue_lost", ascending=False)
@@ -194,48 +223,55 @@ def history_view():
                 f"Revenue lost ({code})": to_display(g["revenue_lost"])}),
             "Key findings": pd.DataFrame([{"Finding": f["title"], "Detail": f["finding"], "Suggested action": f["action"]}
                                           for f in analytics.findings(d)])},
-            "ov_hist", subtitle=f"Arrivals {d['month'].min():%b %Y} – {d['month'].max():%b %Y}, real outcomes",
-            label="Excel report", width="content")
+            "ov_hist", subtitle=f"{period_label()}, real outcomes", label="Excel report", width="content")
     k = kpis("ov_glance", ["payments", "event_busy", "money_off", "hotel"])
-    k[0].metric("Room revenue", euros(last["room_revenue"]),
-                vs(last["room_revenue"], ya is not None and ya["room_revenue"]), border=True,
+    k[0].metric("Room revenue", euros(s["room_revenue"]), vs(s["room_revenue"], before("room_revenue")), border=True,
                 help="Room rate × nights of the bookings that stayed.")
-    k[1].metric("Cancellation rate", pct(last["cancel_rate"]),
-                vs(last["cancel_rate"], ya is not None and ya["cancel_rate"], pts=True), delta_color="inverse",
-                border=True, help="Share of the month's bookings that were cancelled or did not show up.")
-    k[2].metric("Revenue lost", euros(last["revenue_lost"]),
-                vs(last["revenue_lost"], ya is not None and ya["revenue_lost"]), delta_color="inverse", border=True,
+    k[1].metric("Cancellation rate", pct(s["cancel_rate"]), vs(s["cancel_rate"], before("cancel_rate"), pts=True),
+                delta_color="inverse", border=True,
+                help="Share of the bookings that were cancelled or did not show up.")
+    k[2].metric("Revenue lost", euros(s["revenue_lost"]), vs(s["revenue_lost"], before("revenue_lost")),
+                delta_color="inverse", border=True,
                 help="Room rate × nights of the bookings that were cancelled or did not show up.")
-    k[3].metric("Bookings", f"{int(last['bookings']):,}", vs(last["bookings"], ya is not None and ya["bookings"]),
-                border=True, help="Bookings arriving in the month, kept and cancelled.")
+    k[3].metric("Bookings", f"{s['bookings']:,}", vs(s["bookings"], before("bookings")), border=True,
+                help="Bookings arriving in the period, kept and cancelled.")
 
     # ------------------------------------------------------------------ 2. trends: revenue and cancellations
-    section("Trends", "Room revenue and the cancellation rate over the last 12 months")
-    left, right = st.columns(2, gap="medium")
-    trend = m.tail(12).reset_index(drop=True)
+    # one month chosen: the 12 months up to it; otherwise the months in the filters (the last 12 when there are more)
+    if len(m) == 1:
+        chosen = m["month"].iloc[0]
+        trend = m_h[(m_h["month"] > chosen - pd.DateOffset(years=1)) & (m_h["month"] <= chosen)]
+        note = f"the 12 months up to {chosen:%B %Y}"
+    else:
+        trend, chosen = m.tail(12), None
+        note = "the last 12 months in the filters" if len(m) > 12 else "the months in the filters"
+    trend = trend.reset_index(drop=True)
+    pick = chosen if chosen is not None else trend["month"].iloc[-1]
     trend = trend.assign(rev=to_display(trend["room_revenue"]), rate=trend["cancel_rate"] * 100,
-                         tag=["Latest" if i == len(trend) - 1 else "Earlier" for i in range(len(trend))])
-    x = alt.X("yearmonth(month):O", title=None, axis=alt.Axis(format="%b", formatType="time", labelAngle=0,
+                         tag=["Chosen" if mo == pick else "Other" for mo in trend["month"]])
+    section("Trends", f"Room revenue and the cancellation rate, {note}")
+    left, right = st.columns(2, gap="medium")
+    x = alt.X("yearmonth(month):O", title=None, axis=alt.Axis(format="%b %y", formatType="time", labelAngle=0,
                                                               labelOverlap="greedy"))
     with left:
         best = trend.loc[trend["room_revenue"].idxmax()]
-        with chart_card("card_ov_rev", "Room revenue, last 12 months",
+        with chart_card("card_ov_rev", "Room revenue by month",
                         f"<b>{best['month']:%B %Y}</b> was the best month (<b>{money_short(best['room_revenue'])}</b>)."):
             show_chart(base_chart(alt.Chart(trend).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
                 x=x, y=alt.Y("rev:Q", title=None, axis=alt.Axis(format="~s")),
-                color=alt.Color("tag:N", scale=alt.Scale(domain=["Latest", "Earlier"], range=["#1E40AF", "#93B4EA"]),
+                color=alt.Color("tag:N", scale=alt.Scale(domain=["Chosen", "Other"], range=["#1E40AF", "#93B4EA"]),
                                 legend=None),
                 tooltip=[alt.Tooltip("month:T", title="Month", format="%B %Y"),
                          alt.Tooltip("rev:Q", title=f"Room revenue ({code})", format=",.0f")]).properties(height=170)))
             nav_link("views/performance_hotel.py", "Open actual performance", ":material/trending_up:")
     with right:
         worst = trend.loc[trend["cancel_rate"].idxmax()]
-        with chart_card("card_ov_cancel", "Cancellation rate, last 12 months",
+        with chart_card("card_ov_cancel", "Cancellation rate by month",
                         f"<b>{worst['month']:%B %Y}</b> had the highest rate (<b>{pct(worst['cancel_rate'])}</b> of "
                         f"{int(worst['bookings']):,} bookings cancelled).", "risk"):
             show_chart(base_chart(alt.Chart(trend).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
                 x=x, y=alt.Y("rate:Q", title=None, axis=alt.Axis(format=".0f", labelExpr="datum.label + '%'")),
-                color=alt.Color("tag:N", scale=alt.Scale(domain=["Latest", "Earlier"], range=["#C2353A", "#F0A8A7"]),
+                color=alt.Color("tag:N", scale=alt.Scale(domain=["Chosen", "Other"], range=["#C2353A", "#F0A8A7"]),
                                 legend=None),
                 tooltip=[alt.Tooltip("month:T", title="Month", format="%B %Y"),
                          alt.Tooltip("bookings:Q", title="Bookings", format=","),
@@ -244,14 +280,12 @@ def history_view():
             nav_link("views/performance_hotel.py", "Open actual performance", ":material/trending_up:")
 
     # ------------------------------------------------------------------ 3. what the history shows
-    section("What the history shows", f"Where revenue was lost across all arrivals {d['month'].min():%b %Y} – "
-                                      f"{d['month'].max():%b %Y}, and what to do about it")
+    section("What the history shows", f"Where revenue was lost, {period_label()}, and what to do about it")
     left, right = st.columns([1.6, 1], gap="medium")
     with left.container(key="card_ov_lost", height="stretch"):
         st.html(card_title("Where revenue was lost"))
-        st.caption(f"Cancelled bookings by booking source, all arrivals {d['month'].min():%b %Y} – "
-                   f"{d['month'].max():%b %Y}.")
-        g = analytics.by_group(d, "segment").sort_values("revenue_lost", ascending=False).head(6)
+        st.caption(f"Cancelled bookings by booking source, {period_label()}.")
+        g = g.head(6)
         view = pd.DataFrame({"Booking source": g["group"], "Bookings": g["bookings"], "Cancelled": g["cancel_rate"] * 100,
                              "Revenue lost": g["revenue_lost"].map(lambda v: money(v, 0))})
         st.dataframe(view, hide_index=True, width="stretch", column_config={
@@ -285,10 +319,22 @@ def no_predictions_view():
                 nav_link("views/predict.py", "Check a reservation", ":material/event_available:")
 
 
-bs = summary.booking_summary(data, h, d, history.follow_ups()) if mode == DATA_CURRENT and data is not None else None
-if bs is not None:
-    booking_summary_view(bs)
-elif mode == DATA_CURRENT:
-    no_predictions_view()
-else:
+if mode == DATA_HISTORY:
     history_view()
+elif data is None:
+    no_predictions_view()
+elif sel.empty:
+    st.warning("No saved reservations match these filters.", icon=":material/filter_alt_off:")
+else:
+    # the usual cancellation rate comes from the booking history for the same arrival months, and for the same
+    # property when the reservations in the filters are all at one property that is in the history
+    past = booking_history()
+    props = sel["hotel"].unique()
+    if len(props) == 1 and props[0] in set(past["hotel"]):
+        past = past[past["hotel"] == props[0]]
+    bs = summary.booking_summary(sel, h, past, history.follow_ups(), as_given=True)
+    if bs is None:
+        st.info("Every reservation in these filters has been cancelled by the guest, so there is nothing on the "
+                "books.", icon=":material/filter_alt_off:")
+    else:
+        booking_summary_view(bs)

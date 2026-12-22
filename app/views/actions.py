@@ -35,18 +35,15 @@ todo = insights.with_follow_ups(todo, history.follow_ups())
 todo = insights.queue(todo)
 
 with st.container(key="card_act_more"):
-    c1, c2, c3 = st.columns([1.5, 1.4, 1])
+    c1, c2 = st.columns([1.5, 1.4])        # the property is chosen in the filter bar above
     bands = c1.multiselect("Risk band", insights.BAND_LABELS[2:], default=insights.BAND_LABELS[2:], key="act_bands",
                            help="Reservations from 50% are flagged as likely to cancel.")
     reasons = ["All reasons"] + sorted(r for r in todo["reason_factor"].unique() if r)
     reason = c2.selectbox("Main reason", reasons, key="act_reason", format_func=convert_euro_text)
-    prop = c3.selectbox("Property", ["Both", "City Hotel", "Resort Hotel"], key="act_property")
 if bands:
     todo = todo[todo["risk_band"].astype(str).isin(bands)]
 if reason != "All reasons":
     todo = todo[todo["reason_factor"] == reason]
-if prop != "Both":
-    todo = todo[todo["hotel"] == prop]
 
 # Past arrivals only count as work when nothing upcoming was saved (for example only past test bookings), so the
 # page can still be tried out.
@@ -64,7 +61,9 @@ k[1].metric("Due today", f"{counts.get('Today', 0):,}", "contact these first", *
 k[2].metric("Stay value at risk", euros(open_["stay_value"].sum()), "of the guests still to contact", **off)
 needs = len(todo)
 done_n = int((todo["queue"] == "Done").sum())
-k[3].metric("Followed up", f"{done_n:,} of {needs:,}", "result recorded" if needs else "nothing flagged", **off)
+res = insights.results(todo)                                   # the same guests, for the results row below
+k[3].metric("Followed up", f"{done_n:,} of {needs:,}",
+            f"result recorded · {res['no_answer']:,} no answer yet" if needs else "nothing flagged", **off)
 
 # ------------------------------------------------------------------ the queue
 section("Work queue", "Work down a queue: open a guest, contact them, record the result, and move to the next")
@@ -186,9 +185,10 @@ else:
             ("Deposit", value("deposit_type")), ("Booking source", value("market_segment")),
             ("Customer type", value("customer_type")), ("Country", value("country")),
             ("Travel agent", value("has_travel_agent")), ("Repeat guest", value("is_repeated_guest")),
-            ("Past cancellations", value("previous_cancellations")),
-            ("Special requests", value("total_of_special_requests")),
-            ("Parking spaces", value("required_car_parking_spaces"))]))
+            ("Past cancellations", value("previous_cancellations"))]))
+        with st.expander("More booking details"):                 # rarely needed on a call
+            st.html(kv([("Special requests", value("total_of_special_requests")),
+                        ("Parking spaces", value("required_car_parking_spaces"))]))
         if set(MODEL_FIELDS) <= set(rec):                        # every saved check or upload has all 24
             model = get_model()
             _, contrib = model.fast_contributions(model.frame(rec))
@@ -274,15 +274,12 @@ else:
 
 # ------------------------------------------------------------------ results
 section("Follow-up results", "What the contacts achieved, for the flagged guests in the filters")
-res = insights.results(todo)                                   # the same guests as Followed up
-r = kpis("act_res", ["call", "verified", "edit_calendar", "sell"], {})
-r[0].metric("Guests reached", f"{res['reached']:,} of {res['flagged']:,}",
-            f"{res['contacted']:,} contacted · {res['no_answer']:,} no answer yet", **off)
-r[1].metric("Confirmed", euros(res["confirmed_value"]), f"{insights.plural(res['confirmed'], 'guest')} will arrive", **off,
+r = kpis("act_res", ["verified", "edit_calendar", "sell"], {})     # guests reached is the Followed up card above
+r[0].metric("Confirmed", euros(res["confirmed_value"]), f"{insights.plural(res['confirmed'], 'guest')} will arrive", **off,
             help="Stay value of the guests who confirmed they will arrive.")
-r[2].metric("Booking changed", euros(res["changed_value"]), f"{insights.plural(res['changed'], 'guest')} changed their dates", **off,
+r[1].metric("Booking changed", euros(res["changed_value"]), f"{insights.plural(res['changed'], 'guest')} changed their dates", **off,
             help="Original stay value of the bookings the guests changed.")
-r[3].metric("Released for resale", euros(res["cancel_value"]), f"{insights.plural(res['cancel'], 'guest')} will cancel", **off,
+r[2].metric("Released for resale", euros(res["cancel_value"]), f"{insights.plural(res['cancel'], 'guest')} will cancel", **off,
             help="Stay value of the rooms released early because the guest said they will cancel, so they can be "
                  "sold again.")
 st.caption("These figures come only from the results the team recorded here, not from the model.")
@@ -297,10 +294,13 @@ export = pd.DataFrame({
     "Calls": todo["attempts"], "Try again on": todo["retry_on"].dt.strftime("%Y-%m-%d"),
     "Handled by": todo["handled_by"], "Note": todo["note"],
     "Stay value (EUR)": todo["stay_value"], "Property": todo["hotel"], "Booking source": todo["market_segment"]})
-d1, d2, _ = st.columns([1, 1, 2])
-d1.download_button("Download the call list (Excel)", batch.to_excel({"Call list": export}),
-                   file_name="HotelSight_call_list.xlsx", mime=XLSX, icon=":material/download:", width="stretch",
-                   key="act_xlsx")
-d2.download_button("Download the call list (CSV)", export.to_csv(index=False).encode("utf-8-sig"),
-                   file_name="HotelSight_call_list.csv", mime="text/csv", icon=":material/download:",
-                   width="stretch", key="act_csv")
+d1, d2, _ = st.columns([0.6, 1, 1.4], vertical_alignment="bottom")
+fmt = d1.selectbox("File type", ["Excel", "CSV"], key="act_fmt")
+if fmt == "Excel":
+    d2.download_button("Download the call list", batch.to_excel({"Call list": export}),
+                       file_name="HotelSight_call_list.xlsx", mime=XLSX, icon=":material/download:", width="stretch",
+                       key="act_xlsx")
+else:
+    d2.download_button("Download the call list", export.to_csv(index=False).encode("utf-8-sig"),
+                       file_name="HotelSight_call_list.csv", mime="text/csv", icon=":material/download:",
+                       width="stretch", key="act_csv")

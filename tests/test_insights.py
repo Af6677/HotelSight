@@ -123,8 +123,7 @@ def test_risk_outlook_covers_what_hotel_performance_showed_for_predictions(saved
     assert not at.exception, [e.value for e in at.exception]
     body = " ".join(h.proto.body for h in at.get("html"))
     assert "Suggested action" in body                                    # the key findings cards
-    assert [t.label for t in at.tabs] == ["Key findings", "Revenue", "Cancellations", "Channels and guests",
-                                          "Reasons and actions"]          # the same tabs as Actual performance
+    assert [t.label for t in at.tabs] == ["Key findings", "Revenue", "Cancellations", "Channels and guests"]          # the same tabs as Actual performance
     body = " ".join(h.proto.body for h in at.get("html"))
     for text in ["has the most room revenue booked", "Rooms are dearest in", "busiest night is",
                  "brings the most reservations", "is the riskiest"]:
@@ -181,7 +180,8 @@ def test_contact_schedule_and_call_plan(saved):
     plan = insights.call_plan({"deposit_type": "No Deposit", "lead_time": 200, "previous_cancellations": 1,
                                "hotel": "City Hotel", "adults": 2}, "Deposit type: No deposit", 3,
                               pd.Timestamp("2017-07-10"), "A", "Ms Tan")
-    assert plan["steps"][0] == insights.suggested_action("Deposit type: No deposit")
+    assert plan["steps"][0].startswith(insights.suggested_action("Deposit type: No deposit"))
+    assert sum("guarantee" in s for s in plan["steps"]) == 1                          # asked once, not three times
     assert any("cancelled 1 booking before" in s for s in plan["steps"]) and len(plan["steps"]) <= 5
     assert plan["script"].startswith("Hello Ms Tan") and "Monday 10 July 2017 for 3 nights, 2 guests" in plan["script"]
 
@@ -225,7 +225,7 @@ def test_every_risk_chart_shows_its_numbers(saved):
     assert not at.exception, [e.value for e in at.exception]
     assert sum(e.label == "See all the numbers on this page" for e in at.expander) == 1
     for name in ["By week", "By month", "By lead time", "By deposit", "By channel", "By country", "By guest type",
-                 "By customer type", "By length of stay", "By risk band", "By reason"]:
+                 "By customer type", "By length of stay", "By risk band"]:
         at.selectbox(key="num_ins_table").set_value(name).run()
         assert not at.exception, (name, [e.value for e in at.exception])
     assert any("Click a bar to open its details" in c.value for c in at.caption)
@@ -299,7 +299,7 @@ def test_booking_summary_exports_are_laid_out_for_a_manager(saved):
     assert cells["Likely to cancel"].number_format == "0.0%"
     fc = wb["14-Day Forecast"]
     assert [fc.cell(r, 2).value for r in range(fc.max_row - 1, fc.max_row + 1)][-1] == "Total"
-    assert str(fc.cell(fc.max_row, 3).value).startswith("=SUM(")
+    assert str(fc.cell(fc.max_row, 3).value).startswith("=SUBTOTAL(109,")       # follows Excel's own filter
     g = wb["Call List"]
     assert g.freeze_panes == "A7" and g.auto_filter.ref and g["B6"].font.bold
     assert [g.cell(r, 6).value for r in (7, 8)] == ["B", "D"]
@@ -410,3 +410,14 @@ def test_every_page_counts_a_twice_saved_booking_once_and_agrees(saved):
     actions = card("views/actions.py", "Followed up")
     assert overview.value == card("views/actions.py", "Guests to contact").value == "2"
     assert "1 of 3 flagged guests followed up" in overview.help and actions.value == "1 of 3"
+
+
+def test_a_booking_saved_again_with_a_moved_arrival_counts_once():
+    """The demo scored again on a later day keeps its references but moves every date: still the same guests."""
+    import pandas as pd
+    df = pd.DataFrame({"reference": ["DEMO-1", "DEMO-2", "DEMO-1", None, None],
+                       "arrival": pd.to_datetime(["2027-01-06", "2027-01-07", "2027-01-05", "2027-01-05", "2027-01-05"]),
+                       "created_at": pd.to_datetime(["2026-12-23", "2026-12-23", "2026-12-21", "2026-12-21", "2026-12-21"])})
+    u = insights.unique_reservations(df)                     # newest first, so the 23 Dec save of DEMO-1 is kept
+    assert list(u["reference"].fillna("-")) == ["DEMO-1", "DEMO-2", "-", "-"]
+    assert u["arrival"].iloc[0] == pd.Timestamp("2027-01-06")

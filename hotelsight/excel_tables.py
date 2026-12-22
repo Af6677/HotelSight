@@ -12,6 +12,10 @@ decimals for rates and ADR; '... %' is a percentage written as 0-100; '... vs ..
 percentage; '... (pts)' is a signed difference in percentage points. A column whose name starts with '_' is a
 helper for a Total formula (for example the room nights behind an ADR): it is written, hidden, at the right.
 
+Date columns: a column of real dates, or of dates written as text the way the dashboard shows them ('05 Aug 2017',
+'Sat 05 Aug 2017', 'August 2017', '2017-08'), is written as Excel dates with the same look, so Excel's own Date
+Filters (this month, between two dates, a year or a month) work on it and the Total row follows them.
+
 Optional DataFrame.attrs: 'describe' (the line under the title), 'total' (False for no Total row) and
 'value_formats' (one Excel number format per row for a 'Value' column, as on a Summary sheet).
 """
@@ -149,6 +153,31 @@ def total_formula(name: str, letters: dict, first: int, last: int) -> str | None
     return f"={sub(name)}"
 
 
+# Dates written as text by the dashboard, and the Excel format that shows them the same way.
+DATE_TEXT = [("%d %b %Y", "dd mmm yyyy"), ("%a %d %b %Y", "ddd dd mmm yyyy"), ("%B %Y", "mmmm yyyy"),
+             ("%b %Y", "mmm yyyy"), ("%Y-%m-%d", "dd mmm yyyy"), ("%Y-%m", "mmmm yyyy")]
+
+
+def as_dates(values: pd.Series) -> tuple[pd.Series, str] | None:
+    """The column as real dates and its Excel date format, or None when it is not a date column. Text counts only
+    when every filled cell reads as a date in one of the DATE_TEXT forms (so 'January' alone, with no year, stays
+    text: Excel cannot know its year)."""
+    if pd.api.types.is_datetime64_any_dtype(values):
+        v = pd.to_datetime(values)
+        timed = (v.dropna() != v.dropna().dt.normalize()).any()
+        return v, ("dd mmm yyyy hh:mm" if timed else "dd mmm yyyy")
+    v = values.dropna()
+    if not len(v) or not all(isinstance(x, (str, pd.Timestamp)) for x in v):
+        return None
+    if all(isinstance(x, pd.Timestamp) for x in v):
+        return pd.to_datetime(values), "dd mmm yyyy"
+    for pattern, excel in DATE_TEXT:
+        out = pd.to_datetime(values, format=pattern, errors="coerce")
+        if out.notna().sum() == len(v):
+            return out, excel
+    return None
+
+
 def _width(name: str, values: pd.Series, fmt: str | None) -> tuple[float, bool]:
     """A column width that fits the figures without crowding, and whether long text in it should wrap."""
     head = max([len(w) for w in str(name).split()] + [len(str(name)) / 2.2])     # the header wraps onto two lines
@@ -263,6 +292,13 @@ def workbook(title: str, tables: dict, subtitle: str = "", note: str = "", gener
         last_col = LEFT + ncol - 1 - len(helpers)
         letters = {s: col_letter(LEFT + j) for j, s in enumerate(shown)}
         formats = {s: number_format(s, df[c]) for s, c in zip(shown, df.columns)}
+        date_formats = {}                          # real Excel dates, so Excel offers Date Filters on them
+        for s, c in zip(shown, df.columns):
+            if formats[s] is None and s != "Value":
+                got = as_dates(df[c])
+                if got is not None:
+                    df = df.assign(**{c: got[0].astype(object).where(got[0].notna(), None)})
+                    date_formats[s] = got[1]
 
         # title band, what the sheet shows, and a way back to the contents
         ws.column_dimensions["A"].width = 2
@@ -288,6 +324,10 @@ def workbook(title: str, tables: dict, subtitle: str = "", note: str = "", gener
         # body
         value_formats = attrs.get("value_formats")
         widths = {s: _width(s, df[c], formats[s]) for s, c in zip(shown, df.columns)}
+        for s, f in date_formats.items():
+            # room for the longest date as shown ('September 2027', 'Wed 27 Sep 2017') plus the filter button
+            longest = 15 if "mmmm" in f else 16 if "ddd" in f else 12
+            widths[s] = (max(len(s) / 2.2, longest) + 6, False)
         if value_formats and "Value" in widths:
             widths["Value"] = (16, False)
         first, last = TOP + 1, TOP + len(df)
@@ -304,6 +344,8 @@ def workbook(title: str, tables: dict, subtitle: str = "", note: str = "", gener
                 numeric = bool(fmt) and v is not None and not isinstance(v, str)
                 if numeric:
                     cell.number_format = fmt
+                elif s in date_formats and v is not None:
+                    cell.number_format = date_formats[s]
                 wrap = isinstance(v, str) and len(v) > widths[s][0] - 2
                 if wrap:                                  # Calibri 10 fits about 1.1 characters per width unit
                     lines = max(lines, math.ceil(len(v) / max(widths[s][0] * 1.1 - 2, 8)))

@@ -233,11 +233,12 @@ def attention_window(df: pd.DataFrame, today=None, weeks: int = 4) -> tuple[pd.D
 
 
 def unique_reservations(df: pd.DataFrame) -> pd.DataFrame:
-    """Each reservation once: a booking saved more than once (same reference and arrival) keeps its latest save.
-    Saved predictions come newest first, so the first copy is the latest. Rows without a reference are all kept.
-    Every page that counts reservations uses this, so the totals agree."""
+    """Each reservation once: a booking saved more than once (same reference) keeps its latest save, also when its
+    arrival date was moved in between (the same booking, changed; the demo of upcoming arrivals, scored again on a
+    later day, moves its dates too). Saved predictions come newest first, so the first copy is the latest. Rows
+    without a reference are all kept. Every page that counts reservations uses this, so the totals agree."""
     named = df["reference"].notna() & (df["reference"].astype(str).str.strip() != "")
-    return df[~(named & df.duplicated(["reference", "arrival"]))]
+    return df[~(named & df.duplicated(["reference"]))]
 
 
 def with_follow_ups(todo: pd.DataFrame, follow_ups: pd.DataFrame | None) -> pd.DataFrame:
@@ -355,10 +356,14 @@ def call_plan(rec: dict, reason: str, nights, arrival, reference: str, name: str
         if text not in steps:
             steps.append(text)
     lead = rec.get("lead_time") or 0
-    if rec.get("deposit_type") == "No Deposit":
-        add("Offer to secure the room with a card guarantee or a prepaid rate.")
-    if (rec.get("previous_cancellations") or 0) > 0:
-        add(f"The guest has cancelled {plural(rec['previous_cancellations'], 'booking')} before: ask for a guarantee.")
+    # one guarantee step, not three: the reason's own action may already ask for it
+    prev = int(rec.get("previous_cancellations") or 0)
+    before = f"The guest has cancelled {plural(prev, 'booking')} before." if prev else ""
+    if "guarantee" in steps[0]:
+        if before:
+            steps[0] = f"{steps[0]} {before}"
+    elif rec.get("deposit_type") == "No Deposit" or prev:
+        add(" ".join(x for x in ["Ask for a card guarantee or offer a prepaid rate.", before] if x))
     if lead > 90:
         add(f"Booked {int(lead)} days ahead, so plans may have changed: ask directly whether the dates still suit.")
     if (rec.get("total_of_special_requests") or 0) == 0:

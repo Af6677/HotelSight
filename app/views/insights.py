@@ -1,6 +1,5 @@
 """Expected performance – the analysis of the current bookings (the saved predictions). It has the same tabs as
-Actual performance, which analyses the past bookings: Key findings, Revenue, Cancellations, Channels and guests, and one tab
-of its own, Reasons and actions. Every chart can be clicked to see the reservations behind it."""
+Actual performance, which analyses the past bookings: Key findings, Revenue, Cancellations, and Channels and guests. Every chart can be clicked to see the reservations behind it."""
 import sys as _sys, pathlib as _pl  # make app/common.py importable however the page is launched
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 
@@ -9,7 +8,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from common import (week_axis, month_axis, night_axis, BAR, ALL_UPLOADS, base_chart, show_chart, ALL_WEEKS, ALL_YEARS, CANCEL, INK, OUTCOME, PICK_HINT, STAY, chart_card,
+from common import (ALL_MONTHS, ALL_PROPERTIES, week_axis, month_axis, night_axis, BAR, ALL_UPLOADS, base_chart, show_chart, ALL_WEEKS, ALL_YEARS, CANCEL, INK, OUTCOME, PICK_HINT, STAY, chart_card,
                     clickable_chart, convert_euro_text, currency_code, dash, data_stamp, details, euros, kpis,
                     money_short, money_view, nav_link, page_header, pct, picked_row, prediction_filters, row_key, saved_predictions,
                     section, numbers_panel, to_display, page_report, page_report_slot, report_rows, findings_rows, month_year_table)
@@ -80,7 +79,9 @@ def open_week_in_action_list(when: pd.Timestamp):
     """Open guest follow-up on the same upload and arrival week."""
     pick = ss.get("ins_batch", ALL_UPLOADS)
     ss["act_batch"] = pick
+    ss["act_hotel"] = ss.get("ins_hotel", ALL_PROPERTIES)        # the same property, every month of every year
     ss[f"act_year_{pick}"] = ALL_YEARS
+    ss[f"act_month_{pick}_{ALL_YEARS}"] = ALL_MONTHS
     ss[f"act_week_{pick}_{ALL_YEARS}"] = when
     st.switch_page("views/actions.py")
 
@@ -122,8 +123,8 @@ k[4].metric("Room nights at risk", f"{int(s['nights_flagged']):,}", "nights of f
 
 
 # ------------------------------------------------------------------ the tabs, the same as on Actual performance
-tab_find, tab_rev, tab_can, tab_mix, tab_act = st.tabs(
-    ["Key findings", "Revenue", "Cancellations", "Channels and guests", "Reasons and actions"])
+tab_find, tab_rev, tab_can, tab_mix = st.tabs(
+    ["Key findings", "Revenue", "Cancellations", "Channels and guests"])
 
 
 def axis_for(grain, months=12):
@@ -514,42 +515,6 @@ with tab_mix:
     mix_tab()
 
 
-# ------------------------------------------------------------------ reasons and actions (only here: needs live reservations)
-@st.fragment
-def reasons_tab():
-    r = insights.reasons(sel)
-    if r.empty:
-        with chart_card("card_ins_reasons", "Main risk reasons and recommended actions"):
-            st.caption("No reservation in this selection is flagged as likely to cancel.")
-        return
-    top_r = r.iloc[0]
-    with chart_card("card_ins_reasons", "Main risk reasons and recommended actions",
-                    f"The most common reason is <b>{convert_euro_text(top_r['reason'])}</b> "
-                    f"({top_r['share_of_flagged']:.0%} of flagged reservations). Suggested: {top_r['action']}"):
-        rv = pd.DataFrame({"Main reason": r["reason"].map(convert_euro_text), "Suggested action": r["action"],
-                           "Reservations": r["bookings"], "Share of flagged": r["share_of_flagged"] * 100})
-        event = st.dataframe(rv, hide_index=True, width="stretch", on_select="rerun", selection_mode="single-row",
-                             key=row_key("ins_reason_table"), column_config={
-                                 "Share of flagged": st.column_config.ProgressColumn(
-                                     format="%.0f%%", min_value=0, max_value=100, width="small"),
-                                 "Main reason": st.column_config.TextColumn(width="medium"),
-                                 "Suggested action": st.column_config.TextColumn(width="large"),
-                                 "Reservations": st.column_config.NumberColumn(width="small")})
-        st.caption("The main reason is the detail that raised each reservation's risk most. It is a pattern from past "
-                   "bookings, not a proven cause, so the actions are suggestions. Click a row to open its "
-                   "reservations.")
-        nav_link("views/actions.py", "Open guest follow-up to contact these guests", ":material/checklist:")
-    chosen = picked_row(event, "ins_reason_table")
-    if chosen is not None:
-        reason = r.iloc[chosen]["reason"]
-        f = sel[(sel["flagged"] == 1) & (sel["reason"] != "")]
-        details(f"Main reason: {convert_euro_text(reason)}", f"Suggested action: {r.iloc[chosen]['action']}",
-                lambda: reservations(f[insights.reason_key(f) == reason], "reason"))
-
-
-with tab_act:
-    reasons_tab()
-
 # ------------------------------------------------------------------ every number on the page, one table at a time
 def in_year(rows, year):
     return rows if year is None else rows[rows["arrival"].dt.year == year]
@@ -604,12 +569,6 @@ def by_band(year):
                          f"Booked revenue ({code})": to_display(x["revenue"])})
 
 
-def by_reason(year):
-    x = insights.reasons(in_year(sel, year), top=50)
-    return pd.DataFrame() if x.empty else pd.DataFrame({
-        "Main reason": x["reason"].map(convert_euro_text), "Reservations": x["bookings"], "Share of flagged %": x["share_of_flagged"] * 100,
-        f"Revenue flagged ({code})": to_display(x["revenue_flagged"]), "Suggested action": x["action"]})
-
 
 @st.fragment
 def risk_numbers():
@@ -618,7 +577,7 @@ def risk_numbers():
                               "By channel": by_group("Booking source"), "By country": by_group("Guest country (top 10)"),
                               "By guest type": by_group("Returning or first-time guest"),
                               "By customer type": by_group("Customer type"), "By length of stay": by_group("Length of stay"),
-                              "By risk band": by_band, "By reason": by_reason},
+                              "By risk band": by_band},
                   sorted(int(y) for y in d["arrival"].dt.year.dropna().unique()), "HotelSight_risk",
                   label="See all the numbers on this page",
                   note="Pick a table and an arrival year. Weeks run Monday to Sunday and are shown by their Monday.",
@@ -627,7 +586,7 @@ def risk_numbers():
                            "By deposit": "Cancellations", "By risk band": "Cancellations",
                            "By channel": "Channels and guests", "By country": "Channels and guests",
                            "By guest type": "Channels and guests", "By customer type": "Channels and guests",
-                           "By length of stay": "Channels and guests", "By reason": "Reasons and actions"})
+                           "By length of stay": "Channels and guests"})
 
 
 risk_numbers()

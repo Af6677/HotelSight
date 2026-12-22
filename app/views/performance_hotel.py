@@ -6,7 +6,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import (exporting, month_axis, night_axis, data_stamp, BAR, CANCEL, DATA_HISTORY, INK, PICK_HINT, SECOND, SEQ, STAY, base_chart,
+from common import (ALL_MONTHS, ALL_PROPERTIES, ALL_YEARS, history_filters, exporting, month_axis, night_axis, data_stamp, BAR, CANCEL, DATA_HISTORY, INK, PICK_HINT, SECOND, SEQ, STAY, base_chart,
                     booking_history, chart_card, clickable_chart, currency_code, dash, details, euros, get_countries, icon,
                     kpis, money_short, money_view, numbers_panel, PAL, page_header, pct,
                     section, styled,
@@ -38,17 +38,11 @@ st.caption("Both hotels, July 2015 to August 2017. What the model would have cau
            "Model evaluation.")
 code = currency_code()
 
-with st.container(key="card_perf_filters"):
-    c1, c2, c3 = st.columns([1.2, .9, .9])
-    hotel = c1.selectbox("Property", [ALL, "City Hotel", "Resort Hotel"], key="perf_hotel",
-                         format_func=lambda h: "Both hotels" if h == ALL else h)
-    years = sorted(int(y) for y in d_all["year"].dropna().unique())
-    year = c2.selectbox("Arrival year", [ALL] + years, key="perf_year",
-                        format_func=lambda y: "All years" if y == ALL else str(y))
-    month = c3.selectbox("Arrival month", [ALL] + list(range(1, 13)), key="perf_month",
-                         format_func=lambda m: "All months" if m == ALL else pd.Timestamp(2000, m, 1).strftime("%B"))
-
-d_h = d_all if hotel == ALL else d_all[d_all["hotel"] == hotel]
+d, d_h, hotel, year, month = history_filters(d_all, "perf")
+# the rest of the page uses ALL for "not chosen"
+hotel = ALL if hotel == ALL_PROPERTIES else hotel
+year = ALL if year == ALL_YEARS else year
+month = ALL if month == ALL_MONTHS else month
 
 
 def period(df, y):
@@ -80,7 +74,8 @@ prev = None
 if year != ALL:                                      # same months one year earlier, for a fair comparison
     months = d["arrival"].dt.month.unique()
     p = d_h[(d_h["year"] == year - 1) & d_h["arrival"].dt.month.isin(months)]
-    prev = analytics.summary(p) if len(p) else None
+    # compare only when the year before has every one of these months (the data start in July 2015)
+    prev = analytics.summary(p) if len(p) and set(p["arrival"].dt.month.unique()) == set(months) else None
 s = analytics.summary(d)
 
 
@@ -97,6 +92,8 @@ head_l, head_r = st.columns([3, 1.3], vertical_alignment="bottom")
 with head_l:
     section("Performance summary",
             "Compared with the same months a year earlier" if prev else
+            "Stayed bookings for revenue, all bookings for cancellations. No comparison with a year earlier, "
+            "because the dataset does not have these months then (it starts in July 2015)" if year != ALL else
             "Stayed bookings for revenue, all bookings for cancellations. Pick an arrival year to compare it with "
             "a year earlier")
 with head_r:
@@ -168,13 +165,13 @@ def totals(df):
 
 
 def month_rows(df):
-    """A row per month and a Total row, every measure side by side. Months carry their year when the rows span
-    more than one year (the Excel export of all years)."""
+    """A row per month and a Total row, every measure side by side. Months always carry their year, so the Excel
+    report writes them as real dates that Excel's Date Filters can use."""
     t = totals(df)
     total = pd.DataFrame([{"month": pd.NaT, **t, "revenue_growth": float("nan")}])
     x = pd.concat([df[list(total.columns)], total], ignore_index=True)
     return pd.DataFrame({
-        "Month": list(df["month"].dt.strftime("%B %Y" if df["month"].dt.year.nunique() > 1 else "%B")) + ["Total"],
+        "Month": list(df["month"].dt.strftime("%B %Y")) + ["Total"],
         "Bookings": x["bookings"],
         "Cancelled": x["cancelled"],
         f"{'Cancelled'} %": x["cancel_rate"] * 100, "Rooms sold": x["rooms_sold"],
@@ -345,7 +342,8 @@ def year_on_year():
     """Room revenue of one year against the year before, month by month, for the property in the filters.
 
     The year is the arrival year in the filters, or the latest year in the data. The total compares only the
-    months both years have, because the data starts in July 2015 and ends in August 2017."""
+    months both years have, because the data starts in July 2015 and ends in August 2017. A click on a point opens
+    that month's bookings (the returned month key, or None)."""
     mm = analytics.monthly(d_h)
     if mm.empty:
         return
@@ -363,7 +361,8 @@ def year_on_year():
               f"months of {last} ({money_short(b)})." if both and b else None)
     t = mm[mm["Y"].isin([last, this])].assign(series=lambda x: x["Y"].astype(str),
                                               mon=lambda x: x["M"].map(lambda i: MONTH_NAMES[i - 1]),
-                                              rev=lambda x: to_display(x["room_revenue"]))
+                                              rev=lambda x: to_display(x["room_revenue"]),
+                                              mkey=lambda x: x["month"].dt.strftime("%Y-%m-%d"))
     with chart_card("card_perf_yoy", "Room revenue, this year against last year", answer):
         dom = [str(last), str(this)]
         line = alt.Chart(t).mark_line(point={"size": 45, "filled": True}, strokeWidth=2.5).encode(
@@ -376,14 +375,18 @@ def year_on_year():
             tooltip=[alt.Tooltip("month:T", title="Month", format="%B %Y"),
                      alt.Tooltip("rev:Q", title=f"Room revenue ({code})", format=",.0f"),
                      alt.Tooltip("revenue_growth:Q", title="vs same month last year", format="+.1%")])
-        show_chart(base_chart(line.properties(height=170)))
+        pick = clickable_chart(line, "mkey", "perf_yoy", height=170)
         st.caption(f"Solid line {this}, dashed line {last}, for the property in the filters. Hotels plan against "
-                   "the same month last year. The total compares only the months both years have.")
+                   "the same month last year. The total compares only the months both years have. "
+                   "Click a point to open that month's bookings.")
+    return pick
 
 
 @st.fragment
 def revenue_tab():
-    year_on_year()
+    yoy_pick = year_on_year()
+    if yoy_pick:
+        month_detail(yoy_pick, "perf_yoy_month")
     m = analytics.monthly(period(d_h, year) if month == ALL else d_h if year == ALL else d_h[d_h["year"] == year])
     m = m.assign(rev=to_display(m["room_revenue"]), adr_d=to_display(m["adr"]),
                  mkey=m["month"].dt.strftime("%Y-%m-%d"))

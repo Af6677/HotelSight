@@ -39,7 +39,7 @@ def _report(offered, key):
 
 def test_expected_performance_report(saved, monkeypatch):
     title, tables, wb = _report(_run(monkeypatch, "insights.py"), "ins_report")
-    assert list(tables) == ["Overview", "Revenue", "Cancellations", "Channels and guests", "Reasons and actions"]
+    assert list(tables) == ["Overview", "Revenue", "Cancellations", "Channels and guests"]
     assert wb.sheetnames[:7] == ["Contents", "Summary", "Key findings", "Revenue by year", "Revenue by month and year",
                                  "By week", "By month"]
     summary = {r[1]: r[2] for r in wb["Summary"].iter_rows(min_row=7, values_only=True)}
@@ -65,3 +65,25 @@ def test_actual_performance_report(monkeypatch):
     assert "=SUBTOTAL(109,C7:C9)" in total                                     # Bookings follow the filters
     assert '=IFERROR(SUBTOTAL(109,H7:H9)/SUBTOTAL(109,F7:F9),"")' in total      # ADR = revenue / rooms sold
     assert any(c.value == "Both hotels · All years · All months" for c in wb["Contents"]["C"])
+
+
+def test_date_columns_are_real_excel_dates(saved, monkeypatch):
+    """Dates go to Excel as dates, not text, so Excel's Date Filters work and the Total row follows them."""
+    import datetime
+    _, _, wb = _report(_run(monkeypatch, "insights.py"), "ins_report")
+    week = wb["By week"]
+    assert isinstance(week["B7"].value, datetime.datetime) and week["B7"].number_format == "dd mmm yyyy"
+    assert isinstance(wb["By month"]["B7"].value, datetime.datetime) and wb["By month"]["B7"].number_format == "mmmm yyyy"
+    total = next(r for r in range(7, week.max_row + 1) if week.cell(row=r, column=2).value == "Total")
+    assert str(week.cell(row=total, column=3).value).startswith("=SUBTOTAL(109,")
+    assert wb["Revenue by month and year"]["B7"].value == "July"          # months across years stay text
+
+
+def test_as_dates_reads_the_dashboard_forms():
+    import pandas as pd
+    for text, fmt in [("05 Aug 2017", "dd mmm yyyy"), ("Sat 05 Aug 2017", "ddd dd mmm yyyy"),
+                      ("August 2017", "mmmm yyyy"), ("2017-08", "mmmm yyyy")]:
+        v, f = excel_tables.as_dates(pd.Series([text, None]))
+        assert v.iloc[0] == pd.Timestamp(2017, 8, 5 if "05" in text else 1) and f == fmt
+    assert excel_tables.as_dates(pd.Series(["January", "February"])) is None
+    assert excel_tables.as_dates(pd.Series(["Portugal", "05 Aug 2017"])) is None

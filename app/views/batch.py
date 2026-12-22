@@ -187,9 +187,11 @@ if parsed is not None and res and res["key"] == src["key"]:
             c1, c2, _ = st.columns([1, 1, 1.2])
             if c1.button("Analyse this upload", icon=":material/analytics:", key="go_outlook", width="stretch"):
                 ss["ins_batch"] = res["batch_id"]
+                ss.pop("ins_hotel", None)                    # the whole upload, every property
                 st.switch_page("views/insights.py")
             if c2.button("Open its guest follow-up", icon=":material/checklist:", key="go_actions", width="stretch"):
                 ss["act_batch"] = res["batch_id"]
+                ss.pop("act_hotel", None)
                 st.switch_page("views/actions.py")
             st.caption("Expected performance shows when and where the risk falls and how much revenue is flagged. "
                        "Guest follow-up shows which guests to contact first.")

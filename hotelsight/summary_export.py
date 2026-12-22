@@ -160,7 +160,8 @@ class _Book:
             for j, col in enumerate(cols):
                 spec = total.get(col)
                 rng = f"{letter[col]}{row + 1}:{letter[col]}{row + len(df)}"
-                v = (f"=SUM({rng})" if spec == "sum" else spec(letter, row + 1, row + len(df)) if callable(spec)
+                # SUBTOTAL(109) adds only the rows still shown, so the Total follows Excel's own filter
+                v = (f"=SUBTOTAL(109,{rng})" if spec == "sum" else spec(letter, row + 1, row + len(df)) if callable(spec)
                      else spec)
                 c = ws.cell(last, C0 + j, v)
                 c.font = self.Font(bold=True, color="0F1B2D")
@@ -219,7 +220,7 @@ def excel_report(s: dict, generated=None, code: str = currency.BASE, fx: dict | 
         f"{pd.Timestamp(fx['date']):%d %b %Y}.")
     money = lambda x: "—" if x is None or x != x else currency.fmt(x, b.code, fx, 0)      # noqa: E731
     period = f"Arrivals {s['first']:%d %b %Y} – {s['last']:%d %b %Y}"
-    ratio = lambda num, den: (lambda L, a, z: f'=IFERROR(SUM({L[num]}{a}:{L[num]}{z})/SUM({L[den]}{a}:{L[den]}{z}),"")')  # noqa: E731,E501
+    ratio = lambda num, den: (lambda L, a, z: f'=IFERROR(SUBTOTAL(109,{L[num]}{a}:{L[num]}{z})/SUBTOTAL(109,{L[den]}{a}:{L[den]}{z}),"")')  # noqa: E731,E501
 
     # ---- Summary
     ws = b.sheet("Summary", "Booking summary", f"{s['label']}. {period}. Amounts in {unit}.", landscape=False)

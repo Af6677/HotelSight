@@ -28,8 +28,8 @@ from hotelsight.pipeline import DeployedModel       # noqa: E402
 ASSETS = ROOT / "assets"
 
 # Data colours, checked with the dataviz palette validator on a white surface. Each one has a single meaning:
-STAY = "#2A78D6"      # "lowers cancellation risk" / likely to stay / primary series
-CANCEL = "#E34948"    # "raises cancellation risk" / likely to cancel
+STAY = "#3B6FB0"      # "lowers cancellation risk" / likely to stay / primary series
+CANCEL = "#D64545"    # "raises cancellation risk" / likely to cancel
 SECOND = "#B7791F"    # second series, where the series has nothing to do with risk
 FADED = "#CBD5E1"     # de-emphasised series
 TOTAL = "#8492A6"     # a score drawn from zero (waterfall start and end), not a push up or down
@@ -89,10 +89,10 @@ CSS = """
         --cur:#0B6157; --cur-soft:#E3F4F1; --cur-dot:#2BB39E; --past:#8A4B08; --past-soft:#FCF1E2; --past-dot:#E0913A;
         --accent:#1F4E8C; --accent-dark:#173B6B; --accent-soft:#EEF3FA; --coral:#C4320A; --coral-soft:#FEF3F2;
         --coral-ink:#B42318; --slate-soft:#F2F4F7; --good:#067647; --good-ink:#067647; --good-soft:#ECFDF3;
-        --track:#EAECF0; --on-accent:#FFFFFF; --radius:6px;
-        --side-text:#344054; --side-strong:#101828; --side-muted:#667085; --side-icon:#667085; --side-line:#E4E7EC;
-        --side-hover:#F5F6F8; --side-active:#EEF3FA; --side-active-ink:#1F4E8C;
-        --font:Inter, "Segoe UI", system-ui, sans-serif; --heading:Inter, "Segoe UI", system-ui, sans-serif; }
+        --track:#EAECF0; --on-accent:#FFFFFF; --radius:8px; --radius-card:12px; --shadow:none;
+        --side-text:#C9D3E1; --side-strong:#FFFFFF; --side-muted:#8A9BB4; --side-icon:#8A9BB4; --side-line:#22344F;
+        --side-hover:rgba(255,255,255,.06); --side-active:rgba(255,255,255,.10); --side-active-ink:#FFFFFF;
+        --font:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --heading:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
 [data-testid="stMainBlockContainer"] { padding: 1.25rem 1.75rem 1.25rem; max-width: 1400px; margin: 0 auto; }
 /* Chart and table toolbars (Show data, Download, Fullscreen) sit above the chart, so a click on them never lands on a bar. */
 [data-testid="stElementToolbar"] { z-index: 20; }
@@ -110,57 +110,58 @@ CSS = """
 /* page header: area, title, one line of context */
 .hs-page { margin: 0 0 2px; }
 .hs-kicker { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 4px; letter-spacing: .01em; }
-.hs-page h1 { font-family: var(--heading); font-size: 22px; line-height: 1.3; font-weight: 600; letter-spacing: -.015em;
+.hs-page h1 { font-family: var(--heading); font-size: 28px; line-height: 1.3; font-weight: 600; letter-spacing: -.015em;
               color: var(--ink); margin: 0; padding: 0; }
-.hs-page p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 760px; }
-.hs-stamp { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.hs-page p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 760px; }
+.hs-stamp { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .hs-stamp .hs-ico { font-size: 14px; }
-.hs-src { display: inline-flex; padding: 3px 10px 3px 8px; border-radius: 6px; font-size: 12.5px; }
-.hs-src b { font-weight: 600; }
-.hs-src.current { background: var(--cur-soft); color: var(--cur); }
-.hs-src.past { background: var(--past-soft); color: var(--past); }
+.hs-src { display: inline-flex; padding: 4px 12px 4px 8px; border-radius: 6px; font-size: 13px; }
+.hs-src b { font-weight: 500; }
+.hs-src.current, .hs-src.past { background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); }
+.hs-src b { color: var(--ink); }
+.hs-src .hs-ico { color: var(--muted) !important; }
 .hs-src .hs-ico { color: inherit; }
-[data-testid="stNavSectionHeader"] { display: flex; align-items: center; gap: 7px; }
-[data-testid="stSidebarNavItems"] [data-testid="stNavSectionHeader"]::before { content: ""; width: 8px; height: 8px;
+[data-testid="stNavSectionHeader"] { display: flex; align-items: center; gap: 8px; }
+[data-testid="stSidebarNavItems"] [data-testid="stNavSectionHeader"]::before { content: none; display: none; width: 8px; height: 8px;
   border-radius: 50%; flex: none; background: var(--field); }
 [data-testid="stSidebarNavItems"] div:nth-child(2) [data-testid="stNavSectionHeader"]::before { background: var(--cur-dot); }
 [data-testid="stSidebarNavItems"] div:nth-child(3) [data-testid="stNavSectionHeader"]::before { background: var(--past-dot); }
 
 /* section headings: small capitals on a hairline, like a printed report */
-.hs-section { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin: 16px 0 0 !important;
-              padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-.hs-section h2 { font-family: var(--heading); font-size: 12px; line-height: 1.4; font-weight: 600; letter-spacing: .07em;
-                 text-transform: uppercase; color: var(--ink-2); margin: 0; padding: 0; }
-.hs-section span { font-size: 12.5px; color: var(--muted); }
+.hs-section { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin: 24px 0 0 !important;
+              padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.hs-section h2 { font-family: var(--heading); font-size: 17px; line-height: 1.4; font-weight: 600; letter-spacing: 0;
+                 text-transform: none; color: var(--ink); margin: 0; padding: 0; }
+.hs-section span { font-size: 13px; color: var(--muted); }
 
 /* panels */
 [data-testid="stForm"], [class*="st-key-card"] { background: var(--surface); border: 1px solid var(--line) !important;
-                                                 border-radius: var(--radius); box-shadow: none; }
-[data-testid="stForm"] { padding: 18px 20px 20px; }
-[class*="st-key-card"] { padding: 12px 14px 12px; }
-.hs-card-title { font-family: var(--heading); font-size: 14px; font-weight: 600; letter-spacing: -.005em; color: var(--ink);
+                                                 border-radius: var(--radius-card); box-shadow: var(--shadow); }
+[data-testid="stForm"] { padding: 20px 24px 24px; }
+[class*="st-key-card"] { padding: 16px 20px; }
+.hs-card-title { font-family: var(--heading); font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--ink);
                  margin-bottom: 8px; line-height: 1.4; }
 .hs-card-title .hs-ico { display: none; }
-.hs-card-q { font-size: 12.5px; line-height: 1.4; color: var(--muted); margin: -5px 0 8px; }
-.hs-card-title small { font-weight: 400; font-size: 12.5px; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
-.hs-sub { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
-          margin: 16px 0 6px; }
+.hs-card-q { font-size: 13px; line-height: 1.5; color: var(--muted); margin: -4px 0 12px; }
+.hs-card-title small { font-weight: 400; font-size: 13px; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+.hs-sub { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-2);
+          margin: 16px 0 8px; }
 .hs-step { display: flex; align-items: center; gap: 8px; font-family: var(--heading); font-weight: 600; font-size: 14px;
-           color: var(--ink); margin: 2px 0 -6px; }
+           color: var(--ink); margin: 2px 0 -8px; }
 .hs-step .hs-ico { color: var(--accent); font-size: 18px; }
 
 /* the one-line reading of a chart: plain text on a thin rule, no tinted box */
 .hs-take { display: block; font-size: 13px; line-height: 1.55; color: var(--ink-2); background: var(--subtle);
-           border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; margin: 0 0 6px; }
+           border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; margin: 0 0 8px; }
 .hs-take .hs-ico { display: none; }
-.hs-take b { font-weight: 600; color: var(--ink); }
+.hs-take b { font-weight: 500; color: var(--ink); }
 
 /* number cards */
-[data-testid="stMetric"] { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-                           padding: 12px 14px 11px; box-shadow: none; min-height: 92px; box-sizing: border-box; }
+[data-testid="stMetric"] { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card);
+                           padding: 16px 16px 12px; box-shadow: var(--shadow); min-height: 112px; box-sizing: border-box; }
 [data-testid="stMetric"] > div { padding: 0; }
-[data-testid="stMetricLabel"] p { font-size: 12.5px; font-weight: 500; color: var(--muted); }
-[data-testid="stMetricValue"] { font-family: var(--heading); font-size: 24px; line-height: 1.3; font-weight: 600;
+[data-testid="stMetricLabel"] p { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+[data-testid="stMetricValue"] { font-family: var(--heading); font-size: 30px; line-height: 1.3; font-weight: 600;
                                 letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
 [data-testid="stMetricDelta"] { background: transparent !important; padding: 0 !important; color: var(--muted) !important;
                                 font-size: 12px; }
@@ -168,9 +169,10 @@ CSS = """
 @media (max-width: 1180px) { [data-testid="stMetricValue"] { font-size: 21px; } }
 [data-testid="stMetric"] { position: relative; }
 [class*="st-key-kpi"] [data-testid="stMetric"]::after { font-family: "Material Symbols Rounded"; font-size: 18px; line-height: 1;
-  font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; position: absolute; top: 11px; right: 12px;
-  color: var(--field); }
-[class*="st-key-kpi"] [data-testid="stMetricLabel"] { padding-right: 26px; }
+  font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; position: absolute; top: 14px; right: 14px;
+  color: var(--accent); background: var(--accent-soft); width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; }
+[class*="st-key-kpi"] [data-testid="stMetricLabel"] { padding-right: 40px; }
 [class*="st-key-kpi"] [data-testid="stColumn"].hs-risk [data-testid="stMetric"] { border-top: 2px solid var(--coral); }
 [class*="st-key-card"] [data-testid="stMetric"] { border: none; box-shadow: none; padding: 0; background: transparent; min-height: 0; }
 .st-key-card_risk [data-testid="stMetricValue"] { font-size: 38px; line-height: 1.1; }
@@ -179,13 +181,13 @@ CSS = """
 
 /* lists of findings and recommendations: rows with a status dot */
 .hs-alerts { display: flex; flex-direction: column; }
-.hs-alert { display: flex; gap: 10px; align-items: baseline; font-size: 13px; color: var(--ink-2); line-height: 1.5;
-            padding: 9px 0; border-bottom: 1px solid var(--line); background: none; border-radius: 0; }
+.hs-alert { display: flex; gap: 12px; align-items: baseline; font-size: 13px; color: var(--ink-2); line-height: 1.5;
+            padding: 8px 0; border-bottom: 1px solid var(--line); background: none; border-radius: 0; }
 .hs-alert:last-child { border-bottom: none; }
 .hs-alert .hs-ico { display: none; }
 .hs-alert::before { content: ""; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--field);
                     transform: translateY(-2px); }
-.hs-alert b { color: var(--ink); font-weight: 600; }
+.hs-alert b { color: var(--ink); font-weight: 500; }
 /* a list row with a heading line and a plain description under it */
 .hs-alert .hs-it { display: block; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
 .hs-alert .hs-id { display: block; color: var(--ink-2); }
@@ -194,17 +196,17 @@ CSS = """
 .hs-find .hs-card-title { font-size: 15px; margin-bottom: 8px; }
 .hs-find .hs-card-title .hs-ico { display: none; }
 .hs-find p { margin: 0 0 12px; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
-.hs-find p b { font-weight: 600; color: var(--ink); }
-.hs-find .hs-act { border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; line-height: 1.55;
+.hs-find p b { font-weight: 500; color: var(--ink); }
+.hs-find .hs-act { border-top: 1px solid var(--line); padding-top: 12px; font-size: 13px; line-height: 1.55;
                    color: var(--ink); }
-.hs-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
-            color: var(--accent); margin-bottom: 3px; }
+.hs-label { display: block; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none;
+            color: var(--accent); margin-bottom: 4px; }
 .hs-note { display: flex; gap: 8px; align-items: flex-start; background: var(--subtle); border: 1px solid var(--line);
-           border-radius: var(--radius); padding: 9px 12px; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+           border-radius: var(--radius); padding: 8px 12px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
 .hs-note .hs-ico { color: var(--muted); font-size: 16px; }
 
 /* overview title bar actions */
-.st-key-ov_actions [data-testid="stPageLink"] a { justify-content: center; padding: 6px 14px; border-radius: var(--radius);
+.st-key-ov_actions [data-testid="stPageLink"] a { justify-content: center; padding: 8px 16px; border-radius: var(--radius);
   border: 1px solid var(--line-strong); background: var(--surface); }
 .st-key-ov_actions [data-testid="stPageLink"] a:hover { border-color: var(--accent); text-decoration: none; }
 .st-key-ov_primary [data-testid="stPageLink"] a { background: var(--accent); border-color: var(--accent); }
@@ -212,9 +214,10 @@ CSS = """
 .st-key-ov_primary [data-testid="stPageLink"] a:hover { background: var(--accent-dark); }
 
 /* streamlit elements */
-[data-testid="stExpander"] details { background: var(--surface); border-color: var(--line); border-radius: var(--radius); }
-[data-testid="stExpander"] summary p { font-weight: 500; font-size: 13.5px; }
-[data-testid="stTabs"] button p { font-weight: 500; font-size: 13.5px; }
+[data-testid="stExpander"] details { background: var(--surface); border-color: var(--line); border-radius: var(--radius-card); }
+[data-testid="stExpander"] summary p { font-weight: 500; font-size: 14px; }
+[data-testid="stTabs"] button p { font-weight: 500; font-size: 14px; }
+[data-testid="stTabs"] [aria-selected="true"] p { color: var(--accent); }
 [data-testid="stTabs"] [role="tablist"] { border-bottom-color: var(--line); gap: 28px; }
 [data-testid="stTabs"] [role="tab"] { padding-left: 2px; padding-right: 2px; }
 [data-testid="stMultiSelectTagsContainer"] [data-tag] { background: var(--slate-soft) !important;
@@ -223,7 +226,7 @@ CSS = """
 [data-testid="stMultiSelectTagsContainer"] [data-tag] button { color: var(--ink-2) !important; }
 [data-testid="stMultiSelectTagsContainer"] [data-tag] svg { fill: var(--ink-2) !important; color: var(--ink-2) !important; }
 [data-testid="stTabs"] [role="tab"] .hs-ico, [data-testid="stTabs"] [role="tab"] [data-testid="stIconMaterial"] { display: none; }
-[data-testid="stDataFrame"] { border-radius: var(--radius); border-color: var(--line); }
+[data-testid="stDataFrame"] { border-radius: var(--radius); border-color: var(--line); overflow: hidden; }
 [data-testid="stFileUploaderDropzone"] { background: var(--subtle); border: 1px dashed var(--field); border-radius: var(--radius); }
 hr { border-color: var(--line) !important; }
 [data-testid="stLayoutWrapper"]:has(> .st-key-form_actions) { position: sticky; bottom: 0; z-index: 5; background: var(--surface);
@@ -234,7 +237,7 @@ hr { border-color: var(--line) !important; }
 [data-testid="stBaseButton-primary"]:hover, [data-testid="stBaseButton-primaryFormSubmit"]:hover {
   background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
 [data-testid="stBaseButton-secondary"] { font-weight: 500; }
-[data-testid="stPageLink"] p { font-weight: 500; color: var(--accent); font-size: 13.5px; }
+[data-testid="stPageLink"] p { font-weight: 500; color: var(--accent); font-size: 14px; }
 [data-testid="stPageLink"] a { padding-left: 0; }
 [data-testid="stPageLink"] a:hover { background: transparent; text-decoration: underline; text-decoration-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -246,29 +249,29 @@ hr { border-color: var(--line) !important; }
   [data-testid="stHorizontalBlock"]:has(.st-key-result_panel) { flex-direction: column; }
   [data-testid="stHorizontalBlock"]:has(.st-key-result_panel) > [data-testid="stColumn"] { width: 100%; flex: 1 1 auto; }
 }
-.hs-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 44px 24px; }
+.hs-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 44px 24px; }
 .hs-empty .hs-ico { font-size: 26px; color: var(--muted); background: var(--slate-soft); width: 52px; height: 52px; border-radius: 50%;
-                    display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+                    display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
 .hs-empty b { font-family: var(--heading); font-size: 15px; font-weight: 600; color: var(--ink); }
-.hs-empty span { font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 330px; }
-.hs-res-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 2px; }
+.hs-empty span { font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 330px; }
+.hs-res-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 2px; }
 .hs-res-title { font-family: var(--heading); font-size: 15px; color: var(--ink); font-weight: 600; line-height: 1.3; }
-.hs-res-sub { font-size: 12.5px; color: var(--muted); }
-.hs-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--ink-2);
-            background: transparent; border: 1px solid var(--line-strong); border-radius: 4px; padding: 2px 7px; white-space: nowrap; }
+.hs-res-sub { font-size: 13px; color: var(--muted); }
+.hs-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-2);
+            background: transparent; border: 1px solid var(--line-strong); border-radius: 4px; padding: 2px 8px; white-space: nowrap; }
 .hs-badge .hs-ico { display: none; }
-.hs-verdict { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; white-space: nowrap;
-              padding: 3px 10px; border-radius: 4px; margin-top: 6px; }
+.hs-verdict { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; white-space: nowrap;
+              padding: 4px 12px; border-radius: 4px; margin-top: 8px; }
 .hs-verdict .hs-ico { display: none; }
 .hs-verdict::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .hs-verdict.hi { background: var(--coral-soft); color: var(--coral-ink); }
 .hs-verdict.lo { background: var(--accent-soft); color: var(--accent); }
 .hs-dial img { margin-left: auto; }
 .hs-timeline { display: grid; grid-template-columns: auto minmax(24px, 1fr) auto minmax(24px, 1fr) auto; align-items: center;
-               gap: 8px; margin: 2px 0 14px; }
-.hs-tl-node .lbl { font-size: 11.5px; color: var(--muted); }
+               gap: 8px; margin: 2px 0 16px; }
+.hs-tl-node .lbl { font-size: 12px; color: var(--muted); }
 .hs-tl-node .date { font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; }
-.hs-tl-node .day { font-size: 11.5px; color: var(--muted); }
+.hs-tl-node .day { font-size: 12px; color: var(--muted); }
 .hs-tl-line { height: 1px; background: var(--line); }
 .st-key-card_stay { container-type: inline-size; }
 @container (max-width: 400px) {
@@ -278,84 +281,84 @@ hr { border-color: var(--line) !important; }
   .st-key-card_stay .hs-facts { grid-template-columns: minmax(0, 1fr); }
 }
 .hs-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
-.hs-fact { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.hs-fact { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .hs-fact span { color: var(--muted); white-space: nowrap; }
 .hs-fact b { color: var(--ink); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
-.hs-list-title { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em;
-                 text-transform: uppercase; color: var(--muted); margin: 4px 0 2px; }
+.hs-list-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; letter-spacing: 0;
+                 text-transform: none; color: var(--ink-2); margin: 4px 0 2px; }
 .hs-list-title .hs-ico { font-size: 15px; }
 .hs-list-title.up .hs-ico { color: var(--coral); } .hs-list-title.down .hs-ico { color: var(--accent); }
-.hs-drivers { list-style: none; padding: 0 !important; margin: 0 0 10px !important; }
+.hs-drivers { list-style: none; padding: 0 !important; margin: 0 0 12px !important; }
 .hs-drivers:last-child { margin-bottom: 0 !important; }
-.hs-drivers li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; margin: 0 !important; font-size: 13px;
+.hs-drivers li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; margin: 0 !important; font-size: 13px;
                  color: var(--ink-2); border-bottom: 1px solid var(--line); }
 .hs-drivers li:last-child { border-bottom: none; }
 .hs-drivers li b { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
 
 /* method page */
-div.hs-steps { counter-reset: s; display: flex; flex-direction: column; gap: 10px; margin: 0 0 12px; }
-div.hs-steps div { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font-size: 13px; line-height: 1.45; color: var(--muted); }
-div.hs-steps div::before { counter-increment: s; content: counter(s); width: 22px; height: 22px; border-radius: 50%; font-size: 11.5px;
+div.hs-steps { counter-reset: s; display: flex; flex-direction: column; gap: 12px; margin: 0 0 12px; }
+div.hs-steps div { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; font-size: 13px; line-height: 1.45; color: var(--muted); }
+div.hs-steps div::before { counter-increment: s; content: counter(s); width: 22px; height: 22px; border-radius: 50%; font-size: 12px;
                            border: 1px solid var(--line-strong); color: var(--ink-2); font-weight: 600; display: flex;
                            align-items: center; justify-content: center; }
 div.hs-steps b { display: block; color: var(--ink); font-weight: 600; }
-.hs-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 6px 0 4px; }
+.hs-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 8px 0 4px; }
 .hs-flow .node { flex: 1 1 96px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-                 padding: 10px 12px; }
+                 padding: 12px 12px; }
 .hs-flow .node b { display: block; color: var(--ink); font-size: 13px; font-weight: 600; }
-.hs-flow .node small { color: var(--muted); font-size: 11.5px; }
+.hs-flow .node small { color: var(--muted); font-size: 12px; }
 .hs-flow .arrow { align-self: center; color: var(--field); font-size: 16px; }
 dl.hs-kv { display: grid; grid-template-columns: auto 1fr; font-size: 13px; margin: 0 !important; padding: 0 !important; }
-dl.hs-kv dt, dl.hs-kv dd { margin: 0 !important; padding: 6px 0 !important; border-top: 1px solid var(--line); }
+dl.hs-kv dt, dl.hs-kv dd { margin: 0 !important; padding: 8px 0 !important; border-top: 1px solid var(--line); }
 dl.hs-kv dt { color: var(--muted); font-weight: 400; }
 dl.hs-kv dd { color: var(--ink); font-weight: 600; text-align: right; overflow-wrap: anywhere; padding-left: 24px !important; }
 dl.hs-kv code { font-size: 12px; color: var(--ink-2); background: transparent; padding: 0; }
 
 /* action list: guest file */
-.hs-guest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.hs-guest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .hs-guest h3 { font-family: var(--heading); font-size: 17px; line-height: 1.3; font-weight: 600; color: var(--ink); margin: 0; padding: 0; }
-.hs-guest .who { font-size: 13.5px; color: var(--muted); }
-.hs-chip { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+.hs-guest .who { font-size: 14px; color: var(--muted); }
+.hs-chip { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap;
            background: transparent; border: 1px solid var(--line-strong); color: var(--ink-2); }
 .hs-chip.risk { color: var(--coral-ink); }
-.hs-contact { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; color: var(--ink); }
-.hs-contact span { display: inline-flex; align-items: center; gap: 5px; }
+.hs-contact { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--ink); }
+.hs-contact span { display: inline-flex; align-items: center; gap: 4px; }
 .hs-contact .hs-ico { font-size: 16px; color: var(--muted); }
 .hs-contact.none { color: var(--muted); font-size: 13px; line-height: 1.5; }
-div.hs-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 16px; }
-div.hs-kv > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-div.hs-kv .k { font-size: 11.5px; color: var(--muted); }
-div.hs-kv .v { font-size: 13.5px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+div.hs-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 16px; }
+div.hs-kv > div { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+div.hs-kv .k { font-size: 12px; color: var(--muted); }
+div.hs-kv .v { font-size: 14px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 table.hs-detail { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.hs-detail th, table.hs-detail td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left;
+table.hs-detail th, table.hs-detail td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left;
                                          vertical-align: top; }
 table.hs-detail tr:last-child th, table.hs-detail tr:last-child td { border-bottom: none; }
 table.hs-detail th { width: 18%; font-weight: 500; color: var(--muted); background: var(--subtle); white-space: nowrap; }
 table.hs-detail td { width: 32%; font-weight: 600; color: var(--ink); }
-.hs-detail-wrap { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.hs-why { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.hs-detail-wrap { border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
+.hs-why { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .hs-why li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
 .hs-why .hs-ico { font-size: 16px; } .hs-why .up .hs-ico { color: var(--coral); } .hs-why .down .hs-ico { color: var(--good); }
-ol.hs-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px;
+ol.hs-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px;
               line-height: 1.5; color: var(--ink); }
 .hs-script { background: var(--subtle); border: 1px solid var(--line); border-left: 2px solid var(--accent); border-radius: 4px;
-             padding: 10px 12px; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+             padding: 12px 12px; font-size: 14px; line-height: 1.6; color: var(--ink); }
 /* action list: contact history as a small timeline, messages in normal text with a copy button */
-ul.hs-log { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line);
-            display: flex; flex-direction: column; gap: 10px; }
+ul.hs-log { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--line);
+            display: flex; flex-direction: column; gap: 12px; }
 ul.hs-log li { position: relative; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
 ul.hs-log li::before { content: ""; position: absolute; left: -19px; top: 5px; width: 8px; height: 8px; border-radius: 50%;
                        background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
-ul.hs-log .when { display: block; font-size: 11.5px; color: var(--muted); }
+ul.hs-log .when { display: block; font-size: 12px; color: var(--muted); }
 ul.hs-log .what b { color: var(--ink); font-weight: 600; }
 ul.hs-log .note { color: var(--muted); }
 .st-key-act_msgs [data-testid="stCode"] pre, .st-key-act_msgs [data-testid="stCode"] code {
   font-family: var(--font) !important; font-size: 13px !important; line-height: 1.6 !important;
   white-space: pre-wrap !important; background: var(--subtle) !important; color: var(--ink) !important; }
 .st-key-act_msgs [data-testid="stCode"] pre { border: 1px solid var(--line); border-radius: 4px; }
-.st-key-act_msgs [data-baseweb="tab-panel"] { padding-top: 10px; }
+.st-key-act_msgs [data-baseweb="tab-panel"] { padding-top: 12px; }
 .st-key-act_record { background: var(--subtle); border: 1px solid var(--line); border-radius: var(--radius);
-                     padding: 12px 14px 14px; }
+                     padding: 12px 16px 16px; }
 
 /* sidebar */
 [data-testid="stApp"]:not(:has([data-testid="stExpandSidebarButton"])) [data-testid="stSidebar"] {
@@ -369,8 +372,8 @@ ul.hs-log .note { color: var(--muted); }
 [data-testid="stSidebarHeader"] { padding-bottom: 4px; }
 [data-testid="stSidebarNavItems"] { padding-top: 4px; }
 [data-testid="stNavSectionHeader"], [data-testid="stNavSectionHeader"] p { color: var(--side-muted) !important;
-  font-size: 10.5px !important; font-weight: 600 !important; letter-spacing: .07em; text-transform: uppercase; }
-[data-testid="stNavSectionHeader"] { margin-top: 10px; min-height: 0; padding-top: 6px; padding-bottom: 2px; }
+  font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0; text-transform: none; }
+[data-testid="stNavSectionHeader"] { margin-top: 12px; min-height: 0; padding-top: 8px; padding-bottom: 2px; }
 [data-testid="stSidebarNavLink"] { border-radius: 6px; margin: 0; min-height: 32px; padding-top: 0; padding-bottom: 0;
   transition: background-color .15s ease, color .15s ease; }
 [data-testid="stSidebarNavLink"] p { font-size: 13px; line-height: 1.3; color: var(--side-text) !important; }
@@ -384,16 +387,49 @@ ul.hs-log .note { color: var(--muted); }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"], [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
   color: var(--side-muted) !important; }
 [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p { font-size: 12px; color: var(--side-text); }
-.hs-side { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--side-line);
-           border-radius: 6px; background: var(--side-hover); }
-.hs-side .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none;
+.hs-side { display: flex; align-items: center; gap: 12px; padding: 12px 12px; border: 1px solid var(--side-line);
+           border-radius: 8px; background: rgba(255,255,255,.04); }
+.hs-side .dot { display: none; width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none;
                 box-shadow: 0 0 0 3px var(--good-soft); }
-.hs-side b { display: block; color: var(--side-strong); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
-.hs-side span { display: block; color: var(--side-muted); font-size: 11.5px; line-height: 1.3; }
+.hs-side b { display: block; color: var(--side-strong); font-size: 13px; font-weight: 600; line-height: 1.3; }
+.hs-side span { display: block; color: var(--side-muted); font-size: 12px; line-height: 1.3; }
 
 /* footer */
 .hs-footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
-             flex-wrap: wrap; gap: 4px 16px; font-size: 11.5px; color: var(--muted); }
+             flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); }
+
+/* polish: segmented switches as one soft track, the chosen option a white chip */
+[data-testid="stButtonGroup"] > div { background: #E9ECF0; border-radius: 10px; padding: 4px; gap: 4px; width: fit-content; }
+[data-testid="stButtonGroup"] button { border: none !important; background: transparent !important; border-radius: 8px !important;
+  min-height: 32px; padding: 4px 16px !important; box-shadow: none !important; }
+[data-testid="stButtonGroup"] button p { color: var(--ink-2) !important; font-weight: 500; }
+[data-testid="stButtonGroup"] button[aria-checked="true"] { background: var(--surface) !important;
+  box-shadow: 0 0 0 1px var(--line-strong) !important; }
+[data-testid="stButtonGroup"] button[aria-checked="true"] p { color: var(--ink) !important; font-weight: 600; }
+.hs-kicker { display: none; }
+/* polish: data note reads as a quiet line, not a box */
+.hs-src.current, .hs-src.past { background: transparent; border: none; padding: 0; }
+/* polish: KPI icons plain, in the muted text colour */
+[class*="st-key-kpi"] [data-testid="stMetric"]::after { background: transparent !important; color: var(--field) !important; }
+/* polish: section heads without the rule; cards carry the structure */
+.hs-section { border-bottom: none; padding-bottom: 0; }
+/* polish: sidebar active item as a soft pill without the side bar */
+[data-testid="stSidebarNavLink"][aria-current="page"] { box-shadow: none !important; }
+[data-testid="stSidebarNavLink"] { margin: 2px 0; }
+
+/* taste pass: readable menu, no decorative card icons, plain chart readings, clearer card titles */
+[data-testid="stSidebarNavLink"] p { font-size: 14px !important; }
+[data-testid="stSidebarNavLink"] { min-height: 36px; }
+[data-testid="stNavSectionHeader"], [data-testid="stNavSectionHeader"] p { font-size: 13px !important; }
+[class*="st-key-kpi"] [data-testid="stMetric"]::after { display: none !important; }
+[class*="st-key-kpi"] [data-testid="stMetricLabel"] { padding-right: 0 !important; }
+[data-testid="stMetricLabel"] p { font-size: 14px !important; }
+[data-testid="stMetricDelta"] { font-size: 13px !important; }
+.hs-take { background: transparent !important; border: none !important; padding: 0 !important; font-size: 15px !important;
+           line-height: 1.55 !important; color: var(--ink) !important; margin: 0 0 8px !important; }
+.hs-card-title { font-size: 17px !important; }
+.hs-card-q { font-size: 14px !important; }
+.hs-alert { font-size: 14px !important; }
 </style>
 """
 
@@ -409,6 +445,7 @@ DARK_CSS = """
         --side-hover:rgba(255,255,255,.04); --side-active:rgba(127,170,240,.13); --side-active-ink:#A9C4EE; }
 .st-key-ov_primary [data-testid="stPageLink"] a { background: #2F64B5; border-color: #2F64B5; }
 .st-key-ov_primary [data-testid="stPageLink"] a:hover { background: #3A72C8; }
+[data-testid="stButtonGroup"] > div { background: #242424; }
 </style>
 """
 
@@ -487,7 +524,7 @@ def apply_style(dark: bool = False):
     st.html(css())
     if dark:
         st.html(DARK_CSS)
-    st.logo(str(ASSETS / ("logo.svg" if dark else "logo_light.svg")), icon_image=str(ASSETS / "logo_icon.svg"), size="large")
+    st.logo(str(ASSETS / "logo.svg"), icon_image=str(ASSETS / "logo_icon.svg"), size="large")
 
 
 def page_header(area: str, title: str, subtitle: str):
@@ -879,7 +916,7 @@ def verdict_colours(df: pd.DataFrame, columns=("Prediction", "Correct?")):
     if not cols or len(df) > 2000:
         return df
     tone = {"Likely to cancel": "color:#B42D33;font-weight:600", "Wrong": "color:#B42D33;font-weight:600",
-            "Likely to stay": "color:#1D4ED8;font-weight:600"}
+            "Likely to stay": "color:#3B6FB0;font-weight:600"}
     return df.style.map(lambda v: tone.get(v, ""), subset=cols)
 
 
@@ -988,46 +1025,99 @@ def saved_predictions(include_model_check: bool = False, apply_follow_ups: bool 
 
 
 ALL_UPLOADS, ALL_YEARS, ALL_WEEKS = "All checks and uploads", "All years", "All weeks"
+ALL_PROPERTIES, ALL_MONTHS = "All properties", "All months"
 UPCOMING = "Upcoming arrivals"
 DATA_HISTORY, DATA_CURRENT = "Historical analysis", "Current prediction"   # the two functions, named the same everywhere
 
 
-def prediction_filters(data: pd.DataFrame, key: str):
-    """The same filter bar on the risk pages: check or upload, arrival year and arrival week.
+def month_name(m) -> str:
+    return m if isinstance(m, str) else pd.Timestamp(2000, int(m), 1).strftime("%B")
 
-    Returns (rows for the chosen upload and year, rows for the chosen week as well, chosen week or ALL_WEEKS).
-    Another page can open this one on a given upload by setting st.session_state[f"{key}_batch"] first."""
+
+def _keep_valid(key: str, options: list):
+    """Forget a remembered choice that is no longer offered (another filter changed), so the box falls back to
+    its first option instead of failing."""
+    if key in st.session_state and st.session_state[key] not in options:
+        st.session_state.pop(key)
+
+
+def _pick(container, label: str, options: list, key: str, **kw):
+    _keep_valid(key, options)
+    return container.selectbox(label, options, key=key, **kw)
+
+
+def history_filters(d_all: pd.DataFrame, key: str, default_latest: bool = False):
+    """The filter bar for the 2015-2017 booking history: property, arrival year and arrival month.
+
+    Returns (rows in all three filters, rows of the chosen property only, property, year, month); the year and month
+    are ALL_YEARS / ALL_MONTHS when not chosen. With default_latest, the first view is the latest month of the
+    dataset (the Overview's at-a-glance month)."""
+    if default_latest and f"{key}_year" not in st.session_state:
+        last = d_all["arrival"].max()
+        st.session_state[f"{key}_year"], st.session_state[f"{key}_month"] = int(last.year), int(last.month)
+    with st.container(key=f"card_{key}_filters"):
+        c1, c2, c3 = st.columns([1.2, .9, .9])
+        hotels = sorted(d_all["hotel"].dropna().unique())
+        hotel = _pick(c1, "Property", [ALL_PROPERTIES] + hotels, f"{key}_hotel")
+        d_h = d_all if hotel == ALL_PROPERTIES else d_all[d_all["hotel"] == hotel]
+        years = sorted(int(y) for y in d_h["arrival"].dt.year.dropna().unique())
+        year = _pick(c2, "Arrival year", [ALL_YEARS] + years, f"{key}_year",
+                     format_func=lambda y: y if isinstance(y, str) else str(y))
+        d = d_h if year == ALL_YEARS else d_h[d_h["arrival"].dt.year == year]
+        months = sorted(int(m) for m in d["arrival"].dt.month.dropna().unique())
+        month = _pick(c3, "Arrival month", [ALL_MONTHS] + months, f"{key}_month", format_func=month_name,
+                      help="Only the months with arrivals in the chosen property and year are listed.")
+    if month != ALL_MONTHS:
+        d = d[d["arrival"].dt.month == month]
+    return d, d_h, hotel, year, month
+
+
+def prediction_filters(data: pd.DataFrame, key: str):
+    """The same filter bar on every page that shows the saved predictions (the checked and uploaded reservations):
+    check or upload, property, arrival year, arrival month and arrival week.
+
+    Returns (rows for the chosen upload, property, year and month, rows for the chosen week as well, chosen week or
+    ALL_WEEKS). Another page can open this one on a given upload by setting st.session_state[f"{key}_batch"]
+    first."""
     batches = (data.groupby("batch_id").agg(name=("batch_name", "first"), when=("created_at", "min"),
                                             n=("reference", "size")).sort_values("when", ascending=False))
     label = {b: f"{r['name']} · {r['when']:%d %b %Y %H:%M} · {r['n']:,} reservation{'s' * (r['n'] != 1)}"
              for b, r in batches.iterrows()}
     options = [ALL_UPLOADS] + list(batches.index)
-    if st.session_state.get(f"{key}_batch") not in options:
-        st.session_state.pop(f"{key}_batch", None)
     with st.container(key=f"card_{key}_filters"):
-        c1, c2, c3 = st.columns([1.7, .8, 1.2])
-        pick = c1.selectbox("Check or upload", options, key=f"{key}_batch",
-                            format_func=lambda b: b if b == ALL_UPLOADS else label[b])
+        c1, c2, c3, c4, c5 = st.columns([1.6, 1, .9, .8, 1.1])
+        pick = _pick(c1, "Check or upload", options, f"{key}_batch",
+                     format_func=lambda b: b if b == ALL_UPLOADS else label[b])
         from hotelsight.insights import unique_reservations
         # each reservation once (its latest save), as on the Overview
         d = unique_reservations(data if pick == ALL_UPLOADS else data[data["batch_id"] == pick])
+        hotels = sorted(h for h in d["hotel"].dropna().unique() if h != "Not given")
+        hotel = _pick(c2, "Property", [ALL_PROPERTIES] + hotels, f"{key}_hotel")
+        if hotel != ALL_PROPERTIES:
+            d = d[d["hotel"] == hotel]
         years = sorted(int(y) for y in d["arrival"].dt.year.dropna().unique())
         today = pd.Timestamp.today().normalize()
         ahead = d["arrival"] >= today
         # upcoming arrivals come first when some saved arrivals are already in the past, so old dates do not
         # crowd the page; every year stays one click away
         first = [UPCOMING] if ahead.any() and (~ahead).any() else []
-        year = c2.selectbox("Arrival year", first + [ALL_YEARS] + years, key=f"{key}_year_{pick}",
-                            help="Upcoming arrivals: from today on. Choose a year or All years to include past "
-                                 "arrivals.")
+        year = _pick(c3, "Arrival year", first + [ALL_YEARS] + years, f"{key}_year_{pick}",
+                     help="Upcoming arrivals: from today on. Choose a year or All years to include past arrivals.")
         if year == UPCOMING:
             d = d[ahead]
         elif year != ALL_YEARS:
             d = d[d["arrival"].dt.year == year]
+        months = sorted(int(m) for m in d["arrival"].dt.month.dropna().unique())
+        month = _pick(c4, "Arrival month", [ALL_MONTHS] + months, f"{key}_month_{pick}_{year}",
+                      format_func=month_name)
+        if month != ALL_MONTHS:
+            d = d[d["arrival"].dt.month == month]
         weeks = [pd.Timestamp(w) for w in sorted(d["week"].dropna().unique())]
-        week = c3.selectbox("Arrival week", [ALL_WEEKS] + weeks, key=f"{key}_week_{pick}_{year}",
-                            format_func=lambda w: w if isinstance(w, str) else f"Week of {w:%d %b %Y}",
-                            help="Weeks run Monday to Sunday by arrival date.")
+        # the week box keeps its old key when no month is chosen, so other pages can still open a given week
+        week_key = f"{key}_week_{pick}_{year}" + ("" if month == ALL_MONTHS else f"_{month}")
+        week = _pick(c5, "Arrival week", [ALL_WEEKS] + weeks, week_key,
+                     format_func=lambda w: w if isinstance(w, str) else f"Week of {w:%d %b %Y}",
+                     help="Weeks run Monday to Sunday by arrival date.")
     sel = d if week == ALL_WEEKS else d[d["week"] == week]
     return d, sel, week
 

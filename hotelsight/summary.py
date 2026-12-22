@@ -15,12 +15,18 @@ from . import insights
 HORIZONS = [("Next 7 days", 0, 7), ("8–30 days", 8, 30), ("31–90 days", 31, 90), ("Later", 91, 10 ** 6)]
 
 
-def on_the_books(data: pd.DataFrame, today=None) -> tuple[pd.DataFrame, str, bool]:
+def on_the_books(data: pd.DataFrame, today=None, as_given: bool = False) -> tuple[pd.DataFrame, str, bool]:
     """The saved reservations still to arrive, each counted once (the latest save wins).
 
-    Returns (rows, label, upcoming). With no upcoming arrival, every saved reservation is summarised instead."""
+    Returns (rows, label, upcoming). With no upcoming arrival, every saved reservation is summarised instead.
+    With as_given, the rows were already chosen in a filter bar, so all of them are kept, past arrivals too."""
     today = pd.Timestamp(today if today is not None else pd.Timestamp.today()).normalize()
     d = insights.unique_reservations(data.dropna(subset=["arrival"]))                  # data is newest first
+    if as_given:
+        ahead = d["arrival"] >= today
+        if not ahead.any():
+            return d, "No upcoming arrivals in the filters, so every reservation in them is summarised", False
+        return d, ("Reservations arriving from today" if ahead.all() else "Reservations in the filters"), True
     up = d[d["arrival"] >= today]
     if len(up):
         return up, "Reservations arriving from today", True
@@ -82,10 +88,11 @@ def daily_outlook(rows: pd.DataFrame, today, days: int = 14) -> pd.DataFrame:
 
 
 def booking_summary(data: pd.DataFrame, h: pd.DataFrame, history: pd.DataFrame | None = None,
-                    follow_ups: pd.DataFrame | None = None, today=None) -> dict | None:
-    """Everything the Overview's booking summary and the summary report show, in one dictionary."""
+                    follow_ups: pd.DataFrame | None = None, today=None, as_given: bool = False) -> dict | None:
+    """Everything the Overview's booking summary and the summary report show, in one dictionary. With as_given,
+    data is the selection of a filter bar and every row in it is summarised (see on_the_books)."""
     today = pd.Timestamp(today if today is not None else pd.Timestamp.today()).normalize()
-    every, label, upcoming = on_the_books(data, today)
+    every, label, upcoming = on_the_books(data, today, as_given)
     # a guest who said they will cancel is off the books, but still counts as followed up below
     rows = every[~every["released"]] if "released" in every else every
     if rows.empty:
@@ -133,7 +140,7 @@ def booking_summary(data: pd.DataFrame, h: pd.DataFrame, history: pd.DataFrame |
                             "Expected revenue (EUR)": t["revenue"] - t["revenue_flagged"]})
     out["horizons"] = pd.DataFrame(horizon)
 
-    out["next_days"] = daily_outlook(rows, today) if upcoming else pd.DataFrame()
+    out["next_days"] = daily_outlook(rows[rows["arrival"] >= today], today) if upcoming else pd.DataFrame()
     out["properties_count"] = int(rows["hotel"].nunique())
     w = insights.weekly(rows)
     out["weekly"] = w
